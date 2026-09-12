@@ -149,3 +149,9 @@ If the agent always picked `argmax_a Q(s,a)` (purely greedy), it would only ever
 - with probability `1 - epsilon`: pick `argmax_a Q(s,a)`, the action with the highest current estimated value (exploit)
 
 Typically `epsilon` starts high (e.g. close to 1, so training begins with lots of exploration while the Q-table is still uninformed) and decays over episodes toward a small value (so the agent increasingly exploits what it has learned as its estimates become more reliable). `epsilon` is one of the required hyperparameters in the assignment, alongside `alpha`, `gamma`, number of episodes, and max steps per episode.
+
+**What happens at the extremes** (report question):
+- **`epsilon` too small** (rarely explores): if the Q-table is still inaccurate (e.g. early in training), the agent confidently keeps repeating whatever action looked slightly better by chance, and may never discover a genuinely better path. Risk: getting stuck on a suboptimal policy.
+- **`epsilon` too large** (explores constantly, e.g. fixed near 1): the agent essentially acts randomly regardless of what it has learned. Good for broad coverage early on, but if kept high forever, the agent never actually *uses* its learned Q-values, so performance stays poor even after the Q-table becomes accurate. Risk: never reliably converging to good behavior even though it "knows" the answer.
+
+This is why decaying `epsilon` (high -> low over episodes) is standard: broad exploration while uninformed, increasing trust in the learned policy as training progresses.
