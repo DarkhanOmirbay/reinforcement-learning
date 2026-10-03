@@ -123,12 +123,12 @@ class DQNAgent:
             self.target_net.load_state_dict(self.q_net.state_dict())
 
     def save(self, path):
-        torch.save({"q_net": self.q_net.state_dict(), "obs_dim": self.obs_dim,
-                    "n_actions": self.n_actions, "hidden": self.cfg.hidden}, path)
+        torch.save({"q_net": self.q_net.state_dict(), "obs_dim": int(self.obs_dim),
+                    "n_actions": int(self.n_actions), "hidden": [int(h) for h in self.cfg.hidden]}, path)
 
     @staticmethod
     def load_policy(path) -> QNetwork:
-        ckpt = torch.load(path, map_location="cpu")
+        ckpt = torch.load(path, map_location="cpu", weights_only=False)  # our own checkpoints
         net = QNetwork(ckpt["obs_dim"], ckpt["n_actions"], tuple(ckpt["hidden"]))
         net.load_state_dict(ckpt["q_net"])
         net.eval()
