@@ -1,0 +1,45 @@
+{
+  "env": {
+    "size": 12,
+    "max_steps": 200,
+    "drop_battery_obs": true
+  },
+  "dqn": {
+    "gamma": 0.95,
+    "lr": 0.0005,
+    "batch_size": 64,
+    "buffer_size": 50000,
+    "warmup_steps": 1000,
+    "target_update_every": 500,
+    "use_target_network": true,
+    "grad_clip": 10.0,
+    "hidden": [
+      128,
+      128
+    ]
+  },
+  "train": {
+    "total_steps": 400000,
+    "eps_start": 1.0,
+    "eps_end": 0.05,
+    "eps_decay_fraction": 0.4,
+    "emergency_prob": 0.5,
+    "emergency_types": [
+      "fire",
+      "aftershock"
+    ],
+    "emergency_trigger_range": [
+      0.25,
+      0.4
+    ],
+    "train_map_seeds": [
+      0,
+      999
+    ],
+    "validation_map_seeds": [
+      5000,
+      5019
+    ],
+    "eval_every": 15000
+  }
+}

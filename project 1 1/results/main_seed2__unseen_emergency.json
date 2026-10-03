@@ -1,0 +1,957 @@
+{
+ "summary": {
+  "episodes": 50,
+  "success_rate": 0.1,
+  "success_rate_ci95": 0.08399999999999999,
+  "victims_rescued_fraction": 0.49200000000000005,
+  "victims_rescued_fraction_ci95": 0.08276325110417869,
+  "return_mean": -198.54,
+  "return_ci95": 172.8387107177093,
+  "battery_failure_rate": 0.86,
+  "hazard_contacts_mean": 1.32,
+  "collisions_mean": 6.08,
+  "energy_efficiency_rescued_per_100_energy": 3.024818529471995,
+  "steps_to_success_mean": 39.2,
+  "steps_to_success_n": 5
+ },
+ "episodes": [
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 3,
+   "victims_rescued": 1,
+   "energy_used": 101.0,
+   "hazard_contacts": 34,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 95,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -435.0,
+   "map_seed": 10000,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 3,
+   "victims_rescued": 1,
+   "energy_used": 101.0,
+   "hazard_contacts": 1,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 95,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -105.0,
+   "map_seed": 10001,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 3,
+   "victims_rescued": 0,
+   "energy_used": 100.0,
+   "hazard_contacts": 2,
+   "collisions": 99,
+   "invalid_actions": 0,
+   "steps": 150,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -2250.0,
+   "map_seed": 10002,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 4,
+   "victims_rescued": 2,
+   "energy_used": 100.0,
+   "hazard_contacts": 1,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -4.0,
+   "map_seed": 10003,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 3,
+   "victims_rescued": 2,
+   "energy_used": 100.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": 6.0,
+   "map_seed": 10004,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 5,
+   "victims_rescued": 0,
+   "energy_used": 100.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 95,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -195.0,
+   "map_seed": 10005,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 4,
+   "victims_rescued": 3,
+   "energy_used": 101.0,
+   "hazard_contacts": 1,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": 96.0,
+   "map_seed": 10006,
+   "truncated": false
+  },
+  {
+   "success": true,
+   "battery_failure": false,
+   "victims_total": 4,
+   "victims_rescued": 4,
+   "energy_used": 36.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 32,
+   "emergency_active": false,
+   "emergency_fired": [],
+   "return": 418.0,
+   "map_seed": 10007,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 5,
+   "victims_rescued": 4,
+   "energy_used": 100.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 93,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": 207.0,
+   "map_seed": 10008,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 4,
+   "victims_rescued": 3,
+   "energy_used": 101.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": 106.0,
+   "map_seed": 10009,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 5,
+   "victims_rescued": 2,
+   "energy_used": 100.0,
+   "hazard_contacts": 2,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -14.0,
+   "map_seed": 10010,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 4,
+   "victims_rescued": 3,
+   "energy_used": 101.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 91,
+   "steps": 144,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -399.0,
+   "map_seed": 10011,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 4,
+   "victims_rescued": 2,
+   "energy_used": 100.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": 6.0,
+   "map_seed": 10012,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 4,
+   "victims_rescued": 2,
+   "energy_used": 100.0,
+   "hazard_contacts": 2,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -14.0,
+   "map_seed": 10013,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 5,
+   "victims_rescued": 3,
+   "energy_used": 101.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": 106.0,
+   "map_seed": 10014,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 3,
+   "victims_rescued": 1,
+   "energy_used": 101.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 95,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -95.0,
+   "map_seed": 10015,
+   "truncated": false
+  },
+  {
+   "success": true,
+   "battery_failure": false,
+   "victims_total": 5,
+   "victims_rescued": 5,
+   "energy_used": 33.0,
+   "hazard_contacts": 1,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 28,
+   "emergency_active": false,
+   "emergency_fired": [],
+   "return": 512.0,
+   "map_seed": 10016,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 3,
+   "victims_rescued": 2,
+   "energy_used": 100.0,
+   "hazard_contacts": 1,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -4.0,
+   "map_seed": 10017,
+   "truncated": false
+  },
+  {
+   "success": true,
+   "battery_failure": false,
+   "victims_total": 5,
+   "victims_rescued": 5,
+   "energy_used": 27.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 22,
+   "emergency_active": false,
+   "emergency_fired": [],
+   "return": 528.0,
+   "map_seed": 10018,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 5,
+   "victims_rescued": 2,
+   "energy_used": 100.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": 6.0,
+   "map_seed": 10019,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 4,
+   "victims_rescued": 1,
+   "energy_used": 101.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 95,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -95.0,
+   "map_seed": 10020,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 3,
+   "victims_rescued": 1,
+   "energy_used": 101.0,
+   "hazard_contacts": 1,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 95,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -105.0,
+   "map_seed": 10021,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 4,
+   "victims_rescued": 3,
+   "energy_used": 101.0,
+   "hazard_contacts": 1,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": 96.0,
+   "map_seed": 10022,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 5,
+   "victims_rescued": 1,
+   "energy_used": 101.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 95,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -95.0,
+   "map_seed": 10023,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 5,
+   "victims_rescued": 0,
+   "energy_used": 100.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 95,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -195.0,
+   "map_seed": 10024,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 3,
+   "victims_rescued": 2,
+   "energy_used": 100.0,
+   "hazard_contacts": 3,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -24.0,
+   "map_seed": 10025,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 5,
+   "victims_rescued": 4,
+   "energy_used": 100.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 93,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": 207.0,
+   "map_seed": 10026,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 3,
+   "victims_rescued": 1,
+   "energy_used": 101.0,
+   "hazard_contacts": 3,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 95,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -125.0,
+   "map_seed": 10027,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 4,
+   "victims_rescued": 2,
+   "energy_used": 101.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 119,
+   "steps": 173,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -668.0,
+   "map_seed": 10028,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 4,
+   "victims_rescued": 2,
+   "energy_used": 100.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": 6.0,
+   "map_seed": 10029,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 4,
+   "victims_rescued": 2,
+   "energy_used": 100.0,
+   "hazard_contacts": 2,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -14.0,
+   "map_seed": 10030,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 5,
+   "victims_rescued": 0,
+   "energy_used": 100.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 95,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -195.0,
+   "map_seed": 10031,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": false,
+   "victims_total": 5,
+   "victims_rescued": 0,
+   "energy_used": 0.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 200,
+   "steps": 200,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -1200.0,
+   "map_seed": 10032,
+   "truncated": true
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 3,
+   "victims_rescued": 0,
+   "energy_used": 100.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 95,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -195.0,
+   "map_seed": 10033,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 3,
+   "victims_rescued": 2,
+   "energy_used": 101.0,
+   "hazard_contacts": 3,
+   "collisions": 0,
+   "invalid_actions": 98,
+   "steps": 150,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -570.0,
+   "map_seed": 10034,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 3,
+   "victims_rescued": 1,
+   "energy_used": 101.0,
+   "hazard_contacts": 2,
+   "collisions": 0,
+   "invalid_actions": 4,
+   "steps": 99,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -139.0,
+   "map_seed": 10035,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 3,
+   "victims_rescued": 2,
+   "energy_used": 100.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": 6.0,
+   "map_seed": 10036,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 5,
+   "victims_rescued": 3,
+   "energy_used": 101.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 81,
+   "steps": 136,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -341.0,
+   "map_seed": 10037,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 3,
+   "victims_rescued": 1,
+   "energy_used": 101.0,
+   "hazard_contacts": 1,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 95,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -105.0,
+   "map_seed": 10038,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 5,
+   "victims_rescued": 0,
+   "energy_used": 100.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 95,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -195.0,
+   "map_seed": 10039,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": false,
+   "victims_total": 3,
+   "victims_rescued": 1,
+   "energy_used": 7.0,
+   "hazard_contacts": 0,
+   "collisions": 99,
+   "invalid_actions": 95,
+   "steps": 200,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -2555.0,
+   "map_seed": 10040,
+   "truncated": true
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 5,
+   "victims_rescued": 4,
+   "energy_used": 101.0,
+   "hazard_contacts": 3,
+   "collisions": 0,
+   "invalid_actions": 90,
+   "steps": 141,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -321.0,
+   "map_seed": 10041,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 3,
+   "victims_rescued": 2,
+   "energy_used": 100.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": 6.0,
+   "map_seed": 10042,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 4,
+   "victims_rescued": 2,
+   "energy_used": 100.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 94,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": 6.0,
+   "map_seed": 10043,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 5,
+   "victims_rescued": 4,
+   "energy_used": 100.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 93,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": 207.0,
+   "map_seed": 10044,
+   "truncated": false
+  },
+  {
+   "success": true,
+   "battery_failure": false,
+   "victims_total": 3,
+   "victims_rescued": 3,
+   "energy_used": 24.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 21,
+   "emergency_active": false,
+   "emergency_fired": [],
+   "return": 329.0,
+   "map_seed": 10045,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 5,
+   "victims_rescued": 1,
+   "energy_used": 100.0,
+   "hazard_contacts": 1,
+   "collisions": 106,
+   "invalid_actions": 0,
+   "steps": 156,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -2286.0,
+   "map_seed": 10046,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 3,
+   "victims_rescued": 1,
+   "energy_used": 101.0,
+   "hazard_contacts": 1,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 95,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -105.0,
+   "map_seed": 10047,
+   "truncated": false
+  },
+  {
+   "success": false,
+   "battery_failure": true,
+   "victims_total": 4,
+   "victims_rescued": 1,
+   "energy_used": 101.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 95,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": -95.0,
+   "map_seed": 10048,
+   "truncated": false
+  },
+  {
+   "success": true,
+   "battery_failure": false,
+   "victims_total": 4,
+   "victims_rescued": 4,
+   "energy_used": 99.0,
+   "hazard_contacts": 0,
+   "collisions": 0,
+   "invalid_actions": 0,
+   "steps": 93,
+   "emergency_active": true,
+   "emergency_fired": [
+    "fire",
+    "drain"
+   ],
+   "return": 357.0,
+   "map_seed": 10049,
+   "truncated": false
+  }
+ ]
+}

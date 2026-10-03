@@ -1,0 +1,4 @@
+policy,run,condition,episodes,success_rate,success_rate_ci95,victims_rescued_fraction,victims_rescued_fraction_ci95,return_mean,return_ci95,battery_failure_rate,hazard_contacts_mean,collisions_mean,energy_efficiency_rescued_per_100_energy,steps_to_success_mean,steps_to_success_n
+random,random,seen_maps,50,0.0,0.0,0.2463333333333333,0.056935551869343175,-1307.38,87.9931421364188,0.32,12.98,36.94,1.1093912894392302,,0
+random,random,unseen_standard,50,0.0,0.0,0.23366666666666666,0.06161760354530729,-1352.06,87.09462737597536,0.28,13.26,38.56,0.9604200993342262,,0
+random,random,unseen_emergency,50,0.0,0.0,0.23966666666666664,0.05781312576838508,-1214.34,105.54521333040167,0.96,15.92,32.72,0.9131892873052704,,0
