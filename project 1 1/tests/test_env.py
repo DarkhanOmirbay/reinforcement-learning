@@ -1,6 +1,6 @@
 import numpy as np
 
-from dqn_rescue.env import ACTION_NAMES, EnvConfig, RescueRobotEnv, decode_observation, generate_map, reachable
+from dqn_rescue.env import ACTION_NAMES, N_CHANNELS, EnvConfig, RescueRobotEnv, decode_observation, generate_map, reachable
 
 
 def test_generated_maps_are_solvable_and_have_required_elements():
@@ -98,7 +98,7 @@ def test_truncation_is_distinct_from_termination():
 def test_emergency_visible_in_observation_and_fire_spreads():
     env = RescueRobotEnv()
     obs, _ = env.reset(options={"map_seed": 9, "emergency": {"types": ["fire"], "trigger_frac": 0.1}})
-    flag_index = env.obs_dim - 1
+    flag_index = N_CHANNELS * env.cfg.size ** 2 + 3  # emergency flag is the 4th scalar
     assert obs[flag_index] == 0.0
     fire_before = int(env.hazards.sum())
     for _ in range(int(0.1 * env.cfg.max_steps) + 6):

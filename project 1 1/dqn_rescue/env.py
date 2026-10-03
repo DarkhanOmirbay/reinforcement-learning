@@ -11,6 +11,8 @@ ACTION_NAMES = ["north", "south", "east", "west", "rescue", "recharge"]
 MOVES = {0: (-1, 0), 1: (1, 0), 2: (0, 1), 3: (0, -1)}
 N_CHANNELS = 6  # walls/debris, hazards/fire, victim pending, victim rescued, robot, charger
 N_SCALARS = 4  # battery, steps remaining, rescued fraction, emergency active
+WINDOW = 2  # egocentric window radius: a (2*WINDOW+1)^2 patch centred on the robot
+N_COMPASS = 6  # nearest pending victim and nearest charger: (dx, dy, normalized BFS distance)
 FIRE_INTERVAL = 5  # fire spreads every 5 steps after ignition
 FIRE_MAX_CELLS = 12  # total fire cells cap per episode
 
@@ -97,7 +99,8 @@ class RescueRobotEnv(gym.Env):
     def __init__(self, cfg: EnvConfig = EnvConfig()):
         self.cfg = cfg
         s = cfg.size
-        self.obs_dim = N_CHANNELS * s * s + N_SCALARS
+        self.obs_dim = (N_CHANNELS * s * s + N_SCALARS
+                        + N_CHANNELS * (2 * WINDOW + 1) ** 2 + N_COMPASS)
         self.observation_space = spaces.Box(low=0.0, high=1.0, shape=(self.obs_dim,), dtype=np.float32)
         self.action_space = spaces.Discrete(len(ACTION_NAMES))
         self._map = None
@@ -296,7 +299,50 @@ class RescueRobotEnv(gym.Env):
             sum(self.rescued) / max(1, len(self.victims)),
             1.0 if self.emergency_active else 0.0,
         ], dtype=np.float32)
-        return np.concatenate([ch.reshape(-1), scalars]).astype(np.float32)
+        window = self._egocentric_window(ch)
+        compass = self._compass()
+        return np.concatenate([ch.reshape(-1), scalars, window, compass]).astype(np.float32)
+
+    def _egocentric_window(self, ch):
+        pad = WINDOW
+        padded = np.zeros((N_CHANNELS, self.cfg.size + 2 * pad, self.cfg.size + 2 * pad), dtype=np.float32)
+        padded[0] = 1.0  # outside the grid counts as wall
+        padded[:, pad:-pad, pad:-pad] = ch
+        r, c = self.pos
+        patch = padded[:, r:r + 2 * pad + 1, c:c + 2 * pad + 1]
+        return patch.reshape(-1)
+
+    def _distances_from_robot(self):
+        size = self.cfg.size
+        dist = np.full((size, size), -1, dtype=np.int64)
+        dist[self.pos] = 0
+        queue = deque([self.pos])
+        while queue:
+            cur = queue.popleft()
+            for nb in _neighbors(cur, size):
+                if not self.walls[nb] and dist[nb] < 0:
+                    dist[nb] = dist[cur] + 1
+                    queue.append(nb)
+        return dist
+
+    def _compass(self):
+        size = self.cfg.size
+        dist = self._distances_from_robot()
+        out = np.zeros(N_COMPASS, dtype=np.float32)
+        for i, targets in enumerate([
+            [v for v, done in zip(self.victims, self.rescued) if not done],
+            list(self.chargers),
+        ]):
+            reachable_targets = [t for t in targets if dist[t] >= 0]
+            if not targets or not reachable_targets:
+                out[i * 3 + 2] = 1.0
+                continue
+            best = min(reachable_targets, key=lambda t: dist[t])
+            dr, dc = best[0] - self.pos[0], best[1] - self.pos[1]
+            out[i * 3 + 0] = dr / size
+            out[i * 3 + 1] = dc / size
+            out[i * 3 + 2] = min(dist[best], 100) / 100.0
+        return out
 
     def _info(self, success, battery_failure):
         return {
