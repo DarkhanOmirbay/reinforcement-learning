@@ -1,0 +1,1157 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------- packages
+\usepackage[margin=2.2cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage[most]{tcolorbox}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+
+% ---------------------------------------------------------------- colours and boxes
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{accent}{HTML}{2A78D6}
+\definecolor{warm}{HTML}{EB6834}
+\definecolor{good}{HTML}{1BAF7A}
+\definecolor{soft}{HTML}{F3F6FA}
+\definecolor{required}{HTML}{DCEBFB}
+\color{ink}
+
+\newtcolorbox{keyidea}[1][Key idea]{enhanced,breakable,colback=accent!6,colframe=accent!80!black,
+  fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt,left=6pt,right=6pt}
+\newtcolorbox{cause}[1][Cause $\rightarrow$ effect]{enhanced,breakable,colback=good!7,colframe=good!70!black,
+  fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt,left=6pt,right=6pt}
+\newtcolorbox{pitfall}[1][Pitfall]{enhanced,breakable,colback=warm!7,colframe=warm!85!black,
+  fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt,left=6pt,right=6pt}
+\newtcolorbox{lecture}[1][Where this was in the lectures]{enhanced,breakable,colback=soft,colframe=ink!45,
+  fonttitle=\bfseries\small,title={#1},boxrule=0.4pt,arc=2pt,left=6pt,right=6pt,fontupper=\small}
+
+\titleformat{\section}{\Large\bfseries\color{accent!70!black}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\part}[display]{\centering\Huge\bfseries\color{accent!70!black}}{\partname~\thepart}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small SheepDog study guide}
+\fancyhead[R]{\small Project 2, Part 1}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\done}{d}
+\newcommand{\targ}{\text{targ}}
+
+\begin{document}
+
+% ================================================================ title
+\begin{titlepage}
+\centering
+\vspace*{2.5cm}
+{\Huge\bfseries SheepDog\par}
+\vspace{0.4cm}
+{\LARGE From first principles to DQN, TD3 and SAC\par}
+\vspace{0.8cm}
+{\large A study guide for Project 2, Part 1 (individual)\par}
+\vspace{0.3cm}
+{\large Algorithms and Methods of Reinforcement Learning\par}
+\vspace{1.5cm}
+\begin{tikzpicture}[scale=0.9]
+  \draw[rounded corners=3pt,fill=soft,draw=ink!40] (0,0) rectangle (11,5.2);
+  \draw[very thick,ink!70] (9,1.6) -- (10.6,1.6) -- (10.6,3.6) -- (9,3.6);
+  \node[font=\small,ink!70] at (9.8,4.05) {pen};
+  \foreach \x/\y in {3.1/2.6,3.5/3.0,3.8/2.4,3.3/2.1,4.1/2.9,3.6/3.5,4.4/2.3,2.9/3.2}
+    \fill[white,draw=ink!70] (\x,\y) circle (0.16);
+  \fill[white,draw=ink!70] (1.2,4.2) circle (0.16);
+  \fill[warm] (1.7,2.2) circle (0.2);
+  \draw[warm,dashed] (1.7,2.2) circle (1.1);
+  \draw[-{Stealth[length=3mm]},accent,thick] (3.7,2.75) -- (8.8,2.6);
+  \fill[ink!25] (6.2,4.3) circle (0.35);
+  \fill[ink!25] (6.8,0.9) circle (0.45);
+\end{tikzpicture}
+\vfill
+{\large Prepared for Darkhan Omirbay\par}
+{\large October 2026\par}
+\vspace{0.5cm}
+\begin{minipage}{0.85\textwidth}\small\centering
+The project PDF (\emph{SheepDog: herding a flock with DQN, TD3 and SAC}) is the authority on what is graded.
+This guide explains the task, the theory behind every required algorithm, where each algorithm comes from,
+and why each one was invented. Numerical values marked ``suggested'' come from the project brief and are
+starting points, not fixed requirements.
+\end{minipage}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ================================================================ how to read
+\section*{How to read this guide}
+\addcontentsline{toc}{section}{How to read this guide}
+
+The guide goes from the bottom up. Each algorithm you must implement exists because an older method failed in a
+specific way. If you know the failure, you know the purpose of every line of code.
+
+\begin{enumerate}
+  \item \textbf{Part I, the task.} What you must build, what is graded, and the environment written out as maths.
+  \item \textbf{Part II, foundations.} MDPs, returns, value functions, Bellman equations, and tabular learning
+        (Lectures 1--6). Ends with the reason tabular methods cannot solve SheepDog.
+  \item \textbf{Part III, the value-based branch.} DQN and the three extensions the project requires:
+        Double DQN, Dueling networks and prioritized replay. Used with the 9 discrete actions.
+  \item \textbf{Part IV, the actor-critic branch.} Policy gradients, DPG and DDPG, then TD3 and SAC.
+        Used with the 3-dimensional continuous action.
+  \item \textbf{Part V, the family tree.} Ancestors, predecessors and descendants of each method, in one figure and one table.
+  \item \textbf{Part VI, environment design theory.} Reward shaping, time limits, partial observability, normalization,
+        generalization, and a hand-written heuristic dog to compare against.
+  \item \textbf{Part VII, experiments and statistics.} How to run E1--E7 so the conclusions are trustworthy.
+  \item \textbf{Part VIII, the plan.} Repository layout, unit tests, milestones and a bug checklist.
+\end{enumerate}
+
+Boxes used throughout:
+\begin{keyidea}[Key idea] The single most important point of a section. \end{keyidea}
+\begin{cause}[Cause $\rightarrow$ effect] Why a method exists: the problem it fixes, and the problem it leaves behind. \end{cause}
+\begin{pitfall}[Pitfall] A mistake that silently breaks learning or invalidates an experiment. \end{pitfall}
+
+% =====================================================================================================
+\part{The task}
+% =====================================================================================================
+
+\section{The project in one page}
+
+\textbf{Goal.} A sheepdog must gather a flock and drive it into a pen. The dog cannot move sheep directly: sheep react
+to the dog (they flee it) and to each other (they flock). The agent must learn to \emph{influence} the flock indirectly:
+get behind it, collect stragglers, and avoid splitting the herd.
+
+\textbf{The twist that makes it a research project.} You build the simulator yourself: no Gymnasium or other
+ready-made environment. The same task is exposed through two action interfaces, so a value-based method (DQN) can be
+compared fairly with two continuous-control actor-critic methods (TD3 and SAC).
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{What} & \textbf{Requirement} \\
+\midrule
+Environment & 2D continuous field, pen, optional obstacles, boids-style sheep, a wolf at level 3; random starts; unit tests; fixed seeds \\
+Algorithms & From scratch in PyTorch: DQN with Double, Dueling and prioritized-replay variants; TD3; SAC with automatic temperature \\
+Experiments & E1 main comparison (level 2, $\ge 5$ seeds); E2 ablations; E3 generalization; E4 reward design; E5 robustness; E6 sample efficiency and compute; E7 diagnostics \\
+Report & 8--10 pages, paper format: problem, environment, methods, results with ablation tables, discussion, limitations \\
+Figures & Learning curves with confidence bands, ablation tables or bars, trajectory overlays, Q-value and entropy diagnostics \\
+Demo & 10 minutes; videos of each algorithm's best policy on the same random seeds \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Grading (suggested weights from the brief).}
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Criterion & Weight \\
+\midrule
+Environment design and correctness (including tests) & 20\% \\
+Algorithm implementation quality & 25\% \\
+Experimental rigor: seeds, ablations, statistics & 25\% \\
+Analysis and insight & 20\% \\
+Report, code quality and reproducibility & 10\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{keyidea}
+Half of the grade (rigor 25\% + analysis 20\%, plus part of the report) is about \emph{experiments and explanations},
+not about the code running. A clean, fast, well-tested environment and a careful experimental protocol are worth as much
+as the three agents.
+\end{keyidea}
+
+\textbf{Suggested timeline (10 weeks).} Weeks 1--2 environment, random baseline, reward tuning, tests; weeks 3--4 DQN and
+variants (verify on level 1); weeks 5--6 TD3; week 7 SAC; weeks 8--9 experiments E1--E7; week 10 report, video, cleanup.
+
+\textbf{Difficulty levels.}
+\begin{center}
+\begin{tabular}{@{}clp{8.5cm}@{}}
+\toprule
+Level & Content & Role \\
+\midrule
+1 & 5 sheep, empty field & Debug the environment and every algorithm here first \\
+2 & 20 sheep, obstacles & Main training and comparison level (E1, E2) \\
+3 & 40 sheep, a wolf, sensor noise & Generalization and robustness tests (E3, E5) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{The environment, written as maths}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[scale=1.15]
+  \draw[rounded corners=3pt,fill=soft,draw=ink!50] (0,0) rectangle (12,6);
+  \node[font=\small,ink!60,anchor=south west] at (0.1,6.02) {field $[0,W]\times[0,H]$};
+  % pen
+  \draw[line width=1.6pt,ink!80] (10,2) -- (11.8,2) -- (11.8,4) -- (10,4);
+  \fill[good!12] (10,2) rectangle (11.8,4);
+  \node[font=\small] at (10.9,4.3) {pen (open on the left)};
+  \fill[good] (10.9,3) circle (0.06) node[below,font=\scriptsize] {$\bm{p}$};
+  % obstacles
+  \fill[ink!25] (6.5,4.6) circle (0.5) node[font=\scriptsize,ink!80] {rock};
+  \fill[ink!25] (7.2,1.0) ellipse (0.9 and 0.45) node[font=\scriptsize,ink!80] {pond};
+  % sheep
+  \foreach \x/\y in {3.4/3.1,3.4/3.6,3.9/2.9,3.6/3.4,4.3/3.2,3.8/3.7,4.0/2.6,4.6/3.5,3.2/2.9,4.2/4.1}
+    \fill[white,draw=ink!80] (\x,\y) circle (0.13);
+  % straggler
+  \fill[white,draw=ink!80] (1.6,5.0) circle (0.13);
+  \draw[warm,thick] (1.6,5.0) circle (0.27);
+  \node[font=\scriptsize,warm!80!black,anchor=west] at (1.85,5.15) {straggler};
+  % centroid
+  \draw[thick,accent] (3.85,3.25) ++(-0.12,-0.12) -- ++(0.24,0.24) ++(-0.24,0) -- ++(0.24,-0.24);
+  \node[font=\scriptsize,accent,anchor=south west] at (5.0,3.25) {centroid $\bar{\bm{x}}$ and direction to the pen};
+  \draw[-{Stealth[length=2.6mm]},accent,thick] (4.1,3.25) -- (9.85,3.0);
+  % spread
+  \draw[accent!60,dashed] (3.85,3.25) circle (0.85);
+  \node[font=\scriptsize,accent!80] at (3.85,2.15) {spread $\sigma$};
+  % dog
+  \fill[warm] (1.4,2.4) circle (0.17);
+  \node[font=\scriptsize,anchor=north] at (1.4,2.2) {dog $\bm{x}_d$};
+  \draw[warm,dashed] (1.4,2.4) circle (1.3);
+  \node[font=\scriptsize,warm!80!black] at (1.4,0.95) {bark radius};
+  \draw[-{Stealth[length=2mm]},warm,thick] (1.4,2.4) -- (2.0,2.75);
+  \node[font=\scriptsize,warm!80!black,anchor=west] at (2.0,2.75) {$\bm{v}_d$};
+\end{tikzpicture}
+\caption{Top-down view. The agent observes summary statistics of the flock (centroid, spread, farthest straggler),
+not every sheep. The dog should sit behind the flock, on the side opposite the pen.}
+\end{figure}
+
+\subsection{State of the world}
+
+At time $t$ the simulator keeps (the agent does \emph{not} see all of this):
+\begin{itemize}
+  \item dog position and velocity $\bm{x}_d,\bm{v}_d\in\R^2$;
+  \item for each sheep $i=1,\dots,N$: position $\bm{x}_i$, velocity $\bm{v}_i$, and a status (free, penned, lost);
+  \item pen rectangle with centre $\bm{p}$; obstacles (circles); at level 3 a wolf position $\bm{x}_w$;
+  \item the step counter $t$ (episodes end at $T_{\max}=1000$).
+\end{itemize}
+
+\subsection{Sheep dynamics (boids)}
+
+Reynolds' boids (1987) produce realistic flocking from three local rules; the project adds a fourth (fear of the dog).
+Let $\mathcal{N}_i=\{j\neq i:\|\bm{x}_j-\bm{x}_i\|<r_n\}$ be the neighbours of sheep $i$. One common, simple formulation:
+
+\begin{align*}
+\text{cohesion}\quad   & \bm{c}_i = \tfrac{1}{|\mathcal{N}_i|}\textstyle\sum_{j\in\mathcal{N}_i}\bm{x}_j \;-\; \bm{x}_i
+  && \text{(towards neighbours' centre)}\\
+\text{separation}\quad & \bm{s}_i = \textstyle\sum_{j:\,\|\bm{x}_i-\bm{x}_j\|<r_s}\dfrac{\bm{x}_i-\bm{x}_j}{\|\bm{x}_i-\bm{x}_j\|^2}
+  && \text{(away from crowding, stronger when closer)}\\
+\text{alignment}\quad  & \bm{a}_i = \tfrac{1}{|\mathcal{N}_i|}\textstyle\sum_{j\in\mathcal{N}_i}\bm{v}_j \;-\; \bm{v}_i
+  && \text{(match neighbours' velocity)}\\
+\text{flight}\quad     & \bm{f}_i = \dfrac{\bm{x}_i-\bm{x}_d}{\|\bm{x}_i-\bm{x}_d\|}\,
+  \max\!\Big(0,\,1-\dfrac{\|\bm{x}_i-\bm{x}_d\|}{r_f(b)}\Big)
+  && \text{(flee the dog inside the fear radius)}
+\end{align*}
+
+with a fear radius that grows with bark intensity $b\in[0,1]$, for example $r_f(b)=r_0(1+\kappa b)$. Then, with small
+Gaussian noise $\bm\xi_i$, damping $\rho<1$ and step $\Delta t$ (explicit Euler integration):
+\[
+\bm{v}_i \leftarrow \mathrm{clipnorm}\big(\rho\,\bm{v}_i + \Delta t\,(w_c\bm{c}_i+w_s\bm{s}_i+w_a\bm{a}_i+w_f\bm{f}_i+\bm{o}_i+\sigma_\xi\bm\xi_i),\;v_{\max}\big),
+\qquad \bm{x}_i\leftarrow \bm{x}_i+\Delta t\,\bm{v}_i ,
+\]
+where $\bm{o}_i$ pushes sheep away from walls and obstacles. A sheep inside the pen becomes \emph{penned} (simplest:
+freeze it and drop it from the flock statistics). The wolf at level 3 chases the nearest sheep; a sheep it reaches is \emph{lost}.
+
+\begin{keyidea}[Emergence: why the task is hard]
+No rule says ``move the flock away from the dog''. Flight pushes only the sheep nearest to the dog; cohesion and alignment
+drag the rest along. If the dog runs \emph{into} the flock, flight pushes sheep outward in all directions while cohesion
+pulls them back together, and the flock splits. If the dog stays \emph{behind} it, flight pushes in one direction and the
+whole flock follows. The agent has to discover this indirect control.
+\end{keyidea}
+
+\begin{pitfall}[Speed]
+Compute all pairwise sheep distances at once with NumPy broadcasting (an $N\times N$ matrix), never with Python loops
+over pairs. With 40 sheep and millions of training steps, the environment's speed decides how many experiments you can afford.
+\end{pitfall}
+
+\subsection{Dog dynamics and the two action interfaces}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Interface & Action and effect \\
+\midrule
+DQN (discrete) & $\mathcal{A}=\{0,\dots,8\}$: 8 unit directions (N, NE, E, \dots) moving at speed $v_{\text{dog}}$, plus one
+\emph{bark} action that scares sheep inside a radius (for example: stop and bark at full intensity, $b=1$). \\
+TD3, SAC (continuous) & $\bm{a}=(a_1,a_2,a_3)$ with $(a_1,a_2)\in[-1,1]^2$ a velocity command
+($\bm{v}_d=v_{\text{dog}}\,\mathrm{clipnorm}((a_1,a_2),1)$) and $a_3\in[0,1]$ the bark intensity $b$. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+For a fair comparison both interfaces must drive the \emph{same} simulator with the same dog speed and the same bark
+effect at full intensity. Decide (and document) whether a bark also slows the dog and how much it costs.
+
+\subsection{Observation: about 14 numbers}
+
+The brief asks for a fixed-size summary so the network input does not depend on the number of sheep:
+\begin{center}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Feature & Size \\
+\midrule
+Dog position $\bm{x}_d$ and velocity $\bm{v}_d$ & 2 + 2 \\
+Flock centroid relative to the dog, $\bar{\bm{x}}-\bm{x}_d$ & 2 \\
+Flock spread $\sigma=\frac1{N_{\text{free}}}\sum_i\|\bm{x}_i-\bar{\bm{x}}\|$ & 1 \\
+Farthest straggler relative to the dog & 2 \\
+Pen centre relative to the dog, $\bm{p}-\bm{x}_d$ & 2 \\
+Fraction of sheep already penned & 1 \\
+Wolf relative to the dog (level 3) & 2 \\
+\midrule
+Total & 14 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Statistics are computed over \emph{free} sheep (not penned, not lost). Scale every feature to roughly $[-1,1]$
+(divide positions by the field size and velocities by $v_{\max}$).
+
+\begin{pitfall}[A zero that means two things]
+Without a wolf, ``wolf relative position $=(0,0)$'' is indistinguishable from ``the wolf is exactly on the dog''.
+Add a presence flag (15 numbers) or document the convention. Similarly, define the observation when all sheep are
+penned (the episode terminates, but the final observation is still stored).
+\end{pitfall}
+
+\subsection{Reward (initial design from the brief)}
+
+Let $n^{\text{pen}}_t$ be the number of sheep newly penned at step $t$, $n^{\text{lost}}_t$ the number newly lost,
+$D_t$ the mean distance from the flock to the pen, $\sigma_t$ the spread and $b_t$ the bark intensity:
+\begin{align*}
+r_t \;=\;& 10\,n^{\text{pen}}_t \;+\; 0.1\,(D_{t-1}-D_t) \;-\; 0.01 \;-\; \lambda_\sigma\,\mathbb{1}[\sigma_t>\sigma_{\max}]\\
+&-\; 5\,n^{\text{lost}}_t \;-\; c_b\,b_t \;+\; 50\,\mathbb{1}[\text{all remaining sheep penned}] .
+\end{align*}
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Term & What it teaches \\
+\midrule
+$+10$ per sheep penned & the real objective \\
+$+0.1\,(D_{t-1}-D_t)$ & shaping: progress of the flock toward the pen (dense signal, Part VI explains when shaping is safe) \\
+$-0.01$ per step & finish fast \\
+spread penalty & keep the flock together (do not split it) \\
+$-5$ per lost sheep & protect from the wolf \\
+$-c_b\,b_t$ & do not bark constantly \\
+$+50$ when done & complete the job \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{pitfall}[A shaping jump when a sheep is penned]
+If $D_t$ is the mean over \emph{free} sheep only, then penning a sheep removes it from the mean and $D$ jumps up or down
+for reasons unrelated to progress. Compute both $D_{t-1}$ and $D_t$ over the same set of sheep (for example: all sheep,
+with penned sheep at distance 0, or only sheep free at both steps).
+\end{pitfall}
+
+\subsection{Episode end and randomization}
+
+\textbf{Termination} (a true end of the task): all sheep penned or lost. \textbf{Truncation} (an external time limit):
+$t=1000$. The difference matters for learning targets (Section~\ref{sec:timelimits}). Each episode randomizes sheep and
+dog positions, the obstacle layout and the noise seed. A \texttt{reset(seed)} with the same seed must reproduce the same
+episode exactly; this is the first unit test.
+
+% =====================================================================================================
+\part{Foundations}
+% =====================================================================================================
+
+\section{The reinforcement learning problem}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=1.2cm and 3.2cm,
+  box/.style={draw,rounded corners=3pt,minimum width=3.2cm,minimum height=1.1cm,align=center,font=\small,fill=soft}]
+  \node[box,fill=warm!12] (agent) {Agent\\(the dog's policy $\pi$)};
+  \node[box,right=of agent,fill=accent!10] (env) {Environment\\(field, sheep, pen)};
+  \draw[-{Stealth[length=2.5mm]},thick] (agent.north) to[bend left=25] node[above,font=\small] {action $a_t$: move / bark} (env.north);
+  \draw[-{Stealth[length=2.5mm]},thick] (env.south) to[bend left=25] node[below,font=\small,align=center] {next observation $s_{t+1}$, reward $r_{t+1}$} (agent.south);
+\end{tikzpicture}
+\caption{The agent--environment loop. Everything in this guide is a way to choose $a_t$ better from experience.}
+\end{figure}
+
+\subsection{Markov decision process}
+
+An MDP is a tuple $(\mathcal{S},\mathcal{A},P,R,\gamma)$: states, actions, transition probabilities
+$P(s'\mid s,a)$, a reward function, and a discount $\gamma\in[0,1)$. \textbf{Markov property:} the future depends on the
+past only through the current state, $P(s_{t+1}\mid s_t,a_t,s_{t-1},\dots)=P(s_{t+1}\mid s_t,a_t)$.
+
+\textbf{Return} (what the agent maximizes): $G_t=\sum_{k=0}^{\infty}\gamma^k r_{t+k+1}$. With $\gamma=0.99$, a reward
+$k$ steps away is weighted by $0.99^k$; the effective horizon is about $1/(1-\gamma)=100$ steps.
+
+\textbf{Policy} $\pi(a\mid s)$: the agent's rule for acting (stochastic) or $a=\mu(s)$ (deterministic).
+
+\textbf{Value functions:}
+\[
+V^\pi(s)=\E_\pi[G_t\mid s_t=s],\qquad Q^\pi(s,a)=\E_\pi[G_t\mid s_t=s,a_t=a].
+\]
+
+\subsection{Bellman equations}
+
+Splitting the return into ``one reward + the rest'' gives the recursive equations every method in this guide uses:
+\begin{align*}
+\text{expectation:}\quad & Q^\pi(s,a)=\E\big[r+\gamma\,\E_{a'\sim\pi(\cdot\mid s')}Q^\pi(s',a')\big],\\
+\text{optimality:}\quad  & Q^*(s,a)=\E\big[r+\gamma\max_{a'}Q^*(s',a')\big],\qquad \pi^*(s)=\argmax_a Q^*(s,a).
+\end{align*}
+If you know $Q^*$, acting optimally is trivial: pick the best action. All value-based methods try to estimate $Q^*$.
+
+\begin{lecture}
+MDP, return, value functions, Bellman optimality, Q-learning and $\varepsilon$-greedy: Lecture 1. Return, policy,
+model-based vs model-free, policy-based vs value-based, Bellman derivation: Lecture 3. Exploration and UCB: Lecture 2.
+\end{lecture}
+
+\section{Classical solution methods, and why each one was replaced}
+
+\begin{cause}[Dynamic programming $\rightarrow$ Monte Carlo]
+\textbf{DP} (policy evaluation, value iteration; Bellman 1957, Lecture 4) solves the Bellman equations by sweeping over
+all states, but it needs the model $P$ and $R$. Our boids simulator has no usable closed-form model.
+\textbf{Monte Carlo} (Lecture 5--6) needs no model: average the observed returns $G_t$. But it waits until the episode ends
+(up to 1000 steps) and $G_t$ has high variance.
+\end{cause}
+
+\begin{cause}[Monte Carlo $\rightarrow$ temporal difference]
+\textbf{TD learning} (Sutton 1988) updates after every step by \emph{bootstrapping}: it replaces the unknown future with
+the current estimate. TD(0) for $V$: $V(s)\leftarrow V(s)+\alpha\,[\,r+\gamma V(s')-V(s)\,]$. Lower variance, online,
+but biased while $V$ is still wrong.
+\end{cause}
+
+\subsection{From prediction to control: SARSA and Q-learning}
+
+\begin{align*}
+\text{SARSA (on-policy):}\quad & Q(s,a)\leftarrow Q(s,a)+\alpha\,[\,r+\gamma Q(s',a')-Q(s,a)\,],\quad a'\sim\pi\\
+\text{Q-learning (off-policy; Watkins 1989):}\quad & Q(s,a)\leftarrow Q(s,a)+\alpha\,[\,r+\gamma\max_{a'}Q(s',a')-Q(s,a)\,]
+\end{align*}
+Q-learning learns about the greedy policy while acting with an exploratory one ($\varepsilon$-greedy). This
+\emph{off-policy} property is what later allows replay buffers: old data generated by older policies is still usable.
+In the tabular case it converges to $Q^*$ if every pair is visited infinitely often and step sizes decay properly.
+
+\section{Why tabular methods cannot solve SheepDog}
+
+The SheepDog state is continuous: 14 real numbers. A table would need one cell per state. Even a coarse grid of 10 values
+per feature gives $10^{14}$ cells, and almost every state is visited at most once. We need \textbf{function
+approximation}: a neural network $Q_\theta(s,a)$ that \emph{generalizes} from visited states to similar unvisited ones.
+
+\begin{keyidea}[The deadly triad (Sutton and Barto, ch. 11)]
+Combining (1) function approximation, (2) bootstrapping and (3) off-policy learning can make value estimates
+\emph{diverge}. Q-learning with a neural network has all three. Every trick in DQN (Part III) exists to keep this
+combination stable in practice.
+\end{keyidea}
+
+% =====================================================================================================
+\part{The value-based branch (9 discrete actions)}
+% =====================================================================================================
+
+\section{DQN}
+
+\textbf{Ancestors.} Q-learning (Watkins 1989) + neural function approximation. Earlier attempts (e.g. Neural Fitted
+Q Iteration, Riedmiller 2005) refit a network on stored transitions; DQN (Mnih et al.\ 2013, 2015) made it work at scale
+on Atari from pixels.
+
+\subsection{The loss}
+
+A network maps a state to one Q-value per action: $Q_\theta(s,\cdot)\in\R^{9}$. For a minibatch of replayed transitions
+$(s,a,r,s',\done)$:
+\[
+y = r+\gamma\,(1-\done)\,\max_{a'}Q_{\theta^-}(s',a'),\qquad
+\mathcal{L}(\theta)=\frac1B\sum_{i=1}^{B}\ell\big(y_i-Q_\theta(s_i,a_i)\big),
+\]
+where $\ell$ is the squared error or the Huber loss (quadratic near 0, linear for large errors, so a single huge TD error
+cannot produce a huge gradient). $\done=1$ only for a true terminal state. The target $y$ is treated as a constant: no
+gradient flows through it.
+
+\subsection{The two stabilizers}
+
+\begin{cause}[Correlated, non-stationary data $\rightarrow$ experience replay]
+Consecutive transitions are strongly correlated (the dog moves a little each step), which breaks the i.i.d.\ assumption
+of SGD and makes the network forget. A \textbf{replay buffer} stores the last $10^5$--$10^6$ transitions and trains on
+random minibatches: decorrelated, and each transition is reused many times.
+\end{cause}
+
+\begin{cause}[Moving target $\rightarrow$ target network]
+With bootstrapping, the target $y$ depends on the same weights being trained, so every update moves the goal post.
+A \textbf{target network} $Q_{\theta^-}$ is a lagged copy: copied every $C$ steps (e.g. 1000) or softly,
+$\theta^-\leftarrow\tau\theta+(1-\tau)\theta^-$.
+\end{cause}
+
+\textbf{Exploration.} $\varepsilon$-greedy: random action with probability $\varepsilon$, else $\argmax_a Q_\theta(s,a)$.
+Decay $\varepsilon$ from 1.0 to about 0.05 over the first part of training. Fill the buffer with some random steps before learning.
+
+\begin{algorithm}[h]
+\caption{DQN (with the project's suggested values)}
+\begin{algorithmic}[1]
+\State Initialize $Q_\theta$, copy $\theta^-\gets\theta$, empty buffer $\mathcal{D}$ (capacity $10^5$--$10^6$)
+\For{each environment step}
+  \State $a\gets$ random with prob.\ $\varepsilon$, else $\argmax_a Q_\theta(s,a)$
+  \State step the env; store $(s,a,r,s',\done)$ in $\mathcal{D}$; on termination or truncation, reset
+  \State sample a minibatch of $B=64$--$256$ transitions from $\mathcal{D}$
+  \State $y\gets r+\gamma(1-\done)\max_{a'}Q_{\theta^-}(s',a')$ \Comment{no gradient}
+  \State gradient step on $\ell(y-Q_\theta(s,a))$ with Adam, learning rate $10^{-4}$, $\gamma=0.99$
+  \State every $C=1000$ steps: $\theta^-\gets\theta$ (or soft update)
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{lecture}
+DQN, target network, replay and Double DQN: Lecture 7 (week 4 notes). You already built a DQN agent in Project 1 Part 2
+(\texttt{project 1 1/dqn\_rescue}); much of it can be reused here.
+\end{lecture}
+
+\section{Double DQN: fixing overestimation}
+
+\begin{cause}[The max over noisy estimates is biased upward]
+Suppose all 9 actions are truly worth the same, and the estimates carry independent errors uniform on $[-\epsilon,\epsilon]$.
+The expected maximum of 9 such errors is $\epsilon\,\frac{m-1}{m+1}=0.8\,\epsilon$ for $m=9$, not 0 (Thrun and Schwartz 1993).
+In general $\E[\max_a \hat Q(s,a)]\ge\max_a\E[\hat Q(s,a)]$. DQN's target uses exactly this max, and bootstrapping
+copies the bias backwards through all earlier states.
+\end{cause}
+
+\textbf{Fix (van Hasselt 2010, 2016).} The max does two jobs at once: it \emph{selects} the best action and it
+\emph{evaluates} it with the same noisy numbers. Decouple them: the online network selects, the target network evaluates.
+\[
+y^{\text{Double}} = r+\gamma\,(1-\done)\;Q_{\theta^-}\!\big(s',\,\argmax_{a'}Q_\theta(s',a')\big).
+\]
+If the online network picked an action only because of a positive error, the target network's independent estimate of
+that action is not inflated by the same error. One line of code changes.
+
+\section{Dueling networks: learning state value separately}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=0.55cm and 1.0cm,
+  b/.style={draw,rounded corners=2pt,minimum height=0.8cm,align=center,font=\small,fill=soft}]
+  \node[b] (in) {state $s$\\(14)};
+  \node[b,right=of in] (trunk) {shared layers\\$256\to256$};
+  \node[b,above right=0.15cm and 1.0cm of trunk,fill=accent!10] (v) {value stream\\$V(s)\in\R$};
+  \node[b,below right=0.15cm and 1.0cm of trunk,fill=warm!10] (a) {advantage stream\\$A(s,\cdot)\in\R^9$};
+  \node[b,right=4.6cm of trunk] (q) {$Q(s,\cdot)\in\R^9$};
+  \draw[-{Stealth}] (in) -- (trunk);
+  \draw[-{Stealth}] (trunk) -- (v);
+  \draw[-{Stealth}] (trunk) -- (a);
+  \draw[-{Stealth}] (v) -- (q);
+  \draw[-{Stealth}] (a) -- (q);
+\end{tikzpicture}
+\caption{Dueling architecture (Wang et al.\ 2016). Only the network changes; the loss and targets are the same as DQN.}
+\end{figure}
+
+\textbf{Idea.} $Q(s,a)=V(s)+A(s,a)$: how good the situation is, plus how much better this action is than average. In many
+states the choice of action barely matters (for example, when the dog is far from the flock and every direction is
+about equally useful). A separate $V$ stream learns the value of such states from every transition, whatever action was taken.
+
+\textbf{Identifiability.} $V$ and $A$ are not unique (add a constant to $V$, subtract it from $A$). Force the advantages
+to average zero:
+\[
+Q_\theta(s,a)=V_\theta(s)+\Big(A_\theta(s,a)-\frac{1}{|\mathcal{A}|}\sum_{a'}A_\theta(s,a')\Big).
+\]
+
+\section{Prioritized experience replay (PER)}
+
+\begin{cause}[Uniform replay wastes updates]
+Most stored transitions are already predicted well (TD error near 0). The rare ones that matter, such as the step where a
+sheep enters the pen, are sampled as rarely as everything else. \textbf{PER} (Schaul et al.\ 2016) samples transitions in
+proportion to how surprising they are.
+\end{cause}
+
+\textbf{Proportional variant.} With TD error $\delta_i$ of transition $i$:
+\[
+p_i=|\delta_i|+\epsilon,\qquad P(i)=\frac{p_i^{\alpha}}{\sum_k p_k^{\alpha}},\qquad
+w_i=\frac{\big(N\cdot P(i)\big)^{-\beta}}{\max_j w_j}.
+\]
+\begin{itemize}
+  \item $\alpha\in[0,1]$ controls how strongly to prioritize ($\alpha=0$ is uniform; 0.6 is typical).
+  \item Prioritized sampling changes the data distribution, which biases the gradient. The \textbf{importance-sampling
+        weights} $w_i$ multiply each sample's loss to correct this. $\beta$ is annealed from about 0.4 to 1 over training,
+        so the correction is complete by the end.
+  \item New transitions get the current maximum priority, so each is replayed at least once.
+  \item After each update, write back the new $|\delta_i|$ as priorities.
+  \item Use a \textbf{sum-tree}: sampling and updating cost $O(\log N)$ instead of $O(N)$.
+\end{itemize}
+
+\begin{keyidea}[Context: Rainbow (Hessel et al.\ 2018)]
+Rainbow combined six DQN extensions (Double, Dueling, PER, multi-step returns, distributional RL, noisy nets) and
+ablated each. Prioritized replay and multi-step returns were the most important. Your E2 ablation for DQN (vanilla vs
+Double vs Dueling vs PER) is a small version of that study.
+\end{keyidea}
+
+% =====================================================================================================
+\part{The actor-critic branch (continuous actions)}
+% =====================================================================================================
+
+\section{Why continuous actions break DQN}
+
+DQN needs $\max_{a'}Q(s',a')$ in every target and $\argmax_a Q(s,a)$ to act. With $a\in[-1,1]^2\times[0,1]$ there are
+infinitely many actions. Discretizing (8 directions $\times$ several speeds $\times$ several bark levels) multiplies the
+action count and still cannot express fine control. Two ideas solve this: learn a \emph{policy} that outputs the
+action directly, and use a critic to tell it which way to improve.
+
+\section{Policy gradients and actor-critic (the ancestors)}
+
+Parameterize a policy $\pi_\theta$ and maximize $J(\theta)=\E_{\pi_\theta}[G_0]$ by gradient ascent.
+
+\textbf{Policy gradient theorem} (Sutton et al.\ 2000):
+\[
+\nabla_\theta J(\theta)=\E_{s,a\sim\pi_\theta}\big[\nabla_\theta\log\pi_\theta(a\mid s)\,Q^{\pi}(s,a)\big].
+\]
+\textbf{REINFORCE} (Williams 1992) replaces $Q^\pi$ with the sampled return $G_t$: unbiased but very noisy.
+Subtracting a baseline $V(s)$ keeps it unbiased and reduces variance, giving the \textbf{advantage} $A(s,a)=Q(s,a)-V(s)$.
+\textbf{Actor-critic} methods (Konda and Tsitsiklis 2000) learn the critic ($Q$ or $V$) with TD and use it in place of
+$G_t$: lower variance, some bias.
+
+\begin{cause}[Stochastic policy gradients $\rightarrow$ deterministic policy gradients]
+The likelihood-ratio gradient needs many samples per state, and it is on-policy: data from old policies cannot be
+reused without corrections. For continuous control with a learned $Q$, there is a cheaper direction to follow: the
+critic's gradient with respect to the action.
+\end{cause}
+
+\section{DPG and DDPG}
+
+\textbf{Deterministic policy gradient theorem} (Silver et al.\ 2014). For a deterministic actor $a=\mu_\theta(s)$:
+\[
+\nabla_\theta J(\theta)=\E_{s\sim\mathcal{D}}\Big[\nabla_\theta\mu_\theta(s)\;\nabla_a Q(s,a)\big|_{a=\mu_\theta(s)}\Big].
+\]
+Read it as the chain rule: ``which way should the action move to raise $Q$'' times ``how do the actor's weights move the
+action''. No sampling over actions is needed, and states can come from a replay buffer: it is off-policy.
+
+\textbf{DDPG} (Lillicrap et al.\ 2016) = DPG + DQN's stabilizers (replay buffer, target networks for both actor and
+critic with soft updates $\tau=0.005$) + exploration noise added to the action:
+\begin{gather*}
+y=r+\gamma(1-\done)\,Q_{\phi^-}\big(s',\mu_{\theta^-}(s')\big),\\
+\mathcal{L}_{\text{critic}}=\tfrac1B\textstyle\sum(Q_\phi(s,a)-y)^2,\qquad
+\mathcal{L}_{\text{actor}}=-\tfrac1B\textstyle\sum Q_\phi\big(s,\mu_\theta(s)\big).
+\end{gather*}
+
+\begin{cause}[DDPG $\rightarrow$ TD3]
+The actor is trained to find where the critic is \emph{highest}, and some of that height is approximation error. The
+actor is effectively an argmax over the critic, so DDPG inherits Q-learning's overestimation, and gets worse: the error is
+actively searched for. In practice DDPG is brittle and very sensitive to seeds and hyperparameters.
+\end{cause}
+
+\begin{lecture}
+DDPG: Lecture 8 (week 5 notes). TD3 and SAC: Lecture 9 (week 6 notes), including corrections to several slide equations.
+\end{lecture}
+
+\section{TD3: Twin Delayed DDPG}
+
+Fujimoto, van Hoof and Meger (2018) add three changes to DDPG. The project's E2 removes each one in turn, so you must
+know what each fixes.
+
+\textbf{1. Clipped double Q-learning.} Two critics $Q_{\phi_1},Q_{\phi_2}$ (independent initializations), each with a
+target copy. Both regress to one target built from the smaller estimate:
+\[
+y=r+\gamma(1-\done)\min_{j=1,2}Q_{\phi_j^-}(s',\tilde a'),\qquad
+\mathcal{L}(\phi_j)=\tfrac1B\textstyle\sum\big(Q_{\phi_j}(s,a)-y\big)^2 .
+\]
+This trades overestimation (harmful: the actor is attracted to it) for mild underestimation (harmless: the action is
+just avoided). It is the actor-critic relative of Double DQN.
+
+\textbf{2. Target policy smoothing.} The next action in the target gets clipped noise:
+\[
+\tilde a'=\clip\!\big(\mu_{\theta^-}(s')+\clip(\varepsilon,-c,c),\;a_{\text{low}},a_{\text{high}}\big),\qquad
+\varepsilon\sim\mathcal{N}(0,\tilde\sigma^2),\quad \tilde\sigma=0.2,\ c=0.5 .
+\]
+Similar actions should have similar values; averaging the target over a small neighbourhood stops the actor from
+exploiting narrow, spurious peaks of the critic.
+
+\textbf{3. Delayed policy updates.} Update the actor and all target networks only every $d=2$ critic updates. The actor
+uses critic 1 only: $\mathcal{L}_{\text{actor}}=-\tfrac1B\sum Q_{\phi_1}(s,\mu_\theta(s))$. The critic settles before
+the actor follows it.
+
+\textbf{Exploration.} Uncorrelated Gaussian noise on the action, $a=\clip(\mu_\theta(s)+\mathcal{N}(0,0.1^2))$, plus a
+few thousand random steps at the start. Evaluation uses $\mu_\theta(s)$ with no noise.
+
+\begin{algorithm}[h]
+\caption{TD3 (suggested: lr $3\cdot10^{-4}$, $\gamma=0.99$, $\tau=0.005$, delay 2, target noise 0.2 clipped at 0.5)}
+\begin{algorithmic}[1]
+\State Initialize actor $\theta$, critics $\phi_1,\phi_2$; targets $\theta^-,\phi_1^-,\phi_2^-$ as copies; buffer $\mathcal{D}$
+\For{$t=1,2,\dots$}
+  \State $a\gets\clip(\mu_\theta(s)+\mathcal{N}(0,\sigma_{\text{explore}}^2))$ (random during warm-up); step; store in $\mathcal{D}$
+  \State sample a minibatch; compute $\tilde a'$ and $y$ \Comment{no gradient}
+  \State update $\phi_1,\phi_2$ by MSE toward $y$
+  \If{$t \bmod d = 0$}
+    \State update $\theta$ by minimizing $-\tfrac1B\sum Q_{\phi_1}(s,\mu_\theta(s))$
+    \State $\theta^-\gets\tau\theta+(1-\tau)\theta^-$;\quad $\phi_j^-\gets\tau\phi_j+(1-\tau)\phi_j^-$
+  \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{SheepDog detail: mixed bounds.} The actor's last layer uses $\tanh$, giving $[-1,1]^3$. Keep the first two
+outputs as velocity and map the third to the bark range, $b=(a_3+1)/2\in[0,1]$. Clip exploration and smoothing noise to
+the bounds of each dimension.
+
+\section{SAC: Soft Actor-Critic}
+
+\textbf{Ancestors.} Maximum-entropy reinforcement learning (Ziebart et al.\ 2008 in inverse RL), soft Q-learning
+(Haarnoja et al.\ 2017), then SAC (Haarnoja et al.\ 2018a) and its version with learned temperature and no separate value
+network (Haarnoja et al.\ 2018b). It also borrows clipped double-Q from TD3.
+
+\begin{cause}[TD3 $\rightarrow$ SAC]
+TD3 is stable, but its policy is deterministic: exploration is external noise of a hand-tuned size, and the policy can
+collapse early onto one behaviour. SAC makes randomness part of the objective, so the policy explores by itself and keeps
+alternatives alive until the critic is confident.
+\end{cause}
+
+\subsection{The maximum-entropy objective}
+
+\[
+J(\pi)=\sum_t\E\big[r(s_t,a_t)+\alpha\,\mathcal{H}(\pi(\cdot\mid s_t))\big],\qquad
+\mathcal{H}(\pi(\cdot\mid s))=\E_{a\sim\pi}[-\log\pi(a\mid s)].
+\]
+The temperature $\alpha>0$ trades reward against randomness. As $\alpha\to0$ it becomes the usual objective.
+
+\subsection{Soft policy iteration (the theory)}
+
+\textbf{Soft evaluation.} The soft Bellman operator for a fixed policy:
+\[
+Q(s,a)\leftarrow r+\gamma\,\E_{s'}\big[V(s')\big],\qquad V(s')=\E_{a'\sim\pi}\big[Q(s',a')-\alpha\log\pi(a'\mid s')\big].
+\]
+\textbf{Soft improvement.} Move the policy toward the Boltzmann distribution of $Q$ by minimizing a KL divergence:
+\[
+\pi_{\text{new}}=\argmin_{\pi\in\Pi}\ \mathrm{KL}\Big(\pi(\cdot\mid s)\,\Big\|\,\frac{\exp(Q(s,\cdot)/\alpha)}{Z(s)}\Big).
+\]
+In the tabular case, alternating these steps converges to the optimal maximum-entropy policy within the family $\Pi$.
+SAC performs one gradient step of each instead of running them to convergence.
+
+\subsection{The practical losses}
+
+\textbf{Critics} (two, with targets; no target actor):
+\[
+y=r+\gamma(1-\done)\Big(\min_{j}Q_{\phi_j^-}(s',\tilde a')-\alpha\log\pi_\theta(\tilde a'\mid s')\Big),\qquad \tilde a'\sim\pi_\theta(\cdot\mid s').
+\]
+The next action is a \emph{fresh sample from the current policy}; the replay action $a$ is used only on the prediction side $Q_{\phi_j}(s,a)$.
+
+\textbf{Actor} (tanh-Gaussian, reparameterized):
+\begin{gather*}
+\bm u=\bm m_\theta(s)+\bm\sigma_\theta(s)\odot\bm\xi,\quad \bm\xi\sim\mathcal{N}(0,I),\qquad \tilde a=\tanh(\bm u),\\
+\mathcal{L}_{\text{actor}}=\tfrac1B\textstyle\sum\Big(\alpha\log\pi_\theta(\tilde a\mid s)-\min_jQ_{\phi_j}(s,\tilde a)\Big).
+\end{gather*}
+The reparameterization trick (as in variational autoencoders, Kingma and Welling 2014) writes the sample as a
+differentiable function of $\theta$, so gradients flow from the critic into the actor with far lower variance than REINFORCE.
+
+\textbf{The tanh correction.} Squashing changes the density (change of variables, $\frac{d}{du}\tanh u=1-\tanh^2u$):
+\[
+\log\pi(\tilde a\mid s)=\log\mathcal{N}(\bm u;\bm m,\bm\sigma^2)-\sum_{i=1}^{3}\log\big(1-\tanh^2u_i\big).
+\]
+Numerically safer: $\log(1-\tanh^2u)=2\,(\log2-u-\mathrm{softplus}(-2u))$. Clamp $\log\bm\sigma$ to about $[-20,2]$.
+Mapping the bark dimension to $[0,1]$ with $b=(\tilde a_3+1)/2$ adds only a constant ($\log 2$) to $\log\pi$.
+
+\textbf{Automatic temperature.} Keep the policy's entropy near a target $\bar{\mathcal{H}}$ by learning $\alpha$:
+\[
+\mathcal{L}(\alpha)=\E_{a\sim\pi}\big[-\alpha\,(\log\pi(a\mid s)+\bar{\mathcal{H}})\big],\qquad \bar{\mathcal{H}}=-\dim\mathcal{A}=-3 .
+\]
+If the entropy falls below the target, $\alpha$ grows (more reward for randomness); above it, $\alpha$ shrinks.
+Optimize $\log\alpha$ so that $\alpha$ stays positive. The project's E2 compares this with a fixed $\alpha$.
+
+\begin{algorithm}[h]
+\caption{SAC (suggested: lr $3\cdot10^{-4}$, $\gamma=0.99$, $\tau=0.005$, target entropy $-3$)}
+\begin{algorithmic}[1]
+\State Initialize actor $\theta$, critics $\phi_1,\phi_2$, targets $\phi_1^-,\phi_2^-$, $\log\alpha$, buffer $\mathcal{D}$
+\For{$t=1,2,\dots$}
+  \State $a\sim\pi_\theta(\cdot\mid s)$ (random during warm-up); step; store in $\mathcal{D}$
+  \State sample a minibatch; $\tilde a'\sim\pi_\theta(\cdot\mid s')$; compute $y$ \Comment{no gradient}
+  \State update $\phi_1,\phi_2$ toward $y$
+  \State update $\theta$ with the reparameterized actor loss
+  \State update $\log\alpha$ with $\mathcal{L}(\alpha)$ (detach $\log\pi$)
+  \State $\phi_j^-\gets\tau\phi_j+(1-\tau)\phi_j^-$
+\EndFor
+\State \textbf{Evaluation:} $a=\tanh(\bm m_\theta(s))$, the deterministic mean action
+\end{algorithmic}
+\end{algorithm}
+
+\section{The three continuous-control methods side by side}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}lXXX@{}}
+\toprule
+ & DDPG & TD3 & SAC \\
+\midrule
+Policy & deterministic & deterministic & stochastic tanh-Gaussian \\
+Objective & return & return & return $+\ \alpha\cdot$entropy \\
+Critics & 1 & 2, min in target & 2, min in target and actor \\
+Target actor & yes & yes, with clipped noise & no (sample from current policy) \\
+Exploration & noise on action & Gaussian noise on action & built in \\
+Actor updates & every step & every $d$ steps & every step \\
+Extra knob & noise process & delay, target noise & temperature (learned) \\
+Evaluation action & $\mu(s)$ & $\mu(s)$ & $\tanh(\text{mean})$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% =====================================================================================================
+\part{The family tree}
+% =====================================================================================================
+
+\section{Ancestors, predecessors and descendants}
+
+Read the figure top to bottom (older to newer). Every method you implement is a small change to the one above it, made
+to fix a specific failure; the table in the next section lists those failures.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,
+  n/.style={draw,rounded corners=2pt,align=center,font=\scriptsize,minimum width=3.6cm,minimum height=0.75cm,fill=white},
+  req/.style={n,fill=required,draw=accent!80!black,line width=0.8pt},
+  ctx/.style={n,draw=ink!40,text=ink!70},
+  ar/.style={-{Stealth[length=2mm]},ink!70},
+  lk/.style={-{Stealth[length=2mm]},dashed,ink!45}]
+  % column titles
+  \node[font=\small\bfseries,accent!70!black] at (0,1.2) {Value-based};
+  \node[font=\small\bfseries,accent!70!black] at (5.4,1.2) {Policy gradient / actor-critic};
+  \node[font=\small\bfseries,accent!70!black] at (10.8,1.2) {Maximum entropy};
+  % foundations
+  \node[n] (bell) at (5.4,0.2) {Bellman 1957: MDPs, dynamic programming};
+  \node[n] (td) at (0,-1.0) {Sutton 1988: TD learning};
+  \node[n] (ql) at (0,-2.2) {Watkins 1989: Q-learning};
+  \node[ctx] (nfq) at (0,-3.4) {Riedmiller 2005: Neural Fitted Q};
+  \node[n] (dq) at (0,-4.6) {van Hasselt 2010: Double Q-learning};
+  \node[req] (dqn) at (0,-5.8) {Mnih 2013/2015: \textbf{DQN}};
+  \node[req] (ddqn) at (0,-7.1) {van Hasselt 2016: \textbf{Double DQN}};
+  \node[req] (duel) at (0,-8.1) {Wang 2016: \textbf{Dueling DQN}};
+  \node[req] (per) at (0,-9.1) {Schaul 2016: \textbf{Prioritized replay}};
+  \node[draw=accent!70!black,dashed,rounded corners=3pt,fit=(ddqn)(duel)(per),inner sep=4pt,
+        label={[font=\tiny,ink!70,rotate=90,anchor=south]left:DQN extensions, 2016}] (ext) {};
+  \node[ctx] (rain) at (0,-10.6) {Hessel 2018: Rainbow};
+  % policy column
+  \node[n] (rf) at (5.4,-1.0) {Williams 1992: REINFORCE};
+  \node[n] (pgt) at (5.4,-2.2) {Sutton 2000: policy gradient theorem};
+  \node[n] (ac) at (5.4,-3.4) {Konda \& Tsitsiklis 2000: actor-critic};
+  \node[n] (dpg) at (5.4,-4.6) {Silver 2014: deterministic PG};
+  \node[n] (ddpg) at (5.4,-5.8) {Lillicrap 2016: DDPG};
+  \node[req] (td3) at (5.4,-7.0) {Fujimoto 2018: \textbf{TD3}};
+  % maxent column
+  \node[n] (me) at (10.8,-1.0) {Ziebart 2008: max-entropy IRL};
+  \node[n] (sql) at (10.8,-3.4) {Haarnoja 2017: soft Q-learning};
+  \node[n] (sac) at (10.8,-5.8) {Haarnoja 2018a: SAC};
+  \node[req] (sac2) at (10.8,-7.0) {Haarnoja 2018b: \textbf{SAC, learned $\alpha$}};
+  \node[ctx] (later) at (10.8,-9.4) {later: REDQ, TQC, DrQ (pixels)};
+  % arrows
+  \draw[ar] (bell) -| (td);
+  \draw[ar] (td) -- (ql);
+  \draw[ar] (ql) -- (nfq);
+  \draw[ar] (ql.west) to[out=200,in=160] (dq.west);
+  \draw[ar] (nfq.south east) to[out=-25,in=25] (dqn.north east);
+  \draw[ar] (dqn) -- (ext);
+  \draw[ar] (ext) -- (rain);
+  \draw[lk] (dq.south west) to[out=215,in=155] (ddqn.west);
+  \draw[ar] (bell) -- (rf);
+  \draw[ar] (rf) -- (pgt);
+  \draw[ar] (pgt) -- (ac);
+  \draw[ar] (ac) -- (dpg);
+  \draw[ar] (dpg) -- (ddpg);
+  \draw[ar] (ddpg) -- (td3);
+  \draw[ar] (me) -- (sql);
+  \draw[ar] (sql) -- (sac);
+  \draw[ar] (sac) -- (sac2);
+  \draw[ar] (sac2) -- (later);
+  % cross links
+  \draw[lk] (dqn.east) -- node[above,font=\tiny,sloped] {replay, targets} (ddpg.west);
+  \draw[lk] (dq.east) to[out=0,in=180] node[above,font=\tiny,sloped,pos=0.6] {double estimator} (td3.west);
+  \draw[lk] (td3.east) -- node[above,font=\tiny] {twin critics} (sac2.west);
+  \draw[lk] (ac.east) -- node[above,font=\tiny] {actor-critic} (sql.west);
+\end{tikzpicture}
+\caption{Lineage of the methods. Filled blue boxes are required in the project. Solid arrows run from predecessor to
+successor within a line of work; dashed arrows show ideas borrowed across lines. Grey boxes are context.}
+\end{figure}
+
+\section{The chain of causes and effects}
+
+\begin{center}
+\small
+\begin{longtable}{@{}p{2.3cm}p{4.3cm}p{4.3cm}p{4.3cm}@{}}
+\toprule
+Method & Problem it solved & Mechanism & Problem it left \\
+\midrule
+\endhead
+DP & optimal control with a known model & Bellman backups over all states & needs the model; all states \\
+Monte Carlo & no model needed & average sampled returns & waits for episode end; high variance \\
+TD / Q-learning & online, low-variance, off-policy control & bootstrapped targets, max over next actions & tables do not scale to continuous states \\
+DQN & huge / continuous state spaces & neural $Q$, replay, target network & overestimation from the max; discrete actions only \\
+Double DQN & overestimation & select with online, evaluate with target & value learning still tied to every action \\
+Dueling & slow value learning when actions matter little & separate $V$ and $A$ streams & uniform replay wastes updates \\
+PER & rare informative transitions & sample by TD error, IS weights & extra bias/variance and hyperparameters \\
+REINFORCE & directly optimize a (continuous) policy & likelihood-ratio gradient & very high variance, on-policy \\
+Actor-critic & variance & a learned critic replaces the return & still on-policy for stochastic PG \\
+DPG / DDPG & continuous actions, off-policy & gradient through $\nabla_a Q$; replay and targets & overestimation, brittle, seed-sensitive \\
+TD3 & DDPG's overestimation and instability & twin critics (min), smoothing, delay & deterministic policy; exploration by hand-tuned noise \\
+SAC & exploration and robustness & entropy bonus, stochastic actor, learned $\alpha$ & more computation per step; entropy target to choose \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+\begin{keyidea}[How to use this table in the report]
+Each E2 ablation removes one ``mechanism'' cell. Your discussion should check whether the ``problem it solved'' column
+reappears. For example: TD3 without twin critics should show larger Q-values than the observed returns (overestimation, E7).
+\end{keyidea}
+
+% =====================================================================================================
+\part{Environment design theory}
+% =====================================================================================================
+
+\section{Reward shaping: when it is safe}
+
+Shaping adds a dense signal to speed up learning, but it can change \emph{which} policy is optimal. Ng, Harada and
+Russell (1999) proved that a shaping term of the form
+\[
+F(s,s')=\gamma\,\Phi(s')-\Phi(s)
+\]
+for any function $\Phi$ of the state (a \emph{potential}) never changes the optimal policy. Intuition: summed over an
+episode the terms telescope, so the agent cannot farm reward by going in circles.
+
+\textbf{Apply it to SheepDog.} The brief's term $0.1\,(D_{t-1}-D_t)$ is exactly $\Phi(s')-\Phi(s)$ with $\Phi=-0.1\,D$,
+i.e.\ potential-based with $\gamma=1$. With $\gamma=0.99$, the exactly safe form is $0.99\,\Phi(s')-\Phi(s)$; the
+difference is small but worth one sentence in the report. The \emph{other} terms (spread penalty, bark cost, step cost)
+are not potential-based: they \emph{do} change what is optimal, by design.
+
+\begin{pitfall}[Reward hacking]
+Typical exploits to look for in videos (E4): hovering so that the flock stays compact but never moves (if the spread
+penalty dominates), never barking (if the bark cost is too high), pushing one sheep in at a time while the rest scatter.
+When a behaviour looks wrong, check which reward term it maximizes.
+\end{pitfall}
+
+\section{Time limits and terminal states}\label{sec:timelimits}
+
+\begin{keyidea}
+Bootstrap through a time-limit cut; do not bootstrap through a true terminal state (Pardo et al.\ 2018).
+\end{keyidea}
+At $t=1000$ the sheep still exist and the task continues conceptually, so the target is still $r+\gamma Q(s',\cdot)$:
+store $\done=0$. Only ``all sheep penned or lost'' sets $\done=1$. Mixing them up teaches the agent that the world ends
+at step 1000, which is not in its observation.
+
+\section{Partial observability}
+
+The 14-number summary is not the full state: two flocks with the same centroid and spread can have different shapes, and
+the time counter is hidden. Strictly, the agent faces a POMDP. Mitigations: include velocities (the brief does), add the
+previous action, stack the last few observations, or use a recurrent (LSTM) policy (an optional extension in the brief).
+Mention this as a limitation if you do not address it.
+
+\section{Normalization and egocentric features}
+
+Positions relative to the dog (centroid, straggler, pen, wolf) make the policy translation-invariant: ``the flock is
+3 m to my left'' means the same everywhere. Keep features roughly in $[-1,1]$; large raw coordinates slow learning and
+make the learning rate act differently on different inputs.
+
+\section{Generalization (E3)}
+
+Because the observation summarizes the flock, the same network can run with 10, 20 or 40 sheep. Train on 10--20 sheep
+and random obstacle layouts (domain randomization), then test on 40 sheep and unseen layouts. Expect some drop: a
+larger flock is wider, and the spread threshold may need to scale with $\sqrt{N}$. Explaining such effects is the
+``analysis and insight'' part of the grade.
+
+\section{A heuristic dog (optional, but very useful)}
+
+Str\"ombom et al.\ (2014) describe a simple shepherding rule that reproduces real sheepdog behaviour:
+\begin{itemize}
+  \item if the flock is \textbf{not cohesive} (some sheep far from the centroid): go to a point behind the farthest
+        sheep, on the side away from the centroid, to push it back (\emph{collecting});
+  \item if the flock \textbf{is cohesive}: go to a point behind the centroid, on the side opposite the pen, to push the
+        whole flock (\emph{driving}).
+\end{itemize}
+It is about 20 lines of code. It proves the environment is solvable, gives a sanity-check score for the agents, and is
+an optional extension listed in the brief (``compare against a hand-designed controller'').
+
+% =====================================================================================================
+\part{Experiments and statistics}
+% =====================================================================================================
+
+\section{Why many seeds}
+
+Deep RL results vary hugely between random seeds; Henderson et al.\ (2018) showed that conclusions can flip with the
+seed and the implementation. The brief asks for at least 5 seeds. Fix and record the seeds, use the same seeds for every
+method, and never report only the best run.
+
+\section{Evaluation protocol}
+
+\begin{itemize}
+  \item Evaluate periodically (e.g.\ every 10k steps) on a fixed set of evaluation episodes (fixed seeds), with
+        exploration off: greedy for DQN, $\mu(s)$ for TD3, the mean action for SAC.
+  \item Metrics (E1): mean episode return, success rate (all sheep penned), steps to success.
+  \item Plot the curve against environment steps (sample efficiency) and wall-clock time (compute, E6).
+\end{itemize}
+
+\section{Confidence bands and tests}
+
+With $n$ seeds and final scores $x_1,\dots,x_n$:
+\[
+\bar x\pm t_{0.975,\,n-1}\,\frac{s}{\sqrt n},\qquad t_{0.975,4}=2.776\ \text{for } n=5 .
+\]
+With few seeds and skewed results, a \textbf{bootstrap} confidence interval (resample the seeds with replacement, take the
+2.5\% and 97.5\% percentiles of the resampled means) is more robust. Agarwal et al.\ (2021) recommend the
+\textbf{interquartile mean} (the mean of the middle 50\% of runs) with stratified bootstrap intervals for few-run RL studies.
+
+To claim ``A beats B'': report the difference with its interval, an effect size, and a test across seeds (e.g.\ Welch's
+$t$-test, or Mann--Whitney if very non-normal). With many comparisons (E2 has several), correct the threshold
+(e.g.\ Holm--Bonferroni).
+
+\section{What each experiment tests}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+ID & Question & Theory it checks \\
+\midrule
+E1 & Which method herds best on level 2? & value-based vs actor-critic; discrete vs continuous control \\
+E2 & What does each component contribute? & Parts III--IV: double estimators, smoothing, delay, learned $\alpha$, dueling, PER \\
+E3 & Does it work with 40 sheep and unseen layouts? & generalization from summary features and randomization \\
+E4 & Sparse vs shaped reward & potential-based shaping; reward hacking \\
+E5 & How fast does performance degrade with noise? & robustness; partial observability \\
+E6 & Steps and time to a target success rate & sample efficiency vs computation per step \\
+E7 & Overestimation, entropy, failures & measure $Q(s_0,a_0)$ against the actual discounted return from $s_0$; SAC's entropy and $\alpha$ over training \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Measuring overestimation (E7).} From a set of start states, record the critic's prediction $Q(s_0,a_0)$, then
+run the policy and compute the actual discounted return $\sum_k\gamma^kr_k$. The average gap is the bias. Plot it over
+training for DQN vs Double DQN and for TD3 with vs without twin critics.
+
+\section{Compute budget}
+
+\[
+\text{time}\approx\frac{\#\text{runs}\times\text{steps per run}}{\text{steps per second}} .
+\]
+E1 alone is $3\times5=15$ runs; E2 adds about 3 TD3 ablations, 1 SAC variant and 3 DQN variants, each $\times5$
+($\approx35$ more); E4 adds a few more. Roughly 55--65 training runs, while E3 and E5 mostly reuse trained policies.
+\emph{Illustration only}: 60 runs of 500k steps at 500 steps per second would take about 17 hours. Measure your real
+throughput in week 1 and plan from it: a fast environment and Colab or overnight runs matter more than any other speed-up.
+
+% =====================================================================================================
+\part{The plan}
+% =====================================================================================================
+
+\section{Repository layout}
+
+\begin{verbatim}
+sheepdog/
+  env/        sheepdog_env.py (reset/step), boids.py, rendering.py
+  agents/     dqn.py (double, dueling, per), td3.py, sac.py,
+              replay.py, sumtree.py, networks.py
+  baselines/  random_policy.py, heuristic_dog.py
+  configs/    one YAML per experiment, with seeds
+  scripts/    train.py, evaluate.py, run_experiment.py, make_figures.py
+  tests/      test_env.py, test_replay.py, test_agents.py
+  results/    logs, checkpoints, figures
+report/       paper source and figures
+\end{verbatim}
+
+\section{Unit tests for the environment (part of the 20\%)}
+
+\begin{itemize}
+  \item \textbf{Determinism:} two resets with the same seed and the same actions give identical trajectories.
+  \item \textbf{Shapes and bounds:} the observation has the right size and finite values; actions outside the bounds are clipped.
+  \item \textbf{Physics sanity:} with the dog far away, an isolated pair of sheep moves closer (cohesion); sheep closer
+        than $r_s$ move apart (separation); a sheep next to the dog moves away from it (flight); sheep never enter obstacles
+        or leave the field.
+  \item \textbf{Bookkeeping:} a sheep placed inside the pen is counted as penned exactly once; reward $+10$ appears at that step.
+  \item \textbf{Episode end:} all sheep penned gives \texttt{terminated=True}; step 1000 gives \texttt{truncated=True}.
+  \item \textbf{Reward signs:} moving the flock toward the pen gives a positive shaping term.
+\end{itemize}
+
+\section{Milestones}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+Milestone & Done when \\
+\midrule
+M1 environment & tests pass; random policy and heuristic dog evaluated on levels 1--3; steps per second measured \\
+M2 DQN & solves level 1 reliably; Double, Dueling and PER switchable by config \\
+M3 TD3 & solves level 1; the three components switchable for E2 \\
+M4 SAC & solves level 1; fixed vs learned $\alpha$ switchable \\
+M5 experiments & E1--E7 run with $\ge5$ seeds; all figures generated by one script \\
+M6 report and demo & 8--10 pages; videos of each method on the same seeds \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Bug checklist}
+
+\begin{itemize}
+  \item Targets computed without gradients; \texttt{done} is 1 only for true terminal states.
+  \item Replay action on the prediction side of the critic loss; the policy's action in targets and in the actor loss.
+  \item Target networks initialized as exact copies; soft-update coefficient on the \emph{online} weights ($\tau=0.005$).
+  \item Double DQN: argmax with the online network, value from the target network.
+  \item Dueling: subtract the mean advantage.
+  \item PER: importance weights multiply the per-sample loss; priorities updated after each step; $\beta$ annealed to 1.
+  \item TD3: independent critic initializations; noise clipped; actor and targets updated only in the delayed step.
+  \item SAC: \texttt{rsample()} (not \texttt{sample()}); $\log\pi$ summed over action dimensions with the tanh correction;
+        $\log\pi$ detached in the temperature loss; mean action for evaluation.
+  \item Action scaling: bark mapped to $[0,1]$; the same dog speed for discrete and continuous interfaces.
+  \item Evaluation without exploration, on fixed seeds, separate from training episodes.
+\end{itemize}
+
+% =====================================================================================================
+\section*{Self-check questions}
+\addcontentsline{toc}{section}{Self-check questions}
+
+\begin{enumerate}
+  \item Why does the dog have to stay \emph{behind} the flock, in terms of the four boids rules?
+  \item Why must the observation be a fixed-size summary instead of every sheep's position?
+  \item Which three ingredients form the deadly triad, and which DQN component addresses which?
+  \item Show with the 9-action example why $\max$ over noisy estimates overestimates. How does Double DQN break it?
+  \item Why does the dueling head subtract the mean advantage?
+  \item Why does PER need importance-sampling weights, and why is $\beta$ annealed to 1?
+  \item Why can DQN not be used directly with the 3-dimensional continuous action?
+  \item State the deterministic policy gradient and explain it as a chain rule.
+  \item For each TD3 component: what goes wrong without it? Which E2 plot would show it?
+  \item In SAC, which action (replay or fresh sample) enters the critic target, the critic prediction, and the actor loss?
+  \item What does the target entropy $-3$ mean, and what happens to $\alpha$ when entropy is below it?
+  \item Is the brief's shaping term potential-based? What about the spread penalty?
+  \item At step 1000, should the target bootstrap? Why?
+  \item How would you measure overestimation for E7?
+  \item Why report the interquartile mean with bootstrap intervals rather than the best seed?
+\end{enumerate}
+
+% =====================================================================================================
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\small
+\begin{itemize}[leftmargin=1em,itemsep=1pt]
+  \item Agarwal, R. et al.\ Deep reinforcement learning at the edge of the statistical precipice. NeurIPS, 2021.
+  \item Bellman, R.\ \emph{Dynamic Programming}. Princeton University Press, 1957.
+  \item Fujimoto, S., van Hoof, H.\ and Meger, D.\ Addressing function approximation error in actor-critic methods. ICML, 2018 (TD3).
+  \item Haarnoja, T.\ et al.\ Reinforcement learning with deep energy-based policies. ICML, 2017 (soft Q-learning).
+  \item Haarnoja, T.\ et al.\ Soft actor-critic: off-policy maximum entropy deep reinforcement learning with a stochastic actor. ICML, 2018a.
+  \item Haarnoja, T.\ et al.\ Soft actor-critic algorithms and applications. arXiv:1812.05905, 2018b.
+  \item Henderson, P.\ et al.\ Deep reinforcement learning that matters. AAAI, 2018.
+  \item Hessel, M.\ et al.\ Rainbow: combining improvements in deep reinforcement learning. AAAI, 2018.
+  \item Kingma, D.\ P.\ and Welling, M.\ Auto-encoding variational Bayes. ICLR, 2014.
+  \item Konda, V.\ R.\ and Tsitsiklis, J.\ N.\ Actor-critic algorithms. NeurIPS, 2000.
+  \item Lillicrap, T.\ P.\ et al.\ Continuous control with deep reinforcement learning. ICLR, 2016 (DDPG).
+  \item Mnih, V.\ et al.\ Playing Atari with deep reinforcement learning. arXiv:1312.5602, 2013; Human-level control through deep reinforcement learning. Nature 518, 2015.
+  \item Ng, A.\ Y., Harada, D.\ and Russell, S.\ Policy invariance under reward transformations: theory and application to reward shaping. ICML, 1999.
+  \item Pardo, F.\ et al.\ Time limits in reinforcement learning. ICML, 2018.
+  \item Reynolds, C.\ W.\ Flocks, herds and schools: a distributed behavioral model. SIGGRAPH, 1987.
+  \item Riedmiller, M.\ Neural fitted Q iteration. ECML, 2005.
+  \item Schaul, T.\ et al.\ Prioritized experience replay. ICLR, 2016.
+  \item Silver, D.\ et al.\ Deterministic policy gradient algorithms. ICML, 2014.
+  \item Str\"ombom, D.\ et al.\ Solving the shepherding problem: heuristics for herding autonomous, interacting agents. Journal of the Royal Society Interface 11, 2014.
+  \item Sutton, R.\ S.\ Learning to predict by the methods of temporal differences. Machine Learning 3, 1988.
+  \item Sutton, R.\ S.\ et al.\ Policy gradient methods for reinforcement learning with function approximation. NeurIPS, 2000.
+  \item Sutton, R.\ S.\ and Barto, A.\ G.\ \emph{Reinforcement Learning: An Introduction}, 2nd ed.\ MIT Press, 2018.
+  \item Thrun, S.\ and Schwartz, A.\ Issues in using function approximation for reinforcement learning. Connectionist Models Summer School, 1993.
+  \item van Hasselt, H.\ Double Q-learning. NeurIPS, 2010.
+  \item van Hasselt, H., Guez, A.\ and Silver, D.\ Deep reinforcement learning with double Q-learning. AAAI, 2016.
+  \item Wang, Z.\ et al.\ Dueling network architectures for deep reinforcement learning. ICML, 2016.
+  \item Watkins, C.\ J.\ C.\ H.\ Learning from delayed rewards. PhD thesis, University of Cambridge, 1989.
+  \item Williams, R.\ J.\ Simple statistical gradient-following algorithms for connectionist reinforcement learning. Machine Learning 8, 1992.
+  \item Ziebart, B.\ D.\ et al.\ Maximum entropy inverse reinforcement learning. AAAI, 2008.
+\end{itemize}
+
+\end{document}
