@@ -1,0 +1,12 @@
+base: base.yaml
+agent: td3
+agent_params:
+  twin: true
+  policy_delay: 2
+  target_noise: 0.2
+  noise_clip: 0.5
+  explore_noise: 0.1
+  lr: 0.0003
+  gamma: 0.99
+  tau: 0.005
+  batch_size: 256

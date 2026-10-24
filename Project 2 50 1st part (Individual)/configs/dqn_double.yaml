@@ -1,0 +1,2 @@
+base: dqn.yaml
+agent_params: {double: true, dueling: false, per: false}

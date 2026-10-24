@@ -1,0 +1,2 @@
+base: sac.yaml
+agent_params: {auto_alpha: false, alpha: 0.2}

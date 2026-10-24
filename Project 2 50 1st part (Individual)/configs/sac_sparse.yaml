@@ -1,0 +1,2 @@
+base: sac.yaml
+env: {overrides: {reward: sparse}}

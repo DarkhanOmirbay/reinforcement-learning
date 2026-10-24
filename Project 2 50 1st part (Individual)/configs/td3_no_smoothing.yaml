@@ -1,0 +1,2 @@
+base: td3.yaml
+agent_params: {target_noise: 0.0}

@@ -1,0 +1,2 @@
+base: dqn.yaml
+env: {overrides: {reward: sparse}}
