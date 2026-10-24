@@ -1,0 +1,1 @@
+You should show more working variants as a draft, where there should be a camera, on robot hand, different object. Already choose a computer vision algorithm, and how you are going to train DRL and what the reward function is going to be.
