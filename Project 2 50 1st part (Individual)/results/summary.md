@@ -83,7 +83,7 @@ Exact permutation tests over seeds (Holm-corrected within each metric):
 
 ## E7: estimation bias of the critic at the start state, averaged over training (mean over seeds [95% CI])
 
-| variant | mean bias | mean |bias| |
+| variant | mean bias | mean absolute bias |
 |---|---|---|
 | DQN vanilla | -18.9 [-20.9, -17.1] | 19.2 [17.2, 21.2] |
 | + Double | -19.0 [-20.0, -17.4] | 19.5 [18.0, 20.6] |

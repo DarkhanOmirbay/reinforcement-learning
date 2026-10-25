@@ -309,11 +309,12 @@ measurable effect on any method: cohesion keeps the flock moving at a common pac
 \label{fig:e6}
 \end{figure}
 
-SAC reaches a 70\% success rate (trailing average over three evaluations) in 4 of 5 seeds, TD3 in 2 of 5 and DQN in
-none, at a median of about 250k steps (Fig.~\ref{fig:e6}). Per step SAC is the most expensive (194 steps/s versus 240
-for TD3 and 233 for DQN, with 8 runs in parallel on an M1 Pro CPU; one run takes 21--26 minutes), because it samples
-the policy and updates actor, critics and temperature at every step; it still reaches the target first in
-wall-clock time. MPS (Apple GPU) was 2.3$\times$ \emph{slower} per update than one CPU core for these small networks.
+SAC reaches a 70\% success rate (trailing average over three evaluations) in 4 of 5 seeds, after 260k steps on
+average (95\% interval 200k--295k) or about 21 minutes; TD3 reaches it in 1 of 5 seeds (210k steps, 18 minutes) and DQN
+in none (Fig.~\ref{fig:e6}). Per step SAC is the most expensive (194 steps/s versus 240 for TD3 and 233 for DQN, with
+8 runs in parallel on an M1 Pro CPU; one run takes 21--26 minutes), because it samples the policy and updates actor,
+critics and temperature at every step, but the extra cost per step is small compared with its much higher reliability:
+it is the only method that reaches the target in most seeds within the budget. MPS (Apple GPU) was 2.3$\times$ \emph{slower} per update than one CPU core for these small networks.
 
 \subsection{E7: entropy and failure cases}
 

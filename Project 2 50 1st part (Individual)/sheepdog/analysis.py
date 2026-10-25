@@ -438,7 +438,7 @@ def main():
             rows.append([LABEL[n], fmt_ci(np.nanmean(m, axis=1)), fmt_ci(np.nanmean(np.abs(m), axis=1))])
     if rows:
         report.append("## E7: estimation bias of the critic at the start state, averaged over training "
-                      "(mean over seeds [95% CI])\n\n" + md_table(["variant", "mean bias", "mean |bias|"], rows))
+                      "(mean over seeds [95% CI])\n\n" + md_table(["variant", "mean bias", "mean absolute bias"], rows))
     sac_like = [n for n in ("sac", "sac_fixed_alpha") if n in runs]
     if sac_like:
         fig, axes = plt.subplots(1, 2, figsize=(10, 3.2))
