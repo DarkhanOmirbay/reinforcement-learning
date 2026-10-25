@@ -64,6 +64,9 @@ is in [colab/](colab/).
 * E5: the learned policies tolerate observation noise far better than the heuristic (90% vs 46% penned at σ = 0.1).
 * Videos of each method on the same test episodes: [videos/](videos/).
 
+**Demo presentation (10 min, 14 slides with the videos embedded and speaker notes):**
+https://claude.ai/artifact/H3qKJTGcF9gr6nrjQ1357k (private to the author; download as PowerPoint or PDF from the deck's page).
+
 ## Layout
 
 | Path | Contents |
