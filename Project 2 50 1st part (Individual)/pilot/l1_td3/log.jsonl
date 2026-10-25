@@ -1,0 +1,72 @@
+{"type": "episode", "step": 1000, "episode": 1, "return": -18.731161976607993, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 2000, "episode": 2, "return": -20.646787562356646, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 3000, "episode": 3, "return": -21.518942300911625, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 4000, "episode": 4, "return": -18.959353109982747, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 5000, "episode": 5, "return": -20.773217609929507, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 5000, "wall": 3.254265069961548, "n": 10, "return": -19.791198038412936, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": -0.0826484763994813, "disc_return": -1.8203542288864523, "q_bias": 1.737705752486971}
+{"type": "episode", "step": 6000, "episode": 6, "return": -9.514218353266942, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 7000, "episode": 7, "return": -10.886772867262394, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 8000, "episode": 8, "return": -10.736800935329807, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 9000, "episode": 9, "return": -9.728411214163769, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 10000, "episode": 10, "return": -10.18583108974449, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 10000, "wall": 18.176610946655273, "n": 10, "return": -9.558077230209255, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": -0.18809292912483216, "disc_return": -0.6326446653021591, "q_bias": 0.44455173617732696, "critic_loss": 7.359936394132091e-05, "actor_loss": 0.13230760874098887, "q_mean": -0.14470646839886903}
+{"type": "episode", "step": 11000, "episode": 11, "return": -10.466628694681637, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 12000, "episode": 12, "return": -10.32846464946908, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 13000, "episode": 13, "return": -11.082270607503382, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 14000, "episode": 14, "return": -11.146949046054738, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 15000, "episode": 15, "return": -11.548703793622733, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 15000, "wall": 33.0929000377655, "n": 10, "return": -9.694865102621321, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": -0.292958627641201, "disc_return": -0.8864361538157638, "q_bias": 0.5934775261745628, "critic_loss": 5.5145550726592776e-05, "actor_loss": 0.23938525970578195, "q_mean": -0.2488503592312336}
+{"type": "episode", "step": 16000, "episode": 16, "return": -10.305795526200699, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 17000, "episode": 17, "return": -10.765090411086701, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 18000, "episode": 18, "return": -10.451255862480142, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 19000, "episode": 19, "return": -11.021584854444663, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 20000, "episode": 20, "return": -10.30062709863279, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 20000, "wall": 48.0625159740448, "n": 10, "return": -9.734119260470463, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": -0.3657397896051407, "disc_return": -0.8062457240232408, "q_bias": 0.4405059344181001, "critic_loss": 5.908990769530647e-05, "actor_loss": 0.33736765253543854, "q_mean": -0.3470561105966568}
+{"type": "episode", "step": 21000, "episode": 21, "return": -9.779152318321863, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 22000, "episode": 22, "return": -10.736726623435255, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 23000, "episode": 23, "return": -10.357160867264088, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 24000, "episode": 24, "return": -10.994923788526062, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 25000, "episode": 25, "return": -10.616625514013398, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 25000, "wall": 62.40529799461365, "n": 10, "return": -9.656595727629288, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": -0.43161973655223845, "disc_return": -0.8335318750842322, "q_bias": 0.40191213853199376, "critic_loss": 6.23892854731821e-05, "actor_loss": 0.409635982054472, "q_mean": -0.4182476267337799}
+{"type": "episode", "step": 26000, "episode": 26, "return": -10.663317995906459, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 27000, "episode": 27, "return": -10.559681240500133, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 28000, "episode": 28, "return": -9.804362870256774, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 29000, "episode": 29, "return": -10.138508592879791, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 30000, "episode": 30, "return": -9.469595705808471, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 30000, "wall": 77.07619190216064, "n": 10, "return": -9.855799565898613, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": -0.4868157863616943, "disc_return": -0.9206976286530001, "q_bias": 0.4338818422913058, "critic_loss": 6.295087213366059e-05, "actor_loss": 0.4759103974878788, "q_mean": -0.48395052161216734}
+{"type": "episode", "step": 31000, "episode": 31, "return": -11.031928670577766, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 32000, "episode": 32, "return": -9.435067823850197, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 33000, "episode": 33, "return": -10.117289925203139, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 34000, "episode": 34, "return": -10.720525658410448, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 35000, "episode": 35, "return": -9.620926909090574, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 35000, "wall": 91.6381528377533, "n": 10, "return": -9.7198568912325, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": -0.5305694073438645, "disc_return": -0.8678991548888734, "q_bias": 0.3373297475450089, "critic_loss": 6.774597720068414e-05, "actor_loss": 0.5307107761263847, "q_mean": -0.5379346039414405}
+{"type": "episode", "step": 36000, "episode": 36, "return": -10.827310056670253, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 37000, "episode": 37, "return": -9.703880314870839, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 38000, "episode": 38, "return": -10.276619510673576, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 39000, "episode": 39, "return": -10.763857075202603, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 40000, "episode": 40, "return": -11.00299108203798, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 40000, "wall": 105.70985198020935, "n": 10, "return": -10.456126308970717, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": -0.5513262718915939, "disc_return": -0.7663309087482237, "q_bias": 0.21500463685662985, "critic_loss": 7.492675474641147e-05, "actor_loss": 0.5781070202112197, "q_mean": -0.5855150348305702}
+{"type": "episode", "step": 41000, "episode": 41, "return": -10.28048473391079, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 42000, "episode": 42, "return": -10.367957935530402, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 43000, "episode": 43, "return": -9.637588087498893, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 44000, "episode": 44, "return": -9.271099507702873, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 45000, "episode": 45, "return": -10.62264190121282, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 45000, "wall": 119.91740489006042, "n": 10, "return": -9.771668416835123, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": -0.568170303106308, "disc_return": -0.779187861691908, "q_bias": 0.2110175585856, "critic_loss": 7.937674293571035e-05, "actor_loss": 0.6101226863741874, "q_mean": -0.6181460622310638}
+{"type": "episode", "step": 46000, "episode": 46, "return": -9.198626863912036, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 47000, "episode": 47, "return": -12.54943775376272, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 48000, "episode": 48, "return": -8.92288061933356, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 49000, "episode": 49, "return": -10.136490355598657, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 50000, "episode": 50, "return": -8.988336472532136, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 50000, "wall": 133.5016589164734, "n": 10, "return": -9.646626045652072, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": -0.5776421844959259, "disc_return": -0.6717211832947475, "q_bias": 0.09407899879882164, "critic_loss": 7.805740298208547e-05, "actor_loss": 0.6338563794970512, "q_mean": -0.6421828006267548}
+{"type": "episode", "step": 51000, "episode": 51, "return": -10.402977982955385, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 52000, "episode": 52, "return": -10.976643947501273, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 53000, "episode": 53, "return": 0.01992590508340985, "success": false, "frac_penned": 0.2, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 54000, "episode": 54, "return": -9.710192195861072, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 55000, "episode": 55, "return": -11.011044499272364, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 55000, "wall": 147.17696404457092, "n": 10, "return": -9.917769301899302, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": -0.5531500250101089, "disc_return": -0.9180715784271907, "q_bias": 0.36492155341708177, "critic_loss": 0.0019887990436691324, "actor_loss": 0.6553222294330597, "q_mean": -0.6650528931975365}
+{"type": "episode", "step": 56000, "episode": 56, "return": -10.187215416644639, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 57000, "episode": 57, "return": -9.788726551864604, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 57359, "episode": 58, "return": 98.33925114042117, "success": true, "frac_penned": 1.0, "n_lost": 0, "len": 359}
+{"type": "episode", "step": 58359, "episode": 59, "return": -10.723449308848078, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 59359, "episode": 60, "return": -9.00284902997133, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 60000, "wall": 160.45626187324524, "n": 10, "return": -9.871002124501276, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": -0.14906399920582772, "disc_return": -0.9176869828711178, "q_bias": 0.7686229836652901, "critic_loss": 0.09822640474583605, "actor_loss": 0.502103894495964, "q_mean": -0.5399154729545116}

@@ -1,0 +1,72 @@
+{"type": "episode", "step": 1000, "episode": 1, "return": 20.460979091018164, "success": false, "frac_penned": 0.6, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 2000, "episode": 2, "return": -13.147204092095366, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 3000, "episode": 3, "return": -12.289604291146947, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 4000, "episode": 4, "return": -9.963884422972052, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 5000, "episode": 5, "return": -11.984816989477068, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 5000, "wall": 3.9035592079162598, "n": 10, "return": -10.012136490143892, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": 0.09885767623782157, "disc_return": -1.0412519807164204, "q_bias": 1.140109656954242, "epsilon": 0.7361111111111112}
+{"type": "episode", "step": 6000, "episode": 6, "return": -11.420071702137465, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 7000, "episode": 7, "return": -11.578764235074578, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 8000, "episode": 8, "return": -11.35319829706284, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 9000, "episode": 9, "return": -11.512688533105656, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 10000, "episode": 10, "return": -10.442379171566797, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 10000, "wall": 19.120538234710693, "n": 10, "return": -9.83590067855557, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": 0.04760659486055374, "disc_return": -0.8631219645337772, "q_bias": 0.910728559394331, "loss": 0.00632971947802871, "q_mean": 0.20583752793269233, "epsilon": 0.4722222222222222}
+{"type": "episode", "step": 11000, "episode": 11, "return": -10.937437385311865, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 12000, "episode": 12, "return": -12.128520185398138, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 13000, "episode": 13, "return": -11.943271096150077, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 14000, "episode": 14, "return": -11.819643211255045, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 15000, "episode": 15, "return": -11.93450033259729, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 15000, "wall": 33.81761312484741, "n": 10, "return": -11.963647997849343, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": 0.05727618951350451, "disc_return": -1.3651406401427018, "q_bias": 1.4224168296562063, "loss": 0.0011598378944268916, "q_mean": 0.541017638540268, "epsilon": 0.20833333333333337}
+{"type": "episode", "step": 16000, "episode": 16, "return": -11.126369394493052, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 17000, "episode": 17, "return": -12.354601804013592, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 18000, "episode": 18, "return": -11.07257335910623, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 19000, "episode": 19, "return": -10.773292733485421, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 20000, "episode": 20, "return": -10.167711275889843, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 20000, "wall": 49.08400106430054, "n": 10, "return": -10.006147904371375, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": 0.15748649649322033, "disc_return": -0.9479007097412525, "q_bias": 1.105387206234473, "loss": 0.0038652852086466737, "q_mean": 1.0666970844626427, "epsilon": 0.050000000000000044}
+{"type": "episode", "step": 21000, "episode": 21, "return": -11.010451902980417, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 22000, "episode": 22, "return": -10.490526777439069, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 23000, "episode": 23, "return": -10.563078488843903, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 24000, "episode": 24, "return": -10.201295648336872, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 25000, "episode": 25, "return": -11.118274975988584, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 25000, "wall": 63.656363010406494, "n": 10, "return": -10.56128589365613, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": 0.3481584986671805, "disc_return": -1.042324506018752, "q_bias": 1.3904830046859327, "loss": 0.0030323405064991674, "q_mean": 1.818068046951294, "epsilon": 0.050000000000000044}
+{"type": "episode", "step": 26000, "episode": 26, "return": -13.129111390948607, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 27000, "episode": 27, "return": 0.3989592760825044, "success": false, "frac_penned": 0.2, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 28000, "episode": 28, "return": -9.770358970986264, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 29000, "episode": 29, "return": -9.812030068075671, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 30000, "episode": 30, "return": -10.02395120953379, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 30000, "wall": 78.84326195716858, "n": 10, "return": -10.716925899266574, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": 0.7636977467685938, "disc_return": -1.0266067253999827, "q_bias": 1.7903044721685766, "loss": 0.00915512648106087, "q_mean": 7.12541567659378, "epsilon": 0.050000000000000044}
+{"type": "episode", "step": 31000, "episode": 31, "return": -12.892458667502524, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 32000, "episode": 32, "return": 32.95674785097593, "success": false, "frac_penned": 0.8, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 33000, "episode": 33, "return": -13.671434501395076, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 34000, "episode": 34, "return": -8.714189944396868, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 35000, "episode": 35, "return": -16.83882266045023, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 35000, "wall": 94.12259411811829, "n": 10, "return": -14.454567914534469, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": 1.3511335611343385, "disc_return": -1.2303713570084926, "q_bias": 2.581504918142831, "loss": 0.010710918445885181, "q_mean": 10.3264941447258, "epsilon": 0.050000000000000044}
+{"type": "episode", "step": 36000, "episode": 36, "return": -11.265899406665651, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 37000, "episode": 37, "return": -10.076374681598308, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 38000, "episode": 38, "return": -19.991630223753987, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 39000, "episode": 39, "return": -9.814898332057094, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 40000, "episode": 40, "return": -19.823808428429373, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 40000, "wall": 108.34308314323425, "n": 10, "return": -14.51704165872793, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": 2.552834485471249, "disc_return": -1.2373709038367742, "q_bias": 3.790205389308023, "loss": 0.01544117873115465, "q_mean": 14.728905323791503, "epsilon": 0.050000000000000044}
+{"type": "episode", "step": 41000, "episode": 41, "return": -19.2265673274949, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 42000, "episode": 42, "return": -15.497753831175686, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 43000, "episode": 43, "return": -10.314704506916241, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 44000, "episode": 44, "return": -15.966541978767754, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 45000, "episode": 45, "return": -15.150737435402885, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 45000, "wall": 123.28435730934143, "n": 10, "return": -13.31710720877677, "success_rate": 0.0, "frac_penned": 0.0, "n_lost": 0.0, "steps": 1000.0, "steps_to_success": null, "q0": 3.899750131368637, "disc_return": -1.0773422422414343, "q_bias": 4.977092373610072, "loss": 0.016012454300187526, "q_mean": 17.78574351463318, "epsilon": 0.050000000000000044}
+{"type": "episode", "step": 46000, "episode": 46, "return": -9.230922550899756, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 47000, "episode": 47, "return": -11.081909836170757, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 48000, "episode": 48, "return": -9.204882183994725, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 49000, "episode": 49, "return": -9.491508356780209, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 50000, "episode": 50, "return": -10.814889541078582, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 50000, "wall": 136.69439315795898, "n": 10, "return": 0.8363200858969708, "success_rate": 0.1, "frac_penned": 0.16, "n_lost": 0.0, "steps": 976.6, "steps_to_success": 766.0, "q0": 5.5134337246418, "disc_return": -0.6218949518592382, "q_bias": 6.135328676501038, "loss": 0.02429960313402116, "q_mean": 22.241834184265137, "epsilon": 0.050000000000000044}
+{"type": "episode", "step": 51000, "episode": 51, "return": -10.132010055380274, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 52000, "episode": 52, "return": -10.515511869869444, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 53000, "episode": 53, "return": -9.624114407166752, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 54000, "episode": 54, "return": -9.97900824262198, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 55000, "episode": 55, "return": -11.745836775460054, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 55000, "wall": 150.43911814689636, "n": 10, "return": 10.101253364543766, "success_rate": 0.1, "frac_penned": 0.32, "n_lost": 0.0, "steps": 926.8, "steps_to_success": 268.0, "q0": 7.0609505712986, "disc_return": 3.6374816994476737, "q_bias": 3.423468871850926, "loss": 0.02612155571989715, "q_mean": 24.31577078514099, "epsilon": 0.050000000000000044}
+{"type": "episode", "step": 56000, "episode": 56, "return": 11.404820975039454, "success": false, "frac_penned": 0.4, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 57000, "episode": 57, "return": -13.079543386355748, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 58000, "episode": 58, "return": -10.84876245507559, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 59000, "episode": 59, "return": -11.527380872108345, "success": false, "frac_penned": 0.0, "n_lost": 0, "len": 1000}
+{"type": "episode", "step": 60000, "episode": 60, "return": 21.073043795814286, "success": false, "frac_penned": 0.6, "n_lost": 0, "len": 1000}
+{"type": "eval", "step": 60000, "wall": 163.81072616577148, "n": 10, "return": 15.791637013168517, "success_rate": 0.2, "frac_penned": 0.32, "n_lost": 0.0, "steps": 925.9, "steps_to_success": 629.5, "q0": 8.689507415890693, "disc_return": 2.5605514897921275, "q_bias": 6.128955926098566, "loss": 0.02388788995454088, "q_mean": 28.581781925582884, "epsilon": 0.050000000000000044}
