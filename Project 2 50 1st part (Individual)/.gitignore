@@ -1,0 +1,5 @@
+__pycache__/
+.pytest_cache/
+sheepdog_colab.zip
+sheepdog_results.zip
+pilot/**/*.pt

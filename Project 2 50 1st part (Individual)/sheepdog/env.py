@@ -8,7 +8,8 @@ The same simulator accepts two action interfaces:
 
 API (Gymnasium-like): ``obs, info = env.reset(seed)`` and
 ``obs, reward, terminated, truncated, info = env.step(action)``. ``terminated`` is a true end of the task
-(no free sheep left); ``truncated`` is the external step limit.
+(no free sheep left); ``truncated`` is the external step limit. Each agent step applies the action for
+``frame_skip`` simulation ticks (default 2): 500 decisions = the brief's 1000 simulation steps.
 """
 from __future__ import annotations
 
@@ -36,7 +37,8 @@ class EnvConfig:
     sheep_speed_jitter: float = 0.0   # per-sheep top speed multiplier drawn from U(1-j, 1+j)
     layout_pool: tuple = (0, 50)      # obstacle layouts are drawn from these layout ids (E3 uses unseen ids)
     reward: str = "shaped"            # "shaped" (brief's design) or "sparse" (event rewards only)
-    max_steps: int = 1000
+    frame_skip: int = 2               # simulation ticks per agent decision (control at half the physics rate)
+    max_steps: int = 500              # agent decisions per episode = 1000 simulation ticks
     # geometry
     width: float = 50.0
     height: float = 50.0
@@ -179,6 +181,7 @@ class SheepDogEnv:
         else:
             self.wolf_pos = None
         self.t = 0
+        self.ticks = 0
         self.n_penned_total = 0
         self.n_lost_total = 0
         self.prev_dist = self._pen_distances()
@@ -310,12 +313,26 @@ class SheepDogEnv:
         return d
 
     def step(self, action):
+        """Apply the action for ``frame_skip`` simulation ticks; rewards are summed over the ticks."""
         c = self.cfg
         vel, self.bark = self._decode(action)
+        reward, terminated = 0.0, False
+        for _ in range(c.frame_skip):
+            r, terminated = self._tick(vel)
+            reward += r
+            if terminated:
+                break
+        self.t += 1
+        truncated = (not terminated) and self.t >= c.max_steps
+        return self._observe(), float(reward), bool(terminated), bool(truncated), self._info()
+
+    def _tick(self, vel):
+        c = self.cfg
         self._move_dog(vel)
         if self.wolf_pos is not None:
             self._move_wolf()
         self._move_sheep()
+        self.ticks += 1
 
         free = self.status == FREE
         newly_penned = free & self._in_pen(self.pos) & (self.pos[:, 0] >= self.pen_x0 + 0.5)
@@ -326,21 +343,18 @@ class SheepDogEnv:
         if self.wolf_pos is not None:
             free = self.status == FREE
             caught = free & (np.linalg.norm(self.pos - self.wolf_pos, axis=1) < c.wolf_catch_radius)
-            caught_idx = np.flatnonzero(caught)[:1]  # at most one sheep per step
+            caught_idx = np.flatnonzero(caught)[:1]  # at most one sheep per tick
             self.status[caught_idx] = LOST
             n_lost = len(caught_idx)
         self.n_penned_total += n_pen
         self.n_lost_total += n_lost
-        self.t += 1
 
         n_free = int((self.status == FREE).sum())
         terminated = n_free == 0
-        truncated = (not terminated) and self.t >= c.max_steps
         all_penned = terminated and self.n_penned_total > 0
 
-        # reward
         dist = self._pen_distances()
-        kept = self.status != LOST                       # same sheep set at both steps
+        kept = self.status != LOST                       # same sheep set at both ticks
         reward = c.r_pen * n_pen - c.r_lost * n_lost + (c.r_done if all_penned else 0.0)
         if c.reward == "shaped":
             mean_prev = self.prev_dist[kept].mean() if kept.any() else 0.0
@@ -349,7 +363,7 @@ class SheepDogEnv:
             if n_free > 1 and self._spread() > c.spread_coef * np.sqrt(n_free) + c.spread_offset:
                 reward -= c.r_spread
         self.prev_dist = dist
-        return self._observe(), float(reward), bool(terminated), bool(truncated), self._info()
+        return reward, terminated
 
     # ------------------------------------------------------------------ observation
     def _spread(self):
@@ -389,7 +403,7 @@ class SheepDogEnv:
     def _info(self):
         n = self.cfg.n_sheep
         n_free = int((self.status == FREE).sum())
-        return {"t": self.t, "n_penned": self.n_penned_total, "n_lost": self.n_lost_total, "n_free": n_free,
+        return {"t": self.t, "ticks": self.ticks, "n_penned": self.n_penned_total, "n_lost": self.n_lost_total, "n_free": n_free,
                 "frac_penned": self.n_penned_total / n,
                 "success": n_free == 0 and self.n_penned_total == n,
                 "all_remaining_penned": n_free == 0 and self.n_penned_total > 0,

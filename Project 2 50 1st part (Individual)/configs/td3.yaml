@@ -5,7 +5,7 @@ agent_params:
   policy_delay: 2
   target_noise: 0.2
   noise_clip: 0.5
-  explore_noise: 0.1
+  explore_noise: 0.2     # 0.1 barely moved the untrained dog (pilot)
   lr: 0.0003
   gamma: 0.99
   tau: 0.005

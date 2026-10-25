@@ -4,7 +4,7 @@ env:
   overrides: {}
 train:
   total_steps: 300000
-  warmup_steps: 5000  # random actions before learning starts
+  warmup_steps: 10000 # random actions before learning starts
   eval_every: 10000   # periodic deterministic evaluation on 10 fixed seeds
   updates_per_step: 1
   reward_scale: 1.0
