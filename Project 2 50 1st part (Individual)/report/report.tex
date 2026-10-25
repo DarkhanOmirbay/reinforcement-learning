@@ -375,6 +375,44 @@ The ablations confirmed that TD3's twin critics control overestimation, showed t
 speed under a fixed budget, and revealed that prioritized replay and the dueling head inflate DQN's values on this
 sparse, large-reward task. The learned policies transfer to unseen obstacle layouts and tolerate sensor noise much better than the hand-designed controller, but they do not scale to a flock twice as large and do not defend against a wolf they never trained with; training with variable flock sizes and with the wolf are the natural next steps.
 
+
+\appendix
+\section{Hyperparameters and reproducibility}
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Hyperparameters (identical across seeds; ablations change only the listed component).}
+\label{tab:hparams}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright}p{2.6cm}>{\raggedright}X>{\raggedright}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+ & DQN & TD3 & SAC \\
+\midrule
+Networks & MLP 256--256 (dueling: shared 256, two 256 heads) & actor and 2 critics, 256--256 & actor and 2 critics, 256--256 \\
+Optimizer, learning rate & Adam, $10^{-4}$ & Adam, $3\cdot10^{-4}$ & Adam, $3\cdot10^{-4}$ \\
+Discount $\gamma$, batch & 0.99, 128 & 0.99, 256 & 0.99, 256 \\
+Replay buffer & $2\cdot10^5$ (PER: $\alpha=0.6$, $\beta$ 0.4$\to$1) & $2\cdot10^5$ & $2\cdot10^5$ \\
+Target networks & hard copy every 1000 updates & soft, $\tau=0.005$, every 2 updates & soft, $\tau=0.005$ \\
+Exploration & $\varepsilon$: 1$\to$0.05 over 30\% & $\mathcal N(0,0.2^2)$ & stochastic policy \\
+Algorithm-specific & Huber loss, grad-norm clip 10 & target noise 0.2, clip 0.5, delay 2 & target entropy $-3$, initial $\alpha=0.2$ \\
+\midrule
+Shared & \multicolumn{3}{l}{10\,000 random warm-up steps; 1 update per step; $3\cdot10^5$ steps; evaluation every $10^4$ steps} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Seeds.} Training seeds 0--4 (E1) and 0--2 (E2, E4), identical for all methods. Evaluation episode seeds:
+50000--50009 (periodic), 60000--60029 (final evaluation of each run), 70000--70029 (E3, E5, videos). Obstacle layouts:
+ids 0--49 in training and 1000--1099 for ``unseen layouts''.
+
+\textbf{Software and hardware.} Python 3.14.1, PyTorch 2.14.1 (CPU, one thread per run), NumPy 2.5.3, Matplotlib
+3.11.1, macOS 26.1 on an Apple M1 Pro (8 performance cores). The 48 training runs took 15.8 CPU-hours in total
+(about 2.5 hours of wall-clock time with 8 runs in parallel).
+
+{\sloppy\textbf{Reproduction.} The commands \texttt{sheepdog.run\_experiments}, \texttt{sheepdog.evaluate} and
+\texttt{sheepdog.analysis} (run with \texttt{python -m}) regenerate every number, table and figure
+in this report; the repository README lists the exact commands, and every run directory stores its configuration,
+training log and final evaluation. 31 unit tests (\texttt{pytest tests}) cover the environment and the agents.\par}
+
 \small
 \begin{thebibliography}{99}
 \bibitem{agarwal2021} R.~Agarwal et al. Deep reinforcement learning at the edge of the statistical precipice. NeurIPS, 2021.
