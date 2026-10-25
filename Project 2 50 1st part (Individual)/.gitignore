@@ -10,3 +10,4 @@ runs/*/seed*/final.pt
 !runs/sac/seed*/final.pt
 runs/*/seed*/progress.json
 runs/_runner_*.log
+results/_evaluate_*.log

@@ -104,9 +104,8 @@ def curve(runs, key, smooth=1):
             v = e.get(key)
             if v is not None:
                 m[i, steps.index(e["step"])] = v
-    if smooth > 1:
-        k = np.ones(smooth) / smooth
-        m = np.array([np.convolve(np.nan_to_num(row, nan=np.nanmean(row)), k, mode="same") for row in m])
+    if smooth > 1:   # trailing moving average over the last `smooth` evaluations (no padding at the edges)
+        m = np.array([[np.nanmean(row[max(0, j - smooth + 1):j + 1]) for j in range(len(row))] for row in m])
     return np.array(steps), m
 
 
@@ -416,7 +415,7 @@ def main():
     # ---------------- E7 diagnostics (family comparisons on the same seeds as E2)
     diag = {**runs, **e2runs}
     fig, axes = plt.subplots(1, 3, figsize=(13, 3.4))
-    for ax, (title, names, key) in zip(axes, [("DQN: Q(s0,a0) - discounted return", ["dqn_vanilla", "dqn_double", "dqn"], "q_bias"),
+    for ax, (title, names, key) in zip(axes, [("DQN: Q(s0,a0) - discounted return", ["dqn_vanilla", "dqn_double", "dqn_dueling", "dqn_per", "dqn"], "q_bias"),
                                               ("TD3: Q1(s0,mu(s0)) - discounted return", ["td3", "td3_no_twin"], "q_bias"),
                                               ("SAC: soft Q - soft return", ["sac", "sac_fixed_alpha"], "soft_q_bias")]):
         for i, n in enumerate([n for n in names if n in diag]):

@@ -26,8 +26,7 @@
 We build a herding simulator from scratch, in which a dog must drive a flock of boids-style sheep into a pen
 without touching them, and compare three deep RL algorithms implemented from scratch in PyTorch: DQN (with Double,
 Dueling and prioritized-replay variants) on a 9-action interface, and TD3 and SAC on a 3-dimensional continuous
-interface of the same simulator. \TBD{Main result sentence with numbers.} Ablations show \TBD{TD3/SAC/DQN ablation
-findings}. We further study generalization to larger flocks and unseen obstacle layouts, sparse versus shaped
+interface of the same simulator. SAC learns the most reliable shepherd (79\% of held-out episodes solved, interquartile mean 90\%), TD3 is as fast when it succeeds but inconsistent across seeds (46\%), and DQN does not finish the task within $3\cdot10^5$ steps. Ablations show that TD3's twin critics remove a large overestimation bias while its delayed actor updates slow learning under a fixed budget, and that prioritized replay and the dueling head inflate DQN's value estimates on this task. We further study generalization to larger flocks and unseen obstacle layouts, sparse versus shaped
 reward, robustness to sensor noise and sheep speed variation, sample efficiency, and critic overestimation.
 \end{abstract}
 
@@ -101,7 +100,7 @@ keeps only the event terms ($+10$, $+50$, $-5$).
 
 \textbf{Baselines and tests.} A random dog never pens a sheep at level 2. A hand-designed shepherd after Strömbom et
 al.\ \cite{strombom2014} (collect the farthest sheep when the flock is loose, otherwise drive it from behind toward
-the pen entrance) reads only the agent's observation and succeeds in \TBD{88}\% of level-2 episodes, which
+the pen entrance) reads only the agent's observation and succeeds in 90\% of the level-2 test episodes (87\% with the nine discrete actions), which
 establishes that the task is solvable. 31 unit tests cover determinism, bounds, each boids force, fences, penning,
 termination vs truncation, reward signs, the wolf, the sum-tree, prioritized sampling, the tanh-Gaussian
 log-likelihood and checkpoint round-trips.
@@ -144,43 +143,236 @@ same seeds for every method. We report seed means with 95\% percentile-bootstrap
 \section{Results}
 
 \subsection{E1: main comparison}
-\TBD{Figure e1\_learning\_curves.png and table: success, IQM, penned, return, decisions to success; heuristic and
-random references; permutation tests.}
 
-\subsection{E2: ablations}
-\TBD{e2\_ablation\_bars.png, e2\_ablation\_curves.png; table with stability.}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{e1_learning_curves.png}
+\caption{E1 learning curves on level 2 (mean over 5 seeds; bands: 95\% bootstrap intervals). Dashed lines: the
+hand-designed shepherd and the random dog on the test episodes.}
+\label{fig:e1}
+\end{figure}
+
+\begin{table}[t]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\caption{E1: final policies on level 2 (5 seeds $\times$ 30 held-out episodes). Mean over seeds [95\% bootstrap
+interval]; IQM = interquartile mean over seeds; decisions to success averaged over successful episodes.}
+\label{tab:e1}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Method & Success \% & IQM \% & Sheep penned \% & Return & Decisions to success \\
+\midrule
+DQN (Double+Dueling+PER) & 0.0 [0.0, 0.0] & 0.0 & 20.9 [10.0, 30.7] & 27.7 [8.1, 47.2] & -- \\
+TD3 & 46.0 [14.7, 78.0] & 45.6 & 84.1 [76.6, 91.6] & 173.9 [135.9, 212.0] & 196 [145, 248] \\
+SAC (learned $\alpha$) & \textbf{79.3} [54.0, 94.0] & \textbf{90.0} & \textbf{92.2} [88.0, 96.5] & \textbf{214.9} [188.7, 234.0] & \textbf{164} [128, 211] \\
+\midrule
+Heuristic shepherd & 90.0 & -- & 93.3 & 228.2 & 252 \\
+Random dog & 0.0 & -- & 3.2 & $-15.4$ & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+SAC is the strongest method (Fig.~\ref{fig:e1}, Table~\ref{tab:e1}): four of five seeds succeed in 87--97\% of the
+test episodes and one in 30\%. TD3 is bimodal across seeds (0--93\%) but pens 84\% of the sheep on average. DQN never
+completes the task within the budget and pens 21\% of the sheep. Permutation tests over seeds (Holm-corrected)
+separate SAC from DQN on success and return ($p=0.024$) and TD3 from DQN on return ($p=0.024$; on success $p=0.095$);
+SAC and TD3 are not separated ($p=0.135$; with 5 seeds per method the smallest attainable $p$ is 0.008). Both
+actor-critic methods were still improving at the end of the budget. When they succeed, the learned policies are
+faster than the hand-designed shepherd: on the demo episodes the best TD3 and SAC policies pen all 20 sheep in 72--141
+decisions versus 104--304 for the heuristic, but the heuristic is more reliable on average (90\% success on the same test episodes).
+
+\subsection{E2: ablations, and E7: critic bias}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{e2_ablation_bars.png}
+\caption{E2: final success of each variant (bars: mean; dots: seeds; whiskers: 95\% bootstrap interval). All variants
+of a family are compared on the same seeds 0--2.}
+\label{fig:e2}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{E2 and E7 on the same seeds (0--2). Bias: critic estimate at the start state minus the realized discounted
+return, averaged over training (for SAC both include the entropy bonus). With 3 seeds per variant the smallest
+attainable permutation $p$ is 0.10, so these are effect sizes, not significance claims.}
+\label{tab:e2}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Family & Variant & Success \% [95\% CI] & Return & Mean critic bias \\
+\midrule
+DQN & vanilla & 5.6 [3.3, 10.0] & 120.4 & $-18.9$ \\
+    & + Double & 10.0 [0.0, 20.0] & 125.0 & $-19.0$ \\
+    & + Dueling & 17.8 [0.0, 53.3] & 83.5 & $+21.2$ \\
+    & + PER & 0.0 [0.0, 0.0] & 69.0 & $+11.8$ \\
+    & Double + Dueling + PER & 0.0 [0.0, 0.0] & 42.6 & $+48.0$ \\
+\midrule
+TD3 & full & 67.8 [23.3, 93.3] & 197.8 & $+0.9$ \\
+    & w/o twin critics & 40.0 [10.0, 70.0] & 147.2 & $+54.1$ \\
+    & w/o delayed updates & \textbf{98.9} [96.7, 100.0] & \textbf{242.7} & $-0.7$ \\
+    & w/o target smoothing & 57.8 [3.3, 100.0] & 189.2 & $+9.0$ \\
+\midrule
+SAC & learned $\alpha$ & 68.9 [30.0, 90.0] & 202.0 & $+5.0$ \\
+    & fixed $\alpha=0.2$ & 65.6 [16.7, 96.7] & 185.9 & $-14.0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{TD3.} Removing the twin critics multiplies the critic's overestimation (bias $+54$ versus $+1$;
+Fig.~\ref{fig:bias}) and lowers success from 68\% to 40\%, the behaviour clipped double-Q learning is designed to
+prevent. Removing the \emph{delayed} updates gives the largest effect in the study: 98.9\% success on all three seeds,
+with a much steadier late-training curve (standard deviation of the last five evaluations 3.0 versus 19.2 percentage
+points). Under a fixed budget of $3\cdot10^5$ updates, updating the actor only every second step halves its learning
+time; the stability that the delay buys was not needed here because the twin critics already kept the bias near zero.
+Target smoothing showed no consistent effect.
+
+\textbf{DQN.} The extensions did not help. Double DQN alone is indistinguishable from vanilla DQN, both of which
+\emph{under}estimate ($-19$). Dueling and PER each \emph{over}estimate ($+21$, $+12$) and lose return, and the full
+combination overestimates most ($+48$, with a peak near $+90$ at 130k steps) and has the lowest return. Our explanation:
+the informative transitions here are rare and large (+10 per penned sheep, +50 at the end); PER replays them far more
+often than they occur, and with $\beta<1$ early in training the importance weights correct this only partially, which
+pulls the values up; the dueling head shares $V(s)$ across all nine actions, so an inflated value is inherited by every
+action. Double DQN removes the selection bias of the max operator but cannot remove a bias created by the sampling
+distribution, which matches the identical bias of vanilla and Double DQN.
+
+\textbf{SAC.} A fixed $\alpha=0.2$ performs similarly to the learned temperature (66\% versus 69\%), although its
+policy stays far more random: its entropy settles near $+1$ while the learned temperature drives the entropy to the
+target of $-3$ within 40k steps and then keeps $\alpha\approx0.03$ (Fig.~\ref{fig:entropy}). Evaluation uses the mean
+action, so the extra randomness mainly affects exploration, not the evaluated behaviour.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{e7_q_bias.png}
+\caption{E7: critic estimate at the start state minus the realized (soft) discounted return during training
+(seeds 0--2). Positive values are overestimation.}
+\label{fig:bias}
+\end{figure}
 
 \subsection{E3: generalization}
-\TBD{e3\_generalization.png; 40 sheep, unseen layouts, level 3.}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{e3_generalization.png}
+\caption{E3: sheep penned (mean over the E1 seeds, 30 test episodes each) on the training distribution, on unseen
+obstacle layouts, with 40 sheep instead of 20, and at level 3 (40 sheep, a wolf, observation noise).}
+\label{fig:e3}
+\end{figure}
+
+Unseen obstacle layouts (layout ids never used in training) cause no drop (Fig.~\ref{fig:e3}): SAC succeeds in 77\%
+versus 79\% of episodes and TD3 in 49\% versus 43\%, so the policies rely on the flock and pen features rather than on
+memorized layouts. A flock twice as large is much harder for every method: with 40 sheep SAC succeeds in 32\% of the
+episodes (49\% of the sheep penned), TD3 in 10\% (34\%) and the heuristic in 30\% (70\%). A larger flock is wider,
+splits more easily, and produces spread values that the agents never saw in training. At level 3 no method succeeds.
+The learned agents never met a wolf in training (its observation features were always zero), ignore it, and lose
+28--29 of the 40 sheep per episode, almost as many as the random dog (33); the heuristic, which is programmed to chase
+the wolf away, loses 0.1 sheep but pens only 36\%. Defending the flock has to be learned; it does not emerge from
+herding.
 
 \subsection{E4: reward design}
-\TBD{e4\_reward\_design.png.}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{e4_reward_design.png}
+\caption{E4: fraction of sheep penned during training with the brief's shaped reward and with event rewards only
+(seeds 0--2).}
+\label{fig:e4}
+\end{figure}
+
+Removing the shaping, step, spread and bark terms (keeping $+10$ per penned sheep, $+50$ at the end, $-5$ per lost
+sheep) changes little at the end of the budget (Fig.~\ref{fig:e4}): success 60\% versus 68\% for TD3 and 78\% versus
+69\% for SAC, with the same fraction of sheep penned (87--90\%). Shaping mainly speeds SAC up in the middle of training
+(about 0.1--0.2 more sheep penned between 70k and 200k steps), and helps DQN late in training (35\% versus 20\% penned).
+Two facts explain the small effect: the shaping term is potential-based, so it is not expected to change the optimal
+behaviour, only the speed of learning; and the ``sparse'' reward is not very sparse here, because each of the 20 sheep
+produces its own $+10$ event.
 
 \subsection{E5: robustness}
-\TBD{e5\_robustness.png.}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{e5_robustness.png}
+\caption{E5: sheep penned when Gaussian noise is added to the (normalized) observation and when each sheep's top speed
+varies by up to $\pm40\%$. Policies trained without either perturbation.}
+\label{fig:e5}
+\end{figure}
+
+Observation noise up to $\sigma=0.1$ (about 2.5--5 field units on the position features) barely affects the learned
+policies (Fig.~\ref{fig:e5}): SAC pens 90\% of the sheep (93\% without noise) and TD3 90\% (79\%); both lose about 20
+points only at $\sigma=0.2$. The hand-designed shepherd is far more fragile: 71\% at $\sigma=0.05$ and 46\% at
+$\sigma=0.1$, because it switches between collecting and driving with hard thresholds on single noisy readings, whereas
+the learned policies map observations to actions smoothly. Varying the sheep's top speed by up to $\pm40\%$ has no
+measurable effect on any method: cohesion keeps the flock moving at a common pace.
 
 \subsection{E6: sample efficiency and compute}
-\TBD{e6\_sample\_efficiency.png; steps and minutes to 70\% success; steps per second.}
 
-\subsection{E7: diagnostics and failure cases}
-\TBD{e7\_q\_bias.png, e7\_sac\_entropy.png, trajectories.png, failure table.}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{e6_sample_efficiency.png}
+\caption{E6: success rate (trailing average of 3 evaluations) against environment steps and against wall-clock time.}
+\label{fig:e6}
+\end{figure}
 
-% =====================================================================================================
+SAC reaches a 70\% success rate (trailing average over three evaluations) in 4 of 5 seeds, TD3 in 2 of 5 and DQN in
+none, at a median of about 250k steps (Fig.~\ref{fig:e6}). Per step SAC is the most expensive (194 steps/s versus 240
+for TD3 and 233 for DQN, with 8 runs in parallel on an M1 Pro CPU; one run takes 21--26 minutes), because it samples
+the policy and updates actor, critics and temperature at every step; it still reaches the target first in
+wall-clock time. MPS (Apple GPU) was 2.3$\times$ \emph{slower} per update than one CPU core for these small networks.
+
+\subsection{E7: entropy and failure cases}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\linewidth]{e7_sac_entropy.png}
+\caption{E7: SAC policy entropy and temperature during training.}
+\label{fig:entropy}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{trajectories.png}
+\caption{The same test episode for the best seed of each method and the heuristic: dog path (orange), path of the
+flock centroid (blue, dashed), final positions; dashed circle: bark radius at the last step.}
+\label{fig:traj}
+\end{figure}
+
+Both actor-critic agents discovered the same strategy (Fig.~\ref{fig:traj}): a wide sweep around the flock that ends
+behind it, opposite the pen, followed by strong barks from a distance, which enlarge the fear radius and push the whole
+flock through the opening. DQN, restricted to eight full-speed directions, zig-zags and pushes the flock into the corner
+above the pen. Over all E1 test episodes, every DQN episode fails (80 of 150 with no sheep penned); TD3 fails in 81 of
+150 and SAC in 31 of 150, almost always \emph{partially} (71\% and 62\% of the sheep penned in failed episodes). The
+typical partial failure leaves the last stragglers between a fence and the field edge above or below the pen, a corner
+from which a dog cannot get behind them; a second mode is the dog hovering above the pen while barking.
+
 \section{Discussion}
-\TBD{Why the methods differ: action interface (8 directions vs continuous velocity and graded bark), exploration
-(entropy vs Gaussian noise vs epsilon-greedy), overestimation evidence, reward shaping.}
+
+\textbf{Why the methods differ.} The action interface is not the main reason for DQN's failure: the heuristic shepherd
+reaches 86.7\% success with the same nine discrete actions. The difference lies in learning. (i)
+\emph{Exploration}: SAC's entropy objective keeps a broad, state-dependent action distribution early on, which finds
+the sweep-and-bark strategy; TD3 needed its exploration noise raised from 0.1 to 0.2 before its untrained dog moved at
+all; $\varepsilon$-greedy produces random walks that rarely move a flock coherently. (ii) \emph{Value estimation}: the
+bias measurements reproduce the theory --- removing TD3's twin critics creates strong overestimation, while in DQN the
+extensions that change the sampling distribution or share values across actions created it. (iii) \emph{Budget}: at
+$3\cdot10^5$ steps all curves were still rising, so components that slow learning (TD3's delayed actor) cost more than
+they gain.
+
+\textbf{Practical lessons.} Debugging the environment with a scripted policy first exposed two traps a learning agent
+would also have hit: sheep pinned on the outside of a fence, and a dog stuck at the pen corner. Measuring the critic's
+bias against realized returns turned an unexpected DQN result into an explainable one.
 
 \section{Limitations}
 \begin{itemize}
-  \item One training budget ($3\cdot10^5$ decisions) for all methods; TD3 and DQN were still improving at the end.
-  \item Hyperparameters were set from the brief and one level-1 pilot, not tuned per method with an equal budget.
+  \item One training budget ($3\cdot10^5$ decisions) for all methods; TD3 and SAC were still improving at the end, so
+        the ranking may change with more training.
+  \item Hyperparameters come from the brief and one level-1 pilot; they were not tuned per method with an equal budget.
+  \item 5 seeds (E1) and 3 seeds (E2, E4) give wide intervals; with 3 seeds no ablation can reach $p<0.1$.
   \item The 15-number summary makes the task partially observable (flock shape, time remaining).
-  \item 5 seeds (E1) and 3 seeds (E2, E4) give wide intervals; small differences are not resolved.
-  \item The heuristic uses the true number of sheep to judge cohesion, which the agents do not see.
+  \item The heuristic uses the true number of sheep to judge cohesion, which the agents do not observe.
+  \item The pen corners create trap states; a different pen geometry might change the failure statistics.
 \end{itemize}
 
 \section{Conclusion}
-\TBD{Conclusion.}
+On a herding task built from scratch, SAC learned the most reliable shepherd (79\% success, IQM 90\%), TD3 learned
+equally fast policies but less consistently across seeds, and DQN did not complete the task within the budget.
+The ablations confirmed that TD3's twin critics control overestimation, showed that its delayed updates cost learning
+speed under a fixed budget, and revealed that prioritized replay and the dueling head inflate DQN's values on this
+sparse, large-reward task. The learned policies transfer to unseen obstacle layouts and tolerate sensor noise much better than the hand-designed controller, but they do not scale to a flock twice as large and do not defend against a wolf they never trained with; training with variable flock sizes and with the wolf are the natural next steps.
 
 \small
 \begin{thebibliography}{99}
