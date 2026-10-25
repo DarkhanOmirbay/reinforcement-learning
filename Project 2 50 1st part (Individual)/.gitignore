@@ -3,3 +3,10 @@ __pycache__/
 sheepdog_colab.zip
 sheepdog_results.zip
 pilot/**/*.pt
+# keep only the E1 checkpoints (used for E3/E5, videos); ablation checkpoints are reproducible from configs + seeds
+runs/*/seed*/final.pt
+!runs/dqn/seed*/final.pt
+!runs/td3/seed*/final.pt
+!runs/sac/seed*/final.pt
+runs/*/seed*/progress.json
+runs/_runner_*.log

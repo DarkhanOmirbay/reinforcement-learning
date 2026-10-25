@@ -138,6 +138,15 @@ def md_table(header, rows):
     return "\n".join(out) + "\n"
 
 
+def same_seeds(runs, names):
+    """Restrict every run list to the seeds all the named variants share (paired, fair comparison)."""
+    present = [n for n in names if n in runs]
+    if not present:
+        return {}
+    common = set.intersection(*[{r["seed"] for r in runs[n]} for n in present])
+    return {n: [r for r in runs[n] if r["seed"] in common] for n in present}
+
+
 def baseline_ref(evals, run, cond="main", key="success_rate"):
     vals = [r[key] for r in evals if r["run"] == run and r["condition"] == cond]
     return float(np.mean(vals)) if vals else None
@@ -288,29 +297,32 @@ def main():
                 ("SAC", ["sac", "sac_fixed_alpha"])]
     fams = [(t, [n for n in names if n in runs]) for t, names in families]
     fams = [f for f in fams if f[1]]
+    e2runs = {}
+    for t, names in fams:
+        e2runs.update(same_seeds(runs, names))
     if fams:
-        fig_family_curves(runs, fams, fig_dir / "e2_ablation_curves.png")
+        fig_family_curves(e2runs, fams, fig_dir / "e2_ablation_curves.png")
         fig_bars([(t, [(LABEL[n],
-                        final_metric(runs[n], "success_rate"), PALETTE[i % 8]) for i, n in enumerate(names)])
+                        final_metric(e2runs[n], "success_rate"), PALETTE[i % 8]) for i, n in enumerate(names)])
                   for t, names in fams], fig_dir / "e2_ablation_bars.png", "final success rate (%)")
         rows, tests = [], []
         for t, names in fams:
             ref = {"DQN": "dqn_vanilla", "TD3": "td3", "SAC": "sac"}[t]
             for n in names:
-                succ = final_metric(runs[n], "success_rate")
-                ret = final_metric(runs[n], "return")
-                _, sd = curve(runs[n], "success_rate")
+                succ = final_metric(e2runs[n], "success_rate")
+                ret = final_metric(e2runs[n], "return")
+                _, sd = curve(e2runs[n], "success_rate")
                 late = sd[:, -5:]
                 stability = float(np.nanmean(np.nanstd(late, axis=1))) if late.size else np.nan
-                if n != ref and ref in runs:
-                    p = permutation_test(succ, final_metric(runs[ref], "success_rate"))
+                if n != ref and ref in e2runs:
+                    p = permutation_test(succ, final_metric(e2runs[ref], "success_rate"))
                     tests.append(p)
                     ptxt = f"{p:.3f}"
                 else:
                     ptxt = "(reference)"
-                rows.append([t, LABEL[n], len(runs[n]), fmt_ci(succ, pct=True), fmt_ci(ret),
+                rows.append([t, LABEL[n], len(e2runs[n]), fmt_ci(succ, pct=True), fmt_ci(ret),
                              f"{100 * stability:.1f}", ptxt])
-        report.append("## E2: ablations (final policy). Stability = mean over seeds of the std of the last 5 "
+        report.append("## E2: ablations (final policy; all variants of a family on the same seeds). Stability = mean over seeds of the std of the last 5 "
                       "evaluations' success rate (percentage points; lower is steadier). p: exact permutation test "
                       "on final success vs the family reference (uncorrected).\n\n" + md_table(
                           ["family", "variant", "seeds", "success % [95% CI]", "return", "late-training std (pp)", "p"], rows))
@@ -321,12 +333,13 @@ def main():
         fig, axes = plt.subplots(1, len(pairs4), figsize=(4.2 * len(pairs4), 3.4), sharey=True)
         rows = []
         for ax, (a, s) in zip(np.atleast_1d(axes), pairs4):
+            pr = same_seeds(runs, [a, s])
             for n, ls_color in ((a, ALGO_COLOR[a]), (s, INK_2)):
-                x, m = curve(runs[n], "frac_penned")
+                x, m = curve(pr[n], "frac_penned")
                 band(ax, x / 1000, m, ls_color, "shaped (brief)" if n == a else "sparse (events only)")
-                rows.append([LABEL[a].split(" (")[0], "shaped" if n == a else "sparse", len(runs[n]),
-                             fmt_ci(final_metric(runs[n], "success_rate"), pct=True),
-                             fmt_ci(final_metric(runs[n], "frac_penned"), pct=True)])
+                rows.append([LABEL[a].split(" (")[0], "shaped" if n == a else "sparse", len(pr[n]),
+                             fmt_ci(final_metric(pr[n], "success_rate"), pct=True),
+                             fmt_ci(final_metric(pr[n], "frac_penned"), pct=True)])
             ax.set_title(LABEL[a].split(" (")[0])
             ax.set_xlabel("environment steps (thousands)")
             ax.legend(fontsize=8, loc="upper left")
@@ -400,13 +413,14 @@ def main():
         report.append("## E5: robustness (sheep penned %, at increasing perturbation)\n\n" + md_table(
             ["method", "perturbation", "none", "level 1", "level 2", "level 3", "level 4"], rows))
 
-    # ---------------- E7 diagnostics
+    # ---------------- E7 diagnostics (family comparisons on the same seeds as E2)
+    diag = {**runs, **e2runs}
     fig, axes = plt.subplots(1, 3, figsize=(13, 3.4))
     for ax, (title, names, key) in zip(axes, [("DQN: Q(s0,a0) - discounted return", ["dqn_vanilla", "dqn_double", "dqn"], "q_bias"),
                                               ("TD3: Q1(s0,mu(s0)) - discounted return", ["td3", "td3_no_twin"], "q_bias"),
                                               ("SAC: soft Q - soft return", ["sac", "sac_fixed_alpha"], "soft_q_bias")]):
-        for i, n in enumerate([n for n in names if n in runs]):
-            x, m = curve(runs[n], key)
+        for i, n in enumerate([n for n in names if n in diag]):
+            x, m = curve(diag[n], key)
             band(ax, x / 1000, m, PALETTE[i], LABEL[n])
         ax.axhline(0, color=INK_2, lw=0.8)
         ax.set_title(title)
@@ -419,9 +433,9 @@ def main():
     rows = []
     for n in ["dqn_vanilla", "dqn_double", "dqn_dueling", "dqn_per", "dqn", "td3", "td3_no_twin", "td3_no_delay",
               "td3_no_smoothing", "sac", "sac_fixed_alpha"]:
-        if n in runs:
+        if n in diag:
             key = "soft_q_bias" if n.startswith("sac") else "q_bias"
-            x, m = curve(runs[n], key)
+            x, m = curve(diag[n], key)
             rows.append([LABEL[n], fmt_ci(np.nanmean(m, axis=1)), fmt_ci(np.nanmean(np.abs(m), axis=1))])
     if rows:
         report.append("## E7: estimation bias of the critic at the start state, averaged over training "
