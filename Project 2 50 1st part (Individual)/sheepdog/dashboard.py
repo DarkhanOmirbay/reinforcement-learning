@@ -21,6 +21,7 @@ MODES = {   # measured on an M1 Pro: about 13-20 min per run on one core
     "gentle": {"workers": 1, "nice": 10, "hours": "about 12 h"},
     "medium": {"workers": 2, "nice": 10, "hours": "about 6 h"},
     "fast": {"workers": 3, "nice": 0, "hours": "about 4 h"},
+    "max": {"workers": 8, "nice": 10, "hours": "about 1.5-2 h (all 8 performance cores, hot, fans audible)"},
 }
 STAGES = {"E1": (EXPERIMENTS["E1"], [0, 1, 2, 3, 4]),
           "E2": (EXPERIMENTS["E2"], [0, 1, 2]),
@@ -138,33 +139,50 @@ def run_stage(stage, mode="gentle", runs="runs", refresh=20, total_steps=None, p
         print(f"\nStopped. Run this cell again to resume stage {stage} (finished runs are kept).")
 
 
-def run_evaluation(mode="gentle", runs="runs", out="results/eval.jsonl", refresh=20, episodes=30, project_dir="."):
-    """E3 and E5: evaluate the E1 policies and the baselines under all test conditions, with a progress bar."""
+def run_evaluation(mode="gentle", runs="runs", results="results", refresh=20, episodes=30, project_dir="."):
+    """E3 and E5: evaluate the E1 policies and the baselines under all test conditions, with a progress bar.
+
+    With more than one worker, DQN, TD3, SAC and the baselines are evaluated in parallel processes, each writing its
+    own ``results/eval_<group>.jsonl`` (the analysis reads all of them). Re-running resumes."""
     from IPython.display import clear_output
 
-    n_policies = len(list(Path(runs).glob("dqn/seed*/final.pt")) + list(Path(runs).glob("td3/seed*/final.pt"))
-                     + list(Path(runs).glob("sac/seed*/final.pt"))) + 2
+    groups = [["dqn"], ["td3"], ["sac"], ["none"]]          # "none" + --baselines = only the two baselines
+    n_policies = sum(len(list(Path(runs).glob(f"{a}/seed*/final.pt"))) for a in ("dqn", "td3", "sac")) + 2
     total = n_policies * len(CONDITIONS)
-    Path(out).parent.mkdir(parents=True, exist_ok=True)
-    cmd = (["nice", "-n", str(MODES[mode]["nice"])] if MODES[mode]["nice"] else []) + [
-        sys.executable, "-m", "sheepdog.evaluate", "--runs", str(runs), "--select", "dqn", "td3", "sac",
-        "--baselines", "--out", str(out), "--episodes", str(episodes)]
-    proc = _launch(cmd, Path(out).parent / "_evaluate.log", project_dir)
+    Path(results).mkdir(parents=True, exist_ok=True)
+    nice = ["nice", "-n", str(MODES[mode]["nice"])] if MODES[mode]["nice"] else []
+    parallel = MODES[mode]["workers"] > 1
+    batches = [[g] for g in groups] if parallel else [groups]
+    procs = []
+    for batch in batches:
+        names = [n for g in batch for n in g]
+        tag = names[0] if parallel else "all"
+        cmd = nice + [sys.executable, "-m", "sheepdog.evaluate", "--runs", str(runs), "--select", *names,
+                      "--out", str(Path(results) / f"eval_{tag}.jsonl"), "--episodes", str(episodes)]
+        if "none" in names:
+            cmd.append("--baselines")
+        procs.append(_launch(cmd, Path(results) / f"_evaluate_{tag}.log", project_dir))
     t_start = time.time()
-    count = lambda: len(Path(out).read_text().splitlines()) if Path(out).exists() else 0
+
+    def count():
+        return sum(len(f.read_text().splitlines()) for f in Path(results).glob("eval*.jsonl"))
+
     start = count()
     try:
-        while proc.poll() is None:
+        while any(p.poll() is None for p in procs):
             done = count()
             rate = (done - start) / (time.time() - t_start) if done > start else None
             left = (total - done) / rate if rate else None
             clear_output(wait=True)
-            print(f"E3/E5 evaluation {_bar(done / total)} {100 * done / total:5.1f}%  ({done}/{total} policy x condition)"
-                  f"\nElapsed {_hms(time.time() - t_start)} | time left ≈ {_hms(left)} | updated {time.strftime('%H:%M:%S')}")
+            print(f"E3/E5 evaluation {_bar(done / total)} {100 * done / total:5.1f}%  ({done}/{total} policy x condition,"
+                  f" {len(procs)} process(es))\nElapsed {_hms(time.time() - t_start)} | time left ≈ {_hms(left)}"
+                  f" | updated {time.strftime('%H:%M:%S')}")
             time.sleep(refresh)
-        print("\nEvaluation finished." if proc.returncode == 0 else f"\nEvaluation exited with code {proc.returncode}")
+        failed = [p.returncode for p in procs if p.returncode]
+        print("\nEvaluation finished." if not failed else f"\nSome evaluations failed (codes {failed}); see results/_evaluate_*.log")
     except KeyboardInterrupt:
-        _stop(proc)
+        for p in procs:
+            _stop(p)
         print("\nStopped. Run the cell again to resume (finished evaluations are kept).")
 
 

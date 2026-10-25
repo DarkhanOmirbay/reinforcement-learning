@@ -89,10 +89,10 @@ def load_runs(runs_dir):
 
 
 def load_eval(path):
+    """All evaluation records: the given file plus any results/eval_*.jsonl written by parallel evaluation."""
     path = Path(path)
-    if not path.exists():
-        return []
-    return [json.loads(l) for l in path.read_text().splitlines()]
+    files = sorted(set(path.parent.glob("eval*.jsonl")) | ({path} if path.exists() else set()))
+    return [json.loads(l) for f in files for l in f.read_text().splitlines()]
 
 
 def curve(runs, key, smooth=1):
