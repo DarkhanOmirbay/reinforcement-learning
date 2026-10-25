@@ -1,0 +1,200 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=1pt,topsep=2pt}
+\graphicspath{{../figures/}}
+\newcommand{\TBD}[1]{\textcolor{red}{[#1]}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{\textbf{SheepDog: Herding a Boids Flock with DQN, TD3 and SAC}\\[2pt]
+\large Project 2, Part 1 --- Algorithms and Methods of Reinforcement Learning}
+\author{Darkhan Omirbay}
+\date{October 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We build a herding simulator from scratch, in which a dog must drive a flock of boids-style sheep into a pen
+without touching them, and compare three deep RL algorithms implemented from scratch in PyTorch: DQN (with Double,
+Dueling and prioritized-replay variants) on a 9-action interface, and TD3 and SAC on a 3-dimensional continuous
+interface of the same simulator. \TBD{Main result sentence with numbers.} Ablations show \TBD{TD3/SAC/DQN ablation
+findings}. We further study generalization to larger flocks and unseen obstacle layouts, sparse versus shaped
+reward, robustness to sensor noise and sheep speed variation, sample efficiency, and critic overestimation.
+\end{abstract}
+
+% =====================================================================================================
+\section{Introduction}
+
+Benchmark environments hide most of the design decisions that matter in practice. Herding is a useful test because
+the agent can act on the flock only \emph{indirectly}: sheep flee the dog and follow each other, so the dog must learn
+to position itself behind the flock, collect stragglers and avoid splitting the herd. The same task can be offered
+through a discrete and a continuous action interface, which allows a fair comparison of a value-based method with
+two continuous-control actor-critic methods.
+
+\textbf{Contributions.} (1) A fast, tested herding environment with three difficulty levels and a hand-designed
+baseline proving solvability. (2) From-scratch implementations of DQN with Double, Dueling and prioritized replay,
+TD3 and SAC, with every component switchable for ablation. (3) A controlled study (E1--E7) with multiple seeds,
+bootstrap confidence intervals and exact permutation tests.
+
+% =====================================================================================================
+\section{Environment}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{environment_levels.png}
+\caption{Initial states of the three levels (dog: orange; sheep: white; obstacles: grey; wolf: purple diamond).
+The pen is on the right edge, fenced above and below and open on the left.}
+\label{fig:env}
+\end{figure}
+
+\textbf{Field and bodies.} A $50\times50$ continuous arena with a $6\times12$ pen on the right edge, open on its left
+side (Fig.~\ref{fig:env}). Level 2 places three circular obstacles drawn from a pool of 50 fixed layouts; the
+pen entrance is kept clear. Each episode randomizes the layout, the flock's position and spread, and the dog's
+position. A \texttt{reset(seed)} with the same seed reproduces the episode exactly.
+
+\textbf{Sheep (boids).} Each free sheep $i$ updates its velocity from five forces:
+\begin{equation}
+\bm v_i \leftarrow \operatorname{clip}_{v_{\max}}\!\Big(\rho\,\bm v_i + w_c(\phi_i)\,\hat{\bm c}_i + w_s\,\bm s_i
+ + w_a\,\bm a_i + w_f\,(1+0.5b)\,\phi_i\,\hat{\bm e}_i + \bm o_i + \sigma\bm\xi_i\Big),\qquad
+\phi_i=\max\!\Big(0,1-\tfrac{\|\bm x_i-\bm x_d\|}{r_f(1+0.6b)}\Big)
+\end{equation}
+where $\hat{\bm c}_i$ points to the centroid of its 6 nearest neighbours (cohesion), $\bm s_i=\sum_{j:d_{ij}<1.5}
+(\bm x_i-\bm x_j)/d_{ij}^2$ is separation, $\bm a_i$ aligns with the neighbours' mean velocity, $\hat{\bm e}_i$ points
+away from the dog, $\phi_i\in[0,1]$ is fear, $b\in[0,1]$ the bark intensity, and $\bm o_i$ repels from walls,
+obstacles and the outside of the fences. Cohesion grows with fear, $w_c=0.02+0.9\phi_i$: scared sheep bunch together
+(the selfish-herd effect), which makes the flock drivable as a group. Parameters: $\rho=0.8$, $w_s=0.6$, $w_a=0.1$,
+$w_f=1$, $r_f=10$, $v_{\max}=0.9$, $\sigma=0.05$; the dog moves at up to 1.2 per tick, so it can outrun a sheep.
+A sheep that passes the pen's opening is penned and frozen; sheep cannot enter through a fence. At level 3 a wolf
+chases the nearest free sheep slightly faster than a sheep can flee (0.95), retreats when the dog is within 10, and
+catches a sheep within 0.8.
+
+\textbf{Observation} (15 values, normalized to about $[-1,1]$): dog position and velocity; flock centroid, farthest
+straggler and pen centre \emph{relative to the dog}; flock spread; fraction penned; wolf relative position and a
+presence flag (the flag removes the ambiguity of a zero vector when there is no wolf). The summary has a fixed size,
+so one network serves any flock size.
+
+\textbf{Actions.} DQN: 8 compass directions at full speed, or stop-and-bark. TD3/SAC: a velocity command in
+$[-1,1]^2$ (norm clipped to 1) and a bark intensity in $[0,1]$. Both drive the same simulator with the same speed
+and the same full-bark effect. An action is held for 2 simulation ticks (frame skip; control at half the physics
+rate); an episode ends when no free sheep remain (\emph{terminated}) or after 500 decisions, i.e.\ the brief's 1000
+simulation steps (\emph{truncated}). Bootstrapping is masked only on termination.
+
+\textbf{Reward} (the brief's initial design, per tick):
+\begin{equation}
+r = 10\,n^{\text{pen}} + 0.1\,(\bar D_{\text{prev}}-\bar D) - 0.01 - 0.02\,\mathbb 1[\sigma>1.5\sqrt{N_{\text{free}}}+2]
+  - 5\,n^{\text{lost}} - 0.02\,b + 50\,\mathbb 1[\text{all remaining penned}],
+\end{equation}
+where $\bar D$ is the mean distance of the non-lost sheep to the pen centre, with penned sheep counted at 0 and both
+means taken over the same set of sheep (otherwise penning a sheep makes $\bar D$ jump). The shaping term is
+potential-based with $\Phi=-0.1\bar D$ and $\gamma=1$ \cite{ng1999}, so it adds a dense signal without changing which
+policies are optimal; the spread, step and bark terms do change the optimum, by design. The sparse variant (E4)
+keeps only the event terms ($+10$, $+50$, $-5$).
+
+\textbf{Baselines and tests.} A random dog never pens a sheep at level 2. A hand-designed shepherd after Strömbom et
+al.\ \cite{strombom2014} (collect the farthest sheep when the flock is loose, otherwise drive it from behind toward
+the pen entrance) reads only the agent's observation and succeeds in \TBD{88}\% of level-2 episodes, which
+establishes that the task is solvable. 31 unit tests cover determinism, bounds, each boids force, fences, penning,
+termination vs truncation, reward signs, the wolf, the sum-tree, prioritized sampling, the tanh-Gaussian
+log-likelihood and checkpoint round-trips.
+
+% =====================================================================================================
+\section{Methods}
+
+All agents use MLPs with two hidden layers of 256 ReLU units, Adam, $\gamma=0.99$, a replay buffer of $2\cdot10^5$
+transitions, 10\,000 random warm-up steps and one gradient update per environment step.
+
+\textbf{DQN} \cite{mnih2015}: Huber loss on $y=r+\gamma(1-d)\max_{a'}Q_{\theta^-}(s',a')$, hard target update every
+1000 updates, learning rate $10^{-4}$, batch 128, $\varepsilon$ decayed linearly from 1 to 0.05 over the first 30\% of
+training. \emph{Double DQN} \cite{vanhasselt2016} selects $a'$ with the online network and evaluates it with the target
+network. \emph{Dueling} \cite{wang2016} uses $Q=V+A-\overline{A}$. \emph{PER} \cite{schaul2016} samples proportionally to
+$(|\delta|+10^{-3})^{0.6}$ from a sum-tree, with importance weights whose exponent $\beta$ is annealed from 0.4 to 1.
+The E1 entry uses all three extensions.
+
+\textbf{TD3} \cite{fujimoto2018}: twin critics with the minimum in the target, target-policy smoothing (noise 0.2
+clipped at 0.5), actor and target updates every 2 critic updates, soft updates $\tau=0.005$, learning rate $3\cdot10^{-4}$,
+batch 256, Gaussian exploration noise 0.2. The pilot showed that the original 0.1 barely moved the untrained dog,
+whose initial actor outputs are near zero.
+
+\textbf{SAC} \cite{haarnoja2018,haarnoja2018b}: tanh-squashed Gaussian actor trained with the reparameterization
+trick and the log-determinant correction, twin critics with the minimum, no target actor, automatic temperature with
+target entropy $-3=-\dim\mathcal A$, learning rate $3\cdot10^{-4}$, batch 256, $\tau=0.005$. Both TD3 and SAC act in
+$[-1,1]^3$; the bark coordinate is mapped affinely to $[0,1]$.
+
+% =====================================================================================================
+\section{Experimental protocol}
+
+Every run trains for $3\cdot10^5$ decisions ($6\cdot10^5$ simulation ticks) on level 2. Every $10^4$ steps the
+deterministic policy (greedy; $\mu(s)$; SAC's mean action) is evaluated on 10 fixed episodes, and the critic's estimate
+at the start state is compared with the realized discounted return (for SAC, the soft return including the
+discounted entropy bonus). The final policy of each run is evaluated on 30 further fixed episodes; test conditions
+(E3, E5) and videos use a third disjoint set of 30 seeds. E1 uses 5 training seeds per method and E2/E4 use 3, the
+same seeds for every method. We report seed means with 95\% percentile-bootstrap intervals, the interquartile mean
+\cite{agarwal2021}, and exact permutation tests over seeds with Holm correction. Success means all sheep penned.
+
+% =====================================================================================================
+\section{Results}
+
+\subsection{E1: main comparison}
+\TBD{Figure e1\_learning\_curves.png and table: success, IQM, penned, return, decisions to success; heuristic and
+random references; permutation tests.}
+
+\subsection{E2: ablations}
+\TBD{e2\_ablation\_bars.png, e2\_ablation\_curves.png; table with stability.}
+
+\subsection{E3: generalization}
+\TBD{e3\_generalization.png; 40 sheep, unseen layouts, level 3.}
+
+\subsection{E4: reward design}
+\TBD{e4\_reward\_design.png.}
+
+\subsection{E5: robustness}
+\TBD{e5\_robustness.png.}
+
+\subsection{E6: sample efficiency and compute}
+\TBD{e6\_sample\_efficiency.png; steps and minutes to 70\% success; steps per second.}
+
+\subsection{E7: diagnostics and failure cases}
+\TBD{e7\_q\_bias.png, e7\_sac\_entropy.png, trajectories.png, failure table.}
+
+% =====================================================================================================
+\section{Discussion}
+\TBD{Why the methods differ: action interface (8 directions vs continuous velocity and graded bark), exploration
+(entropy vs Gaussian noise vs epsilon-greedy), overestimation evidence, reward shaping.}
+
+\section{Limitations}
+\begin{itemize}
+  \item One training budget ($3\cdot10^5$ decisions) for all methods; TD3 and DQN were still improving at the end.
+  \item Hyperparameters were set from the brief and one level-1 pilot, not tuned per method with an equal budget.
+  \item The 15-number summary makes the task partially observable (flock shape, time remaining).
+  \item 5 seeds (E1) and 3 seeds (E2, E4) give wide intervals; small differences are not resolved.
+  \item The heuristic uses the true number of sheep to judge cohesion, which the agents do not see.
+\end{itemize}
+
+\section{Conclusion}
+\TBD{Conclusion.}
+
+\small
+\begin{thebibliography}{99}
+\bibitem{agarwal2021} R.~Agarwal et al. Deep reinforcement learning at the edge of the statistical precipice. NeurIPS, 2021.
+\bibitem{fujimoto2018} S.~Fujimoto, H.~van Hoof, D.~Meger. Addressing function approximation error in actor-critic methods. ICML, 2018.
+\bibitem{haarnoja2018} T.~Haarnoja et al. Soft actor-critic: off-policy maximum entropy deep RL with a stochastic actor. ICML, 2018.
+\bibitem{haarnoja2018b} T.~Haarnoja et al. Soft actor-critic algorithms and applications. arXiv:1812.05905, 2018.
+\bibitem{mnih2015} V.~Mnih et al. Human-level control through deep reinforcement learning. Nature 518, 2015.
+\bibitem{ng1999} A.~Y.~Ng, D.~Harada, S.~Russell. Policy invariance under reward transformations. ICML, 1999.
+\bibitem{reynolds1987} C.~W.~Reynolds. Flocks, herds and schools: a distributed behavioral model. SIGGRAPH, 1987.
+\bibitem{schaul2016} T.~Schaul et al. Prioritized experience replay. ICLR, 2016.
+\bibitem{strombom2014} D.~Strömbom et al. Solving the shepherding problem: heuristics for herding autonomous, interacting agents. J.~R.~Soc.~Interface 11, 2014.
+\bibitem{vanhasselt2016} H.~van Hasselt, A.~Guez, D.~Silver. Deep reinforcement learning with double Q-learning. AAAI, 2016.
+\bibitem{wang2016} Z.~Wang et al. Dueling network architectures for deep reinforcement learning. ICML, 2016.
+\end{thebibliography}
+
+\end{document}

@@ -68,6 +68,20 @@ def trajectory_figure(env, pols, seed, path):
     plt.close(fig)
 
 
+def environment_figure(path, seed=70_005):
+    """Initial states of the three difficulty levels."""
+    fig, axes = plt.subplots(1, 3, figsize=(10, 3.6))
+    titles = {1: "Level 1: 5 sheep, empty field", 2: "Level 2: 20 sheep, obstacles (main)",
+              3: "Level 3: 40 sheep, wolf, sensor noise"}
+    for ax, level in zip(axes, (1, 2, 3)):
+        env = SheepDogEnv(make_config(level))
+        env.reset(seed=seed)
+        draw(ax, env, title=titles[level])
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--runs", default="runs")
@@ -79,6 +93,7 @@ def main():
     torch.set_num_threads(1)
     Path(args.videos).mkdir(parents=True, exist_ok=True)
     Path(args.figures).mkdir(parents=True, exist_ok=True)
+    environment_figure(Path(args.figures) / "environment_levels.png")
     cfg = make_config(args.level)
     env = SheepDogEnv(cfg)
     pols = policies(args.runs, cfg)
