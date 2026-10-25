@@ -1,0 +1,18 @@
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.prefix, expected /Users/darkhanomirbay/dev/RL/.venv, got /Users/darkhanomirbay/dev/RL/Project 2 50 1st part (Individual)/../.venv
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /Users/darkhanomirbay/dev/RL/.venv, got /Users/darkhanomirbay/dev/RL/Project 2 50 1st part (Individual)/../.venv
+[pilot/l1b_dqn] step=5000 success=0.00 penned=0.00 return=-10.0 q_bias=2.1 wall=4s
+[pilot/l1b_dqn] step=10000 success=0.00 penned=0.00 return=-10.0 q_bias=2.1 wall=8s
+[pilot/l1b_dqn] step=15000 success=0.00 penned=0.00 return=-10.8 q_bias=2.3 wall=23s
+[pilot/l1b_dqn] step=20000 success=0.00 penned=0.00 return=-13.3 q_bias=3.0 wall=38s
+[pilot/l1b_dqn] step=25000 success=0.00 penned=0.00 return=-13.1 q_bias=3.1 wall=54s
+[pilot/l1b_dqn] step=30000 success=0.00 penned=0.00 return=-15.6 q_bias=3.7 wall=68s
+[pilot/l1b_dqn] step=35000 success=0.00 penned=0.00 return=-13.0 q_bias=3.7 wall=83s
+[pilot/l1b_dqn] step=40000 success=0.00 penned=0.00 return=-10.2 q_bias=3.3 wall=98s
+[pilot/l1b_dqn] step=45000 success=0.00 penned=0.00 return=-10.1 q_bias=4.1 wall=112s
+[pilot/l1b_dqn] step=50000 success=0.00 penned=0.00 return=-10.3 q_bias=5.5 wall=127s
+[pilot/l1b_dqn] step=55000 success=0.00 penned=0.00 return=-11.0 q_bias=7.9 wall=141s
+[pilot/l1b_dqn] step=60000 success=0.00 penned=0.00 return=-17.8 q_bias=12.7 wall=156s
+[pilot/l1b_dqn] step=65000 success=0.20 penned=0.24 return=4.7 q_bias=6.5 wall=171s
+[pilot/l1b_dqn] step=70000 success=0.00 penned=0.06 return=-10.8 q_bias=18.6 wall=184s
+[pilot/l1b_dqn] step=75000 success=0.00 penned=0.04 return=-16.9 q_bias=26.4 wall=200s
+[pilot/l1b_dqn] step=80000 success=0.10 penned=0.12 return=-0.3 q_bias=25.1 wall=215s

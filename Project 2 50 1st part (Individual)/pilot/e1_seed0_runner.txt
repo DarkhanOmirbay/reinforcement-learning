@@ -1,0 +1,6 @@
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.prefix, expected /Users/darkhanomirbay/dev/RL/.venv, got /Users/darkhanomirbay/dev/RL/Project 2 50 1st part (Individual)/../.venv
+<frozen site>:101: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /Users/darkhanomirbay/dev/RL/.venv, got /Users/darkhanomirbay/dev/RL/Project 2 50 1st part (Individual)/../.venv
+3 jobs on 3 workers
+dqn                seed0: ok (15.9 min)
+td3                seed0: ok (15.3 min)
+sac                seed0: ok (20.9 min)
