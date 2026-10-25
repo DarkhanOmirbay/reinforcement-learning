@@ -78,8 +78,17 @@ def main():
     obs, _ = env.reset(seed=int(rng.integers(2**31)))
     ep_ret, ep_idx, next_eval = 0.0, 0, tr["eval_every"]
     metrics = defaultdict(list)
+    last_eval = {}
+
+    def write_progress(step):
+        """Small file read by the progress dashboard (sheepdog.dashboard)."""
+        tmp = out / "progress.json.tmp"
+        tmp.write_text(json.dumps({"step": step, "total": total, "wall": time.time() - t0, **last_eval}))
+        tmp.replace(out / "progress.json")
 
     for step in range(1, total + 1):
+        if step % 1000 == 0:
+            write_progress(step)
         agent.on_step(step, total)
         a = agent.random_action() if step <= warmup else agent.act(obs, explore=True)
         nobs, r, term, trunc, info = env.step(agent.to_env(a))
@@ -106,6 +115,7 @@ def main():
             log.write(json.dumps(rec) + "\n")
             log.flush()
             metrics.clear()
+            last_eval = {"success_rate": s["success_rate"], "frac_penned": s["frac_penned"]}
             print(f"[{out}] step={step} success={s['success_rate']:.2f} penned={s['frac_penned']:.2f} "
                   f"return={s['return']:.1f} q_bias={s.get('q_bias', float('nan')):.1f} "
                   f"wall={time.time() - t0:.0f}s", flush=True)

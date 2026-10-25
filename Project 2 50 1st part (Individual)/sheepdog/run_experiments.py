@@ -22,13 +22,14 @@ EXPERIMENTS = {
 }
 
 
-def run_job(config, seed, runs, total_steps):
+def run_job(config, seed, runs, total_steps, nice=0):
     out = Path(runs) / config / f"seed{seed}"
     if (out / "final.json").exists():
         return config, seed, "skipped", 0.0
     out.mkdir(parents=True, exist_ok=True)
-    cmd = [sys.executable, "-m", "sheepdog.train", "--config", f"configs/{config}.yaml", "--seed", str(seed),
-           "--out", str(out)]
+    prefix = ["nice", "-n", str(nice)] if nice else []   # lower CPU priority: the user's apps come first
+    cmd = prefix + [sys.executable, "-m", "sheepdog.train", "--config", f"configs/{config}.yaml",
+                    "--seed", str(seed), "--out", str(out)]
     if total_steps:
         cmd += ["--total-steps", str(total_steps)]
     t0 = time.time()
@@ -45,13 +46,14 @@ def main():
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--runs", default="runs")
     parser.add_argument("--total-steps", type=int, default=None)
+    parser.add_argument("--nice", type=int, default=0, help="run training at lower CPU priority (e.g. 10)")
     args = parser.parse_args()
 
     configs = args.configs or [c for e in args.experiments for c in EXPERIMENTS[e]]
     jobs = [(c, s) for s in args.seeds for c in configs]   # seed-major: every config gets seed 0 first
     print(f"{len(jobs)} jobs on {args.workers} workers", flush=True)
     with ThreadPoolExecutor(args.workers) as pool:
-        futures = [pool.submit(run_job, c, s, args.runs, args.total_steps) for c, s in jobs]
+        futures = [pool.submit(run_job, c, s, args.runs, args.total_steps, args.nice) for c, s in jobs]
         for fut in futures:
             config, seed, status, dt = fut.result()
             print(f"{config:18} seed{seed}: {status} ({dt / 60:.1f} min)", flush=True)
