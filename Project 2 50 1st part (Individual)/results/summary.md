@@ -74,6 +74,9 @@ Exact permutation tests over seeds (Holm-corrected within each metric):
 | DQN (Double+Dueling+PER) | 0 / 23 | 0 / 17 | 0 / 6 | 0 / 5 | 0 / 16 |
 | TD3 | 43 / 79 | 49 / 79 | 10 / 34 | 12 / 37 | 0 / 27 |
 | SAC (learned α) | 79 / 93 | 77 / 91 | 32 / 49 | 19 / 40 | 0 / 26 |
+| DQN, trained on 10-20 sheep | 1 / 28 | 1 / 24 | 0 / 3 | 0 / 2 | 0 / 17 |
+| TD3, trained on 10-20 sheep | 65 / 76 | 65 / 74 | 11 / 18 | 2 / 12 | 0 / 22 |
+| SAC, trained on 10-20 sheep | 91 / 92 | 79 / 82 | 26 / 37 | 20 / 27 | 0 / 23 |
 | Heuristic shepherd | 90 / 93 | 90 / 94 | 30 / 70 | 40 / 68 | 0 / 36 |
 | Random dog | 0 / 3 | 0 / 2 | 0 / 5 | 0 / 2 | 0 / 14 |
 
@@ -84,6 +87,9 @@ Exact permutation tests over seeds (Holm-corrected within each metric):
 | DQN (Double+Dueling+PER) | 31 | 18 | 8 | 5 | -79 |
 | TD3 | 162 | 166 | 119 | 133 | -21 |
 | SAC (learned α) | 215 | 210 | 190 | 147 | -29 |
+| DQN, trained on 10-20 sheep | 40 | 33 | -2 | -5 | -72 |
+| TD3, trained on 10-20 sheep | 168 | 165 | 55 | 25 | -52 |
+| SAC, trained on 10-20 sheep | 223 | 192 | 139 | 97 | -45 |
 | Heuristic shepherd | 228 | 229 | 288 | 285 | 134 |
 | Random dog | -15 | -17 | -5 | -17 | -94 |
 

@@ -44,8 +44,8 @@ uv run python -m sheepdog.analysis --runs runs --eval results/eval.jsonl --figur
 uv run python -m sheepdog.make_media --runs runs --videos videos --figures figures
 ```
 
-The 48 runs in the report were trained on a MacBook M1 Pro CPU with [run_local.ipynb](run_local.ipynb)
-(live progress dashboard; `max` mode = 8 runs in parallel, about 2.5 h for E1 + E2 + E4). An equivalent Colab notebook
+The 63 runs in the report were trained on a MacBook M1 Pro CPU with [run_local.ipynb](run_local.ipynb)
+(live progress dashboard; `max` mode = 8 runs in parallel, about 3.5 h for E1-E4). An equivalent Colab notebook
 is in [colab/](colab/).
 
 ## Results (details: [report/report.pdf](report/report.pdf), [results/summary.md](results/summary.md))
@@ -59,7 +59,8 @@ is in [colab/](colab/).
 
 * E2: TD3 without delayed updates 99%; without twin critics the critic overestimates by +54 (vs +1). In DQN, PER and
   the dueling head inflate the values (+48 for the full combination) and lower the return.
-* E3: no drop on unseen obstacle layouts; 40-sheep flocks and the wolf (never seen in training) are not solved.
+* E3: no drop on unseen obstacle layouts; 40-sheep flocks and the wolf (never seen in training) are not solved, also not
+  after training on mixed flocks of 10-20 sheep (which tends to help on 20 sheep: SAC 91% vs 79%, not significant).
 * E4: event-only reward reaches the same final performance; shaping speeds SAC up mid-training.
 * E5: the learned policies tolerate observation noise far better than the heuristic (90% vs 46% penned at σ = 0.1).
 * Videos of each method on the same test episodes: [videos/](videos/).

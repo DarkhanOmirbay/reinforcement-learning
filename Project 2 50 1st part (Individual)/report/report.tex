@@ -135,8 +135,9 @@ Every run trains for $3\cdot10^5$ decisions ($6\cdot10^5$ simulation ticks) on l
 deterministic policy (greedy; $\mu(s)$; SAC's mean action) is evaluated on 10 fixed episodes, and the critic's estimate
 at the start state is compared with the realized discounted return (for SAC, the soft return including the
 discounted entropy bonus). The final policy of each run is evaluated on 30 further fixed episodes; test conditions
-(E3, E5) and videos use a third disjoint set of 30 seeds. E1 uses 5 training seeds per method and E2/E4 use 3, the
-same seeds for every method. We report seed means with 95\% percentile-bootstrap intervals, the interquartile mean
+(E3, E5) and videos use a third disjoint set of 30 seeds. E1 and E3 use 5 training seeds per method and E2/E4 use 3, the
+same seeds for every method. For E3, additional runs draw the flock size uniformly from 10--20 sheep in every
+training episode, as the brief specifies. We report seed means with 95\% percentile-bootstrap intervals, the interquartile mean
 \cite{agarwal2021}, and exact permutation tests over seeds with Holm correction. Success means all sheep penned.
 
 % =====================================================================================================
@@ -251,8 +252,9 @@ action, so the extra randomness mainly affects exploration, not the evaluated be
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{e3_generalization.png}
-\caption{E3: sheep penned (mean over the E1 seeds, 30 test episodes each) on the training distribution, on unseen
-obstacle layouts, with 40 sheep instead of 20, and at level 3 (40 sheep, a wolf, observation noise).}
+\caption{E3: sheep penned (mean over 5 seeds, 30 test episodes each) with 20 sheep, on unseen obstacle layouts, with
+40 sheep, and at level 3 (40 sheep, a wolf, observation noise). Dark bars: policies trained on 20 sheep (E1); light
+bars of the same hue: policies trained on flocks of 10--20 sheep.}
 \label{fig:e3}
 \end{figure}
 
@@ -267,6 +269,14 @@ The learned agents never met a wolf in training (its observation features were a
 28--29 of the 40 sheep per episode, almost as many as the random dog (33); the heuristic, which is programmed to chase
 the wolf away, loses 0.1 sheep but pens only 36\%. Defending the flock has to be learned; it does not emerge from
 herding.
+
+\textbf{Training on 10--20 sheep.} Drawing the flock size from 10--20 in every training episode (5 seeds per method)
+tends to help on familiar sizes but not on larger ones. With 20 sheep, success rises from 79\% to 91\% for SAC and
+from 43\% to 65\% for TD3, consistent with a mild curriculum (small flocks finish more often, so terminal rewards
+are seen more often), but the seed-to-seed variance is too large for significance ($p=0.72$ and $0.42$). With 40
+sheep, success does not change (SAC 26\% versus 32\%, TD3 11\% versus 10\%) and the return falls (SAC 190$\to$139,
+$p=0.095$; TD3 119$\to$55, $p=0.21$): a 40-sheep flock lies even further outside a training range whose mean is 15
+sheep. Extrapolating to larger flocks would need larger flocks in training or flock-size-invariant features.
 
 \subsection{E4: reward design}
 
@@ -411,7 +421,7 @@ On a herding task built from scratch, SAC learned the most reliable shepherd (79
 equally fast policies but less consistently across seeds, and DQN did not complete the task within the budget.
 The ablations confirmed that TD3's twin critics control overestimation, showed that its delayed updates cost learning
 speed under a fixed budget, and revealed that prioritized replay and the dueling head inflate DQN's values on this
-sparse, large-reward task. The learned policies transfer to unseen obstacle layouts and tolerate sensor noise much better than the hand-designed controller, but they do not scale to a flock twice as large and do not defend against a wolf they never trained with; training with variable flock sizes and with the wolf are the natural next steps.
+sparse, large-reward task. The learned policies transfer to unseen obstacle layouts and tolerate sensor noise much better than the hand-designed controller, but they do not scale to a flock twice as large, also not when trained on mixed flocks of 10--20 sheep, and do not defend against a wolf they never trained with; training on larger flocks and with the wolf are the natural next steps.
 
 
 \appendix
@@ -438,13 +448,13 @@ Shared & \multicolumn{3}{l}{10\,000 random warm-up steps; 1 update per step; $3\
 \end{tabularx}
 \end{table}
 
-\textbf{Seeds.} Training seeds 0--4 (E1) and 0--2 (E2, E4), identical for all methods. Evaluation episode seeds:
+\textbf{Seeds.} Training seeds 0--4 (E1, E3) and 0--2 (E2, E4), identical for all methods. Evaluation episode seeds:
 50000--50009 (periodic), 60000--60029 (final evaluation of each run), 70000--70029 (E3, E5, videos). Obstacle layouts:
 ids 0--49 in training and 1000--1099 for ``unseen layouts''.
 
 \textbf{Software and hardware.} Python 3.14.1, PyTorch 2.14.1 (CPU, one thread per run), NumPy 2.5.3, Matplotlib
-3.11.1, macOS 26.1 on an Apple M1 Pro (8 performance cores). The 48 training runs took 15.8 CPU-hours in total
-(about 2.5 hours of wall-clock time with 8 runs in parallel).
+3.11.1, macOS 26.1 on an Apple M1 Pro (8 performance cores). The 63 training runs took 21.2 CPU-hours in total
+(about 3.5 hours of wall-clock time with 8 runs in parallel).
 
 {\sloppy\textbf{Reproduction.} The commands \texttt{sheepdog.run\_experiments}, \texttt{sheepdog.evaluate} and
 \texttt{sheepdog.analysis} (run with \texttt{python -m}) regenerate every number, table and figure
