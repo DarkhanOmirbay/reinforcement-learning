@@ -153,6 +153,9 @@ def run_evaluation(mode="gentle", runs="runs", results="results", refresh=20, ep
     n_policies = sum(len(list(Path(runs).glob(f"{a}/seed*/final.pt"))) for a in select) + (2 if baselines else 0)
     conds = list(conditions) if conditions else list(CONDITIONS)
     total = n_policies * len(conds)
+    if total == 0:
+        print("No trained policies found for " + ", ".join(select) + " yet: wait until their training stage has finished.")
+        return
     Path(results).mkdir(parents=True, exist_ok=True)
     nice = ["nice", "-n", str(MODES[mode]["nice"])] if MODES[mode]["nice"] else []
     parallel = MODES[mode]["workers"] > 1
