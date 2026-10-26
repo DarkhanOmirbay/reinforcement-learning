@@ -25,12 +25,15 @@ from .evaluate import agent_policy
 from .render import draw, rollout_frames, save_video
 
 DEMO_SEEDS = [70_000, 70_001, 70_002]
-NAMES = {"dqn": "DQN", "td3": "TD3", "sac": "SAC", "heuristic": "Heuristic"}
+NAMES = {"dqn": "DQN", "td3": "TD3", "sac": "SAC", "heuristic": "Heuristic",
+         "td3_sparse": "TD3, sparse reward", "sac_sparse": "SAC, sparse reward"}
 
 
-def best_checkpoint(runs_dir, algo):
+def best_checkpoint(runs_dir, algo, seeds=None):
     best = None
     for f in Path(runs_dir).glob(f"{algo}/seed*/final.json"):
+        if seeds is not None and int(f.parent.name[4:]) not in seeds:
+            continue
         s = json.loads(f.read_text())["summary"]
         key = (s["success_rate"], s["return"])
         if best is None or key > best[0]:
@@ -68,6 +71,17 @@ def trajectory_figure(env, pols, seed, path):
     plt.close(fig)
 
 
+def reward_behaviour_figure(runs_dir, path, seed=70_001):
+    """E4: the best shaped-reward and event-only policies (seeds 0-2) of TD3 and SAC on the same episode."""
+    pols = []
+    for algo in ("td3", "td3_sparse", "sac", "sac_sparse"):
+        b = best_checkpoint(runs_dir, algo, seeds={0, 1, 2})
+        if b:
+            agent, _ = load_agent(b[1])
+            pols.append((algo, b[2], agent_policy(agent)))
+    trajectory_figure(SheepDogEnv(make_config(2)), pols, seed, path)
+
+
 def environment_figure(path, seed=70_005):
     """Initial states of the three difficulty levels."""
     fig, axes = plt.subplots(1, 3, figsize=(10, 3.6))
@@ -94,6 +108,7 @@ def main():
     Path(args.videos).mkdir(parents=True, exist_ok=True)
     Path(args.figures).mkdir(parents=True, exist_ok=True)
     environment_figure(Path(args.figures) / "environment_levels.png")
+    reward_behaviour_figure(args.runs, Path(args.figures) / "e4_behaviour.png")
     cfg = make_config(args.level)
     env = SheepDogEnv(cfg)
     pols = policies(args.runs, cfg)

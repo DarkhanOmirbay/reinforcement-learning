@@ -20,13 +20,16 @@ import numpy as np
 
 INK, INK_2, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
 PALETTE = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
-ALGO_COLOR = {"dqn": PALETTE[0], "td3": PALETTE[1], "sac": PALETTE[2], "heuristic": INK_2, "random": "#a8a7a1"}
+ALGO_COLOR = {"dqn": PALETTE[0], "td3": PALETTE[1], "sac": PALETTE[2], "heuristic": INK_2, "random": "#a8a7a1",
+              "dqn_varsize": "#8db8ec", "td3_varsize": "#f4a582", "sac_varsize": "#76d3b0"}   # lighter = same family
 LABEL = {"dqn": "DQN (Double+Dueling+PER)", "td3": "TD3", "sac": "SAC (learned α)",
          "dqn_vanilla": "DQN vanilla", "dqn_double": "+ Double", "dqn_dueling": "+ Dueling", "dqn_per": "+ PER",
          "td3_no_twin": "TD3 w/o twin critics", "td3_no_delay": "TD3 w/o delayed updates",
          "td3_no_smoothing": "TD3 w/o target smoothing", "sac_fixed_alpha": "SAC (fixed α=0.2)",
          "dqn_sparse": "DQN, sparse reward", "td3_sparse": "TD3, sparse reward", "sac_sparse": "SAC, sparse reward",
-         "heuristic": "Heuristic shepherd", "random": "Random dog"}
+         "heuristic": "Heuristic shepherd", "random": "Random dog",
+         "dqn_varsize": "DQN, trained on 10-20 sheep", "td3_varsize": "TD3, trained on 10-20 sheep",
+         "sac_varsize": "SAC, trained on 10-20 sheep"}
 plt.rcParams.update({"figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE,
                      "axes.edgecolor": INK_2, "axes.labelcolor": INK_2, "xtick.color": INK_2, "ytick.color": INK_2,
                      "text.color": INK, "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True,
@@ -258,14 +261,15 @@ def main():
         report.append("Exact permutation tests over seeds (Holm-corrected within each metric):\n\n" + md_table(
             ["metric", "difference", "mean diff", "p", "p (Holm)"], tests))
 
-    # ---------------- E6 sample efficiency and compute
-    fig, axes = plt.subplots(1, 2, figsize=(10, 3.4))
+    # ---------------- E6 sample efficiency and compute: return vs steps and vs wall-clock; time to a target
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.4), sharey=True)
     rows = []
     for a in main_algos:
-        x, m = curve(runs[a], "success_rate", smooth=3)
+        x, ret = curve(runs[a], "return")
         _, wall = curve(runs[a], "wall")
-        band(axes[0], x / 1000, m, ALGO_COLOR[a], LABEL[a])
-        band(axes[1], np.nanmean(wall, axis=0) / 60, m, ALGO_COLOR[a], LABEL[a])
+        band(axes[0], x / 1000, ret, ALGO_COLOR[a], LABEL[a])
+        band(axes[1], np.nanmean(wall, axis=0) / 60, ret, ALGO_COLOR[a], LABEL[a])
+        _, m = curve(runs[a], "success_rate", smooth=3)
         steps_to, wall_to, reached = [], [], 0
         for i in range(m.shape[0]):
             hit = np.flatnonzero(m[i] >= 0.7)
@@ -279,16 +283,16 @@ def main():
                      f"{np.mean([r['final']['steps'] for r in runs[a]]) / np.mean([r['final']['wall'] for r in runs[a]]):.0f}"])
     axes[0].set_xlabel("environment steps (thousands)")
     axes[1].set_xlabel("wall-clock time on one CPU core (minutes)")
-    for ax in axes:
-        ax.set_title("success rate (3-evaluation moving average)")
-        ax.set_ylim(-0.02, 1.02)
+    axes[0].set_ylabel("episode return")
+    axes[0].set_title("return vs environment steps")
+    axes[1].set_title("return vs wall-clock time")
     axes[1].legend(fontsize=8, loc="lower right")
     fig.tight_layout()
     fig.savefig(fig_dir / "e6_sample_efficiency.png", dpi=150)
     plt.close(fig)
-    report.append("## E6: sample efficiency and compute (target: 70% success, 3-evaluation moving average)\n\n" + md_table(
-        ["method", "seeds reaching target", "steps to target", "minutes to target", "minutes per run", "steps per second"],
-        rows))
+    report.append("## E6: sample efficiency and compute (time to a 70% success rate, 3-evaluation moving average)\n\n"
+                  + md_table(["method", "seeds reaching target", "steps to target", "minutes to target",
+                              "minutes per run", "steps per second"], rows))
 
     # ---------------- E2 ablations
     families = [("DQN", ["dqn_vanilla", "dqn_double", "dqn_dueling", "dqn_per", "dqn"]),
@@ -349,68 +353,83 @@ def main():
         report.append("## E4: sparse vs shaped reward (final policy; sparse = +10 per penned sheep, +50 when done, "
                       "-5 per lost sheep only)\n\n" + md_table(
                           ["algorithm", "reward", "seeds", "success % [95% CI]", "sheep penned %"], rows))
+    beh_path = Path(args.tables) / "behaviour.json"
+    if beh_path.exists():
+        beh = json.loads(beh_path.read_text())
+        rows = [[LABEL.get(n, n).split(" (")[0] if "_sparse" not in n else LABEL[n], b["seeds"],
+                 f"{100 * b['barking_share']:.0f}", f"{100 * b['speed']:.0f}", f"{b['dog_flock_distance']:.1f}",
+                 f"{b['spread']:.1f}", f"{b['decisions']:.0f}"] for n, b in beh.items()]
+        report.append("## E4: behaviour of the shaped vs event-only policies (same 30 test episodes, seeds 0-2)\n\n"
+                      + md_table(["policy", "seeds", "decisions barking %", "dog speed % of max",
+                                  "dog-to-flock distance", "flock spread", "decisions per episode"], rows))
 
-    # ---------------- E3 generalization and E5 robustness (from results/eval.jsonl)
+    # ---------------- E3 generalization and E5 robustness (from results/eval*.jsonl)
     if evals:
         def by(run, cond, key):
             return [x[key] for x in evals if x["run"] == run and x["condition"] == cond]
-        who = [a for a in main_algos] + [b for b in ("heuristic", "random") if any(x["run"] == b for x in evals)]
-        conds3 = [("main", "level 2 (train dist.)"), ("unseen_layouts", "unseen layouts"),
+        varsize = [f"{a}_varsize" for a in ("dqn", "td3", "sac") if any(x["run"] == f"{a}_varsize" for x in evals)]
+        baselines = [b for b in ("heuristic", "random") if any(x["run"] == b for x in evals)]
+        who3 = list(main_algos) + varsize + baselines
+        conds3 = [("main", "level 2 (20 sheep)"), ("unseen_layouts", "unseen layouts"),
                   ("sheep_40", "40 sheep"), ("sheep_40_unseen", "40 sheep + unseen"), ("level3", "level 3 (wolf, noise)")]
-        rows = []
-        for w in who:
-            row = [LABEL[w]]
+        rows, rows_ret = [], []
+        for w in who3:
+            row, row_ret = [LABEL[w]], [LABEL[w]]
             for c, _ in conds3:
-                v = by(w, c, "success_rate")
-                fp = by(w, c, "frac_penned")
+                v, fp, rt = by(w, c, "success_rate"), by(w, c, "frac_penned"), by(w, c, "return")
                 row.append(f"{100 * np.mean(v):.0f} / {100 * np.mean(fp):.0f}" if v else "n/a")
+                row_ret.append(f"{np.mean(rt):.0f}" if rt else "n/a")
             rows.append(row)
+            rows_ret.append(row_ret)
         report.append("## E3: generalization (success % / sheep penned %, mean over seeds, 30 test episodes each)\n\n"
                       + md_table(["method"] + [n for _, n in conds3], rows))
-        fig, ax = plt.subplots(figsize=(9, 3.4))
-        width = 0.8 / max(1, len(who))
-        for i, w in enumerate(who):
+        report.append("## E3: return on the same configurations\n\n" + md_table(["method"] + [n for _, n in conds3], rows_ret))
+        fig, ax = plt.subplots(figsize=(10, 3.6))
+        width = 0.84 / max(1, len(who3))
+        for i, w in enumerate(who3):
             means = [np.mean(by(w, c, "frac_penned")) if by(w, c, "frac_penned") else np.nan for c, _ in conds3]
             ax.bar(np.arange(len(conds3)) + i * width, np.array(means) * 100, width,
-                   color=ALGO_COLOR.get(w, PALETTE[i]), label=LABEL[w], edgecolor=SURFACE, linewidth=1.5)
-        ax.set_xticks(np.arange(len(conds3)) + width * (len(who) - 1) / 2)
+                   color=ALGO_COLOR.get(w, PALETTE[i]), label=LABEL[w], edgecolor=SURFACE, linewidth=1.2)
+        ax.set_xticks(np.arange(len(conds3)) + width * (len(who3) - 1) / 2)
         ax.set_xticklabels([n for _, n in conds3])
         ax.set_ylabel("sheep penned (%)")
         ax.set_title("E3: generalization to unseen layouts, larger flocks and level 3")
-        ax.legend(fontsize=8, ncol=len(who), loc="upper right")
+        ax.legend(fontsize=7, ncol=4 if len(who3) > 5 else len(who3), loc="upper right")
+        ax.set_ylim(0, 115)
         ax.grid(axis="x", visible=False)
         fig.tight_layout()
         fig.savefig(fig_dir / "e3_generalization.png", dpi=150)
         plt.close(fig)
 
+        who5 = list(main_algos) + baselines
         fig, axes = plt.subplots(1, 2, figsize=(10, 3.4), sharey=True)
         rows = []
         for ax, (prefix, levels, xlabel) in zip(axes, [("obs_noise_", (0.02, 0.05, 0.1, 0.2), "observation noise std"),
                                                        ("speed_jitter_", (0.1, 0.2, 0.3, 0.4), "sheep speed variation (±)")]):
-            for i, w in enumerate(who):
-                xs, ys, lo, hi = [0.0], [], [], []
-                vals0 = by(w, "main", "frac_penned")
-                series = [vals0] + [by(w, f"{prefix}{l}", "frac_penned") for l in levels]
+            for i, w in enumerate(who5):
+                series = [by(w, "main", "return")] + [by(w, f"{prefix}{l}", "return") for l in levels]
+                penned = [by(w, "main", "frac_penned")] + [by(w, f"{prefix}{l}", "frac_penned") for l in levels]
                 if not all(series):
                     continue
                 xs = [0.0, *levels]
                 stats = [bootstrap_ci(v) for v in series]
-                ax.plot(xs, [100 * s[0] for s in stats], marker="o", ms=5, color=ALGO_COLOR.get(w, PALETTE[i]),
+                ax.plot(xs, [s_[0] for s_ in stats], marker="o", ms=5, color=ALGO_COLOR.get(w, PALETTE[i]),
                         label=LABEL[w], lw=1.8)
                 if len(series[0]) > 1:
-                    ax.fill_between(xs, [100 * s[1] for s in stats], [100 * s[2] for s in stats],
+                    ax.fill_between(xs, [s_[1] for s_ in stats], [s_[2] for s_ in stats],
                                     color=ALGO_COLOR.get(w, PALETTE[i]), alpha=0.15, lw=0)
-                rows.append([LABEL[w], prefix.rstrip("_")] + [f"{100 * s[0]:.0f}" for s in stats])
+                rows.append([LABEL[w], prefix.rstrip("_")] + [f"{s_[0]:.0f} ({100 * np.mean(p_):.0f}%)"
+                                                             for s_, p_ in zip(stats, penned)])
             ax.set_xlabel(xlabel)
-        axes[0].set_ylabel("sheep penned (%)")
-        axes[0].set_title("E5: robustness to observation noise")
-        axes[1].set_title("E5: robustness to sheep speed variation")
+        axes[0].set_ylabel("episode return")
+        axes[0].set_title("E5: return under observation noise")
+        axes[1].set_title("E5: return under sheep speed variation")
         axes[1].legend(fontsize=8, loc="lower left")
         fig.tight_layout()
         fig.savefig(fig_dir / "e5_robustness.png", dpi=150)
         plt.close(fig)
-        report.append("## E5: robustness (sheep penned %, at increasing perturbation)\n\n" + md_table(
-            ["method", "perturbation", "none", "level 1", "level 2", "level 3", "level 4"], rows))
+        report.append("## E5: robustness (return, with sheep penned % in brackets, at increasing perturbation)\n\n"
+                      + md_table(["method", "perturbation", "none", "level 1", "level 2", "level 3", "level 4"], rows))
 
     # ---------------- E7 diagnostics (family comparisons on the same seeds as E2)
     diag = {**runs, **e2runs}

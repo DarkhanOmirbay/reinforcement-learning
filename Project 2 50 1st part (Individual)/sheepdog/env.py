@@ -31,6 +31,7 @@ OBS_DIM = 15
 class EnvConfig:
     # scenario
     n_sheep: int = 20
+    n_sheep_range: tuple | None = None  # E3: draw the flock size per episode from [lo, hi] (overrides n_sheep)
     n_obstacles: int = 3
     wolf: bool = False
     obs_noise: float = 0.0            # std of Gaussian noise added to the (normalized) observation
@@ -161,7 +162,8 @@ class SheepDogEnv:
         self.layout_id = int(self.rng.integers(lo, hi))
         self.obstacles = obstacle_layout(c, self.layout_id)
 
-        n = c.n_sheep
+        n = c.n_sheep if c.n_sheep_range is None else int(self.rng.integers(c.n_sheep_range[0], c.n_sheep_range[1] + 1))
+        self.n_sheep = n
         center = self._free_spot(np.array([10.0, 10.0]), np.array([30.0, c.height - 10.0]), margin=4.0)
         spread = self.rng.uniform(0.8, 1.4) * np.sqrt(n)
         pos = center + self.rng.normal(0.0, spread, size=(n, 2))
@@ -392,7 +394,7 @@ class SheepDogEnv:
             o[6] = min(spread / 10.0, 3.0)
             o[7:9] = (straggler - self.dog) / W
         o[9:11] = (self.pen_center - self.dog) / W
-        o[11] = self.n_penned_total / c.n_sheep
+        o[11] = self.n_penned_total / self.n_sheep
         if self.wolf_pos is not None:
             o[12:14] = (self.wolf_pos - self.dog) / W
             o[14] = 1.0
@@ -401,7 +403,7 @@ class SheepDogEnv:
         return o
 
     def _info(self):
-        n = self.cfg.n_sheep
+        n = self.n_sheep
         n_free = int((self.status == FREE).sum())
         return {"t": self.t, "ticks": self.ticks, "n_penned": self.n_penned_total, "n_lost": self.n_lost_total, "n_free": n_free,
                 "frac_penned": self.n_penned_total / n,

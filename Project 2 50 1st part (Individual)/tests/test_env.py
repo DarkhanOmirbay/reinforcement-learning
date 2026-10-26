@@ -18,6 +18,7 @@ def place(env, sheep_xy, dog_xy):
     env.status = np.full(len(env.pos), FREE)
     env.top_speed = np.full(len(env.pos), env.cfg.sheep_speed)
     env.cfg = replace(env.cfg, n_sheep=len(env.pos))
+    env.n_sheep = len(env.pos)
     env.dog = np.array(dog_xy, dtype=float)
     env.prev_dist = env._pen_distances()
 
@@ -192,3 +193,14 @@ def test_layouts_are_reproducible_and_keep_the_pen_entrance_clear():
     for lid in range(100):
         for cx, cy, r in obstacle_layout(cfg, lid):
             assert not (cx > cfg.width - 16.0 and abs(cy - cfg.height / 2) < cfg.pen_half_height + 6.0)
+
+
+def test_flock_size_can_vary_per_episode():
+    env = SheepDogEnv(make_config(2, n_sheep_range=(10, 20)))
+    sizes = set()
+    for seed in range(30):
+        obs, info = env.reset(seed=seed)
+        sizes.add(len(env.pos))
+        assert env.n_sheep == len(env.pos) and info["n_free"] == len(env.pos)
+        env.step(np.array([0.0, 0.0, 0.0]))
+    assert min(sizes) >= 10 and max(sizes) <= 20 and len(sizes) > 3

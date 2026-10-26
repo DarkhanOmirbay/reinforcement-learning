@@ -19,6 +19,7 @@ EXPERIMENTS = {
     "E2": ["dqn_vanilla", "dqn_double", "dqn_dueling", "dqn_per",
            "td3_no_twin", "td3_no_delay", "td3_no_smoothing", "sac_fixed_alpha"],
     "E4": ["dqn_sparse", "td3_sparse", "sac_sparse"],
+    "E3": ["dqn_varsize", "td3_varsize", "sac_varsize"],   # trained on 10-20 sheep; tested by sheepdog.evaluate
 }
 
 

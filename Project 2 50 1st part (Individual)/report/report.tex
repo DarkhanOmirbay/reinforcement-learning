@@ -259,8 +259,10 @@ obstacle layouts, with 40 sheep instead of 20, and at level 3 (40 sheep, a wolf,
 Unseen obstacle layouts (layout ids never used in training) cause no drop (Fig.~\ref{fig:e3}): SAC succeeds in 77\%
 versus 79\% of episodes and TD3 in 49\% versus 43\%, so the policies rely on the flock and pen features rather than on
 memorized layouts. A flock twice as large is much harder for every method: with 40 sheep SAC succeeds in 32\% of the
-episodes (49\% of the sheep penned), TD3 in 10\% (34\%) and the heuristic in 30\% (70\%). A larger flock is wider,
-splits more easily, and produces spread values that the agents never saw in training. At level 3 no method succeeds.
+episodes (49\% of the sheep penned), TD3 in 10\% (34\%) and the heuristic in 30\% (70\%). Return, which credits
+every penned sheep, drops much less (SAC 215$\to$190, TD3 162$\to$119): 49\% of 40 sheep is about as many penned
+sheep as 93\% of 20, so the policies still herd a group of about 20 but do not finish the job. A larger flock is
+wider, splits more easily, and produces spread values that the agents never saw in training. At level 3 no method succeeds.
 The learned agents never met a wolf in training (its observation features were always zero), ignore it, and lose
 28--29 of the 40 sheep per episode, almost as many as the random dog (33); the heuristic, which is programmed to chase
 the wolf away, loses 0.1 sheep but pens only 36\%. Defending the flock has to be learned; it does not emerge from
@@ -284,18 +286,51 @@ Two facts explain the small effect: the shaping term is potential-based, so it i
 behaviour, only the speed of learning; and the ``sparse'' reward is not very sparse here, because each of the 20 sheep
 produces its own $+10$ event.
 
+\begin{table}[t]
+\centering\small
+\caption{E4: behaviour of the final policies on the same 30 test episodes (seeds 0--2). Barking: share of decisions with
+bark intensity above 0.5; speed as a share of the dog's top speed; distances in field units.}
+\label{tab:e4}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Policy & Barking \% & Speed \% & Dog--flock distance & Flock spread & Decisions & Success \% \\
+\midrule
+TD3, shaped & 62 & 86 & 16.8 & 4.4 & 272 & 67 \\
+TD3, event rewards only & 71 & 87 & 13.7 & 4.4 & 293 & 59 \\
+SAC, shaped & 74 & 58 & 15.9 & 3.5 & 283 & 69 \\
+SAC, event rewards only & 85 & 66 & 15.5 & 4.6 & 245 & 82 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{e4_behaviour.png}
+\caption{E4: the best shaped-reward and event-only policies of TD3 and SAC (seeds 0--2) on the same test episode.}
+\label{fig:e4beh}
+\end{figure}
+
+The two rewards produce visibly different behaviour (Table~\ref{tab:e4}, Fig.~\ref{fig:e4beh}), and each difference
+traces back to a removed term. Without the bark cost both actor-critic dogs bark more (TD3 62\%$\to$71\% of decisions,
+SAC 74\%$\to$85\%). Without the spread penalty SAC lets the flock spread wider (3.5$\to$4.6). The event-only TD3 dog
+works closer to the flock (13.7 versus 16.8) and, on the episode in Fig.~\ref{fig:e4beh}, ends up hovering and barking
+above the pen with one sheep left outside, the trap state described in E7; the shaped TD3 dog finishes in 137 decisions.
+DQN's behaviour barely changes, since it pens few sheep with either reward.
+
 \subsection{E5: robustness}
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{e5_robustness.png}
-\caption{E5: sheep penned when Gaussian noise is added to the (normalized) observation and when each sheep's top speed
-varies by up to $\pm40\%$. Policies trained without either perturbation.}
+\caption{E5: episode return when Gaussian noise is added to the (normalized) observation and when each sheep's top
+speed varies by up to $\pm40\%$ (mean over the E1 seeds, 30 test episodes each). Policies trained without either
+perturbation.}
 \label{fig:e5}
 \end{figure}
 
 Observation noise up to $\sigma=0.1$ (about 2.5--5 field units on the position features) barely affects the learned
-policies (Fig.~\ref{fig:e5}): SAC pens 90\% of the sheep (93\% without noise) and TD3 90\% (79\%); both lose about 20
-points only at $\sigma=0.2$. The hand-designed shepherd is far more fragile: 71\% at $\sigma=0.05$ and 46\% at
+policies (Fig.~\ref{fig:e5}): SAC's return falls from 215 to 188 ($-13\%$; 90\% of the sheep still penned) and TD3's
+stays at 162--184; both lose about 40\% of their return only at $\sigma=0.2$. The hand-designed shepherd degrades far
+faster: its return falls from 228 to 144 at $\sigma=0.05$ and to 81 ($-64\%$, 46\% of the sheep penned) at
 $\sigma=0.1$, because it switches between collecting and driving with hard thresholds on single noisy readings, whereas
 the learned policies map observations to actions smoothly. Varying the sheep's top speed by up to $\pm40\%$ has no
 measurable effect on any method: cohesion keeps the flock moving at a common pace.
@@ -305,13 +340,16 @@ measurable effect on any method: cohesion keeps the flock moving at a common pac
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{e6_sample_efficiency.png}
-\caption{E6: success rate (trailing average of 3 evaluations) against environment steps and against wall-clock time.}
+\caption{E6: episode return against environment steps and against wall-clock time on one CPU core (mean of 5 seeds,
+95\% bootstrap bands).}
 \label{fig:e6}
 \end{figure}
 
 SAC reaches a 70\% success rate (trailing average over three evaluations) in 4 of 5 seeds, after 260k steps on
 average (95\% interval 200k--295k) or about 21 minutes; TD3 reaches it in 1 of 5 seeds (210k steps, 18 minutes) and DQN
-in none (Fig.~\ref{fig:e6}). Per step SAC is the most expensive (194 steps/s versus 240 for TD3 and 233 for DQN, with
+in none. In return (Fig.~\ref{fig:e6}), SAC leads TD3 from about 70k environment steps on; against wall-clock
+time the two are almost indistinguishable, because TD3's cheaper steps make up for its lower sample efficiency, and SAC
+ends higher mainly because its runs last longer (26 versus 21 minutes for the same number of steps). Per step SAC is the most expensive (194 steps/s versus 240 for TD3 and 233 for DQN, with
 8 runs in parallel on an M1 Pro CPU; one run takes 21--26 minutes), because it samples the policy and updates actor,
 critics and temperature at every step, but the extra cost per step is small compared with its much higher reliability:
 it is the only method that reaches the target in most seeds within the budget. MPS (Apple GPU) was 2.3$\times$ \emph{slower} per update than one CPU core for these small networks.

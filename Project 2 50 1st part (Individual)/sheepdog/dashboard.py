@@ -25,7 +25,9 @@ MODES = {   # measured on an M1 Pro: about 13-20 min per run on one core
 }
 STAGES = {"E1": (EXPERIMENTS["E1"], [0, 1, 2, 3, 4]),
           "E2": (EXPERIMENTS["E2"], [0, 1, 2]),
-          "E4": (EXPERIMENTS["E4"], [0, 1, 2])}
+          "E4": (EXPERIMENTS["E4"], [0, 1, 2]),
+          "E3": (EXPERIMENTS["E3"], [0, 1, 2, 3, 4])}
+E3_CONDITIONS = ["main", "unseen_layouts", "sheep_40", "sheep_40_unseen", "level3"]
 STEPS_PER_RUN = 300_000
 
 
@@ -139,16 +141,18 @@ def run_stage(stage, mode="gentle", runs="runs", refresh=20, total_steps=None, p
         print(f"\nStopped. Run this cell again to resume stage {stage} (finished runs are kept).")
 
 
-def run_evaluation(mode="gentle", runs="runs", results="results", refresh=20, episodes=30, project_dir="."):
+def run_evaluation(mode="gentle", runs="runs", results="results", refresh=20, episodes=30, project_dir=".",
+                   select=("dqn", "td3", "sac"), conditions=None, baselines=True):
     """E3 and E5: evaluate the E1 policies and the baselines under all test conditions, with a progress bar.
 
     With more than one worker, DQN, TD3, SAC and the baselines are evaluated in parallel processes, each writing its
     own ``results/eval_<group>.jsonl`` (the analysis reads all of them). Re-running resumes."""
     from IPython.display import clear_output
 
-    groups = [["dqn"], ["td3"], ["sac"], ["none"]]          # "none" + --baselines = only the two baselines
-    n_policies = sum(len(list(Path(runs).glob(f"{a}/seed*/final.pt"))) for a in ("dqn", "td3", "sac")) + 2
-    total = n_policies * len(CONDITIONS)
+    groups = [[a] for a in select] + ([["none"]] if baselines else [])   # "none" + --baselines = the 2 baselines
+    n_policies = sum(len(list(Path(runs).glob(f"{a}/seed*/final.pt"))) for a in select) + (2 if baselines else 0)
+    conds = list(conditions) if conditions else list(CONDITIONS)
+    total = n_policies * len(conds)
     Path(results).mkdir(parents=True, exist_ok=True)
     nice = ["nice", "-n", str(MODES[mode]["nice"])] if MODES[mode]["nice"] else []
     parallel = MODES[mode]["workers"] > 1
@@ -156,16 +160,20 @@ def run_evaluation(mode="gentle", runs="runs", results="results", refresh=20, ep
     procs = []
     for batch in batches:
         names = [n for g in batch for n in g]
-        tag = names[0] if parallel else "all"
+        tag = names[0] if parallel else "+".join(names)
         cmd = nice + [sys.executable, "-m", "sheepdog.evaluate", "--runs", str(runs), "--select", *names,
-                      "--out", str(Path(results) / f"eval_{tag}.jsonl"), "--episodes", str(episodes)]
+                      "--conditions", *conds, "--out", str(Path(results) / f"eval_{tag}.jsonl"),
+                      "--episodes", str(episodes)]
         if "none" in names:
             cmd.append("--baselines")
         procs.append(_launch(cmd, Path(results) / f"_evaluate_{tag}.log", project_dir))
     t_start = time.time()
 
-    def count():
-        return sum(len(f.read_text().splitlines()) for f in Path(results).glob("eval*.jsonl"))
+    own = [Path(results) / f"eval_{n}.jsonl" for n in ([g[0] for g in groups] if parallel else
+                                                        ["+".join(n for g in groups for n in g)])]
+
+    def count():   # only this evaluation's own output files
+        return sum(len(f.read_text().splitlines()) for f in own if f.exists())
 
     start = count()
     try:

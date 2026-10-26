@@ -21,7 +21,7 @@ Exact permutation tests over seeds (Holm-corrected within each metric):
 | return | DQN (Double+Dueling+PER) - SAC (learned α) | -187.160 | 0.008 | 0.024 |
 | return | TD3 - SAC (learned α) | -40.919 | 0.135 | 0.135 |
 
-## E6: sample efficiency and compute (target: 70% success, 3-evaluation moving average)
+## E6: sample efficiency and compute (time to a 70% success rate, 3-evaluation moving average)
 
 | method | seeds reaching target | steps to target | minutes to target | minutes per run | steps per second |
 |---|---|---|---|---|---|
@@ -56,9 +56,20 @@ Exact permutation tests over seeds (Holm-corrected within each metric):
 | SAC | shaped | 3 | 68.9 [30.0, 90.0] | 89.8 [85.5, 97.0] |
 | SAC | sparse | 3 | 77.8 [43.3, 100.0] | 87.7 [71.0, 100.0] |
 
+## E4: behaviour of the shaped vs event-only policies (same 30 test episodes, seeds 0-2)
+
+| policy | seeds | decisions barking % | dog speed % of max | dog-to-flock distance | flock spread | decisions per episode |
+|---|---|---|---|---|---|---|
+| DQN | 3 | 14 | 56 | 18.5 | 5.8 | 500 |
+| DQN, sparse reward | 3 | 14 | 66 | 17.5 | 5.5 | 500 |
+| TD3 | 3 | 62 | 86 | 16.8 | 4.4 | 272 |
+| TD3, sparse reward | 3 | 71 | 87 | 13.7 | 4.4 | 293 |
+| SAC | 3 | 74 | 58 | 15.9 | 3.5 | 283 |
+| SAC, sparse reward | 3 | 85 | 66 | 15.5 | 4.6 | 245 |
+
 ## E3: generalization (success % / sheep penned %, mean over seeds, 30 test episodes each)
 
-| method | level 2 (train dist.) | unseen layouts | 40 sheep | 40 sheep + unseen | level 3 (wolf, noise) |
+| method | level 2 (20 sheep) | unseen layouts | 40 sheep | 40 sheep + unseen | level 3 (wolf, noise) |
 |---|---|---|---|---|---|
 | DQN (Double+Dueling+PER) | 0 / 23 | 0 / 17 | 0 / 6 | 0 / 5 | 0 / 16 |
 | TD3 | 43 / 79 | 49 / 79 | 10 / 34 | 12 / 37 | 0 / 27 |
@@ -66,20 +77,30 @@ Exact permutation tests over seeds (Holm-corrected within each metric):
 | Heuristic shepherd | 90 / 93 | 90 / 94 | 30 / 70 | 40 / 68 | 0 / 36 |
 | Random dog | 0 / 3 | 0 / 2 | 0 / 5 | 0 / 2 | 0 / 14 |
 
-## E5: robustness (sheep penned %, at increasing perturbation)
+## E3: return on the same configurations
+
+| method | level 2 (20 sheep) | unseen layouts | 40 sheep | 40 sheep + unseen | level 3 (wolf, noise) |
+|---|---|---|---|---|---|
+| DQN (Double+Dueling+PER) | 31 | 18 | 8 | 5 | -79 |
+| TD3 | 162 | 166 | 119 | 133 | -21 |
+| SAC (learned α) | 215 | 210 | 190 | 147 | -29 |
+| Heuristic shepherd | 228 | 229 | 288 | 285 | 134 |
+| Random dog | -15 | -17 | -5 | -17 | -94 |
+
+## E5: robustness (return, with sheep penned % in brackets, at increasing perturbation)
 
 | method | perturbation | none | level 1 | level 2 | level 3 | level 4 |
 |---|---|---|---|---|---|---|
-| DQN (Double+Dueling+PER) | obs_noise | 23 | 27 | 32 | 26 | 19 |
-| TD3 | obs_noise | 79 | 86 | 86 | 90 | 73 |
-| SAC (learned α) | obs_noise | 93 | 90 | 92 | 90 | 72 |
-| Heuristic shepherd | obs_noise | 93 | 92 | 71 | 46 | 38 |
-| Random dog | obs_noise | 3 | 3 | 3 | 3 | 3 |
-| DQN (Double+Dueling+PER) | speed_jitter | 23 | 24 | 24 | 25 | 24 |
-| TD3 | speed_jitter | 79 | 82 | 83 | 82 | 81 |
-| SAC (learned α) | speed_jitter | 93 | 93 | 91 | 93 | 92 |
-| Heuristic shepherd | speed_jitter | 93 | 97 | 88 | 94 | 94 |
-| Random dog | speed_jitter | 3 | 3 | 3 | 3 | 3 |
+| DQN (Double+Dueling+PER) | obs_noise | 31 (23%) | 41 (27%) | 49 (32%) | 37 (26%) | 22 (19%) |
+| TD3 | obs_noise | 162 (79%) | 180 (86%) | 179 (86%) | 184 (90%) | 126 (73%) |
+| SAC (learned α) | obs_noise | 215 (93%) | 208 (90%) | 211 (92%) | 188 (90%) | 126 (72%) |
+| Heuristic shepherd | obs_noise | 228 (93%) | 219 (92%) | 144 (71%) | 81 (46%) | 62 (38%) |
+| Random dog | obs_noise | -15 (3%) | -16 (3%) | -16 (3%) | -16 (3%) | -16 (3%) |
+| DQN (Double+Dueling+PER) | speed_jitter | 31 (23%) | 34 (24%) | 33 (24%) | 35 (25%) | 33 (24%) |
+| TD3 | speed_jitter | 162 (79%) | 166 (82%) | 171 (83%) | 169 (82%) | 169 (81%) |
+| SAC (learned α) | speed_jitter | 215 (93%) | 216 (93%) | 210 (91%) | 217 (93%) | 212 (92%) |
+| Heuristic shepherd | speed_jitter | 228 (93%) | 239 (97%) | 214 (88%) | 230 (94%) | 229 (94%) |
+| Random dog | speed_jitter | -15 (3%) | -17 (3%) | -16 (3%) | -16 (3%) | -15 (3%) |
 
 ## E7: estimation bias of the critic at the start state, averaged over training (mean over seeds [95% CI])
 
