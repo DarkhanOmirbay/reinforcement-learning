@@ -1,0 +1,624 @@
+{
+ "config": "A_M1",
+ "seed": 1,
+ "selected_step": 20000,
+ "validation_success": 0.2777777777777778,
+ "summary": {
+  "return": 55.680866666666674,
+  "success": 0.1,
+  "cv_success": 0.03333333333333333,
+  "false_confirmed_episode": 0.0,
+  "false_confirmed_frames": 0.12266666666666667,
+  "per_family": {
+   "sphere": 0.0,
+   "box": 0.5,
+   "cylinder": 0.1,
+   "ellipsoid": 0.0,
+   "capsule": 0.0,
+   "torus": 0.0
+  }
+ },
+ "episodes": [
+  {
+   "family": "sphere",
+   "return": 6.954,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.23,
+   "confirmed_per_step": 0.46,
+   "gt_contacts_per_step": 0.225
+  },
+  {
+   "family": "sphere",
+   "return": 2.23,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.07,
+   "confirmed_per_step": 0.515,
+   "gt_contacts_per_step": 0.445
+  },
+  {
+   "family": "sphere",
+   "return": 18.726,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.12,
+   "confirmed_per_step": 0.65,
+   "gt_contacts_per_step": 0.56
+  },
+  {
+   "family": "sphere",
+   "return": -2.21,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.085,
+   "confirmed_per_step": 0.4,
+   "gt_contacts_per_step": 0.325
+  },
+  {
+   "family": "sphere",
+   "return": 80.847,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.09,
+   "confirmed_per_step": 0.625,
+   "gt_contacts_per_step": 0.555
+  },
+  {
+   "family": "sphere",
+   "return": 1.882,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.115,
+   "confirmed_per_step": 0.47,
+   "gt_contacts_per_step": 0.335
+  },
+  {
+   "family": "sphere",
+   "return": 117.27,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.14,
+   "confirmed_per_step": 0.725,
+   "gt_contacts_per_step": 0.71
+  },
+  {
+   "family": "sphere",
+   "return": 58.583,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.115,
+   "confirmed_per_step": 0.73,
+   "gt_contacts_per_step": 0.67
+  },
+  {
+   "family": "sphere",
+   "return": 3.975,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.105,
+   "confirmed_per_step": 0.49,
+   "gt_contacts_per_step": 0.395
+  },
+  {
+   "family": "sphere",
+   "return": 0.074,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.105,
+   "confirmed_per_step": 0.41,
+   "gt_contacts_per_step": 0.31
+  },
+  {
+   "family": "box",
+   "return": 30.388,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.265,
+   "confirmed_per_step": 0.585,
+   "gt_contacts_per_step": 0.28
+  },
+  {
+   "family": "box",
+   "return": 3.68,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.205,
+   "confirmed_per_step": 0.425,
+   "gt_contacts_per_step": 0.15
+  },
+  {
+   "family": "box",
+   "return": -2.517,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.075,
+   "confirmed_per_step": 0.285,
+   "gt_contacts_per_step": 0.22
+  },
+  {
+   "family": "box",
+   "return": 267.252,
+   "success": true,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.4,
+   "confirmed_per_step": 1.385,
+   "gt_contacts_per_step": 1.425
+  },
+  {
+   "family": "box",
+   "return": 292.427,
+   "success": true,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.3,
+   "confirmed_per_step": 1.665,
+   "gt_contacts_per_step": 2.085
+  },
+  {
+   "family": "box",
+   "return": 244.57,
+   "success": true,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.065,
+   "confirmed_per_step": 0.75,
+   "gt_contacts_per_step": 1.63
+  },
+  {
+   "family": "box",
+   "return": 67.975,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.24,
+   "confirmed_per_step": 0.72,
+   "gt_contacts_per_step": 0.46
+  },
+  {
+   "family": "box",
+   "return": 312.33,
+   "success": true,
+   "cv_success": true,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.145,
+   "confirmed_per_step": 1.775,
+   "gt_contacts_per_step": 2.325
+  },
+  {
+   "family": "box",
+   "return": 279.528,
+   "success": true,
+   "cv_success": true,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.175,
+   "confirmed_per_step": 1.48,
+   "gt_contacts_per_step": 1.555
+  },
+  {
+   "family": "box",
+   "return": 6.048,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.165,
+   "confirmed_per_step": 0.425,
+   "gt_contacts_per_step": 0.26
+  },
+  {
+   "family": "cylinder",
+   "return": 246.992,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.475,
+   "confirmed_per_step": 1.0,
+   "gt_contacts_per_step": 0.515
+  },
+  {
+   "family": "cylinder",
+   "return": 205.707,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.19,
+   "confirmed_per_step": 1.115,
+   "gt_contacts_per_step": 1.72
+  },
+  {
+   "family": "cylinder",
+   "return": 137.747,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.07,
+   "confirmed_per_step": 0.94,
+   "gt_contacts_per_step": 1.16
+  },
+  {
+   "family": "cylinder",
+   "return": 213.215,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.17,
+   "confirmed_per_step": 1.11,
+   "gt_contacts_per_step": 1.315
+  },
+  {
+   "family": "cylinder",
+   "return": 266.16,
+   "success": true,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.08,
+   "confirmed_per_step": 1.25,
+   "gt_contacts_per_step": 1.2
+  },
+  {
+   "family": "cylinder",
+   "return": 69.85,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.165,
+   "confirmed_per_step": 0.92,
+   "gt_contacts_per_step": 0.91
+  },
+  {
+   "family": "cylinder",
+   "return": 232.706,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.105,
+   "confirmed_per_step": 0.535,
+   "gt_contacts_per_step": 0.655
+  },
+  {
+   "family": "cylinder",
+   "return": -9.05,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.035,
+   "confirmed_per_step": 0.285,
+   "gt_contacts_per_step": 0.27
+  },
+  {
+   "family": "cylinder",
+   "return": 7.14,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.16,
+   "confirmed_per_step": 0.475,
+   "gt_contacts_per_step": 0.35
+  },
+  {
+   "family": "cylinder",
+   "return": 79.977,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.345,
+   "confirmed_per_step": 0.925,
+   "gt_contacts_per_step": 0.55
+  },
+  {
+   "family": "ellipsoid",
+   "return": -14.742,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.0,
+   "confirmed_per_step": 0.0,
+   "gt_contacts_per_step": 0.005
+  },
+  {
+   "family": "ellipsoid",
+   "return": -9.712,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.235,
+   "confirmed_per_step": 0.235,
+   "gt_contacts_per_step": 0.005
+  },
+  {
+   "family": "ellipsoid",
+   "return": -19.084,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.0,
+   "confirmed_per_step": 0.0,
+   "gt_contacts_per_step": 0.0
+  },
+  {
+   "family": "ellipsoid",
+   "return": -5.303,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.175,
+   "confirmed_per_step": 0.28,
+   "gt_contacts_per_step": 0.11
+  },
+  {
+   "family": "ellipsoid",
+   "return": 104.835,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.2,
+   "confirmed_per_step": 0.67,
+   "gt_contacts_per_step": 0.485
+  },
+  {
+   "family": "ellipsoid",
+   "return": 86.524,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.155,
+   "confirmed_per_step": 0.435,
+   "gt_contacts_per_step": 0.39
+  },
+  {
+   "family": "ellipsoid",
+   "return": -11.306,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.11,
+   "confirmed_per_step": 0.215,
+   "gt_contacts_per_step": 0.175
+  },
+  {
+   "family": "ellipsoid",
+   "return": -8.031,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.165,
+   "confirmed_per_step": 0.255,
+   "gt_contacts_per_step": 0.19
+  },
+  {
+   "family": "ellipsoid",
+   "return": -17.304,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.09,
+   "confirmed_per_step": 0.095,
+   "gt_contacts_per_step": 0.02
+  },
+  {
+   "family": "ellipsoid",
+   "return": -14.585,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.01,
+   "confirmed_per_step": 0.02,
+   "gt_contacts_per_step": 0.015
+  },
+  {
+   "family": "capsule",
+   "return": -5.681,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.045,
+   "confirmed_per_step": 0.215,
+   "gt_contacts_per_step": 0.21
+  },
+  {
+   "family": "capsule",
+   "return": -16.386,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.08,
+   "confirmed_per_step": 0.17,
+   "gt_contacts_per_step": 0.115
+  },
+  {
+   "family": "capsule",
+   "return": -14.813,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.045,
+   "confirmed_per_step": 0.07,
+   "gt_contacts_per_step": 0.045
+  },
+  {
+   "family": "capsule",
+   "return": -10.745,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.045,
+   "confirmed_per_step": 0.19,
+   "gt_contacts_per_step": 0.145
+  },
+  {
+   "family": "capsule",
+   "return": -21.225,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.0,
+   "confirmed_per_step": 0.0,
+   "gt_contacts_per_step": 0.01
+  },
+  {
+   "family": "capsule",
+   "return": -10.578,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.09,
+   "confirmed_per_step": 0.29,
+   "gt_contacts_per_step": 0.185
+  },
+  {
+   "family": "capsule",
+   "return": -16.994,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.0,
+   "confirmed_per_step": 0.0,
+   "gt_contacts_per_step": 0.015
+  },
+  {
+   "family": "capsule",
+   "return": 12.453,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.03,
+   "confirmed_per_step": 0.605,
+   "gt_contacts_per_step": 0.57
+  },
+  {
+   "family": "capsule",
+   "return": -10.34,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.14,
+   "confirmed_per_step": 0.465,
+   "gt_contacts_per_step": 0.35
+  },
+  {
+   "family": "capsule",
+   "return": -13.214,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.02,
+   "confirmed_per_step": 0.025,
+   "gt_contacts_per_step": 0.045
+  },
+  {
+   "family": "torus",
+   "return": -5.566,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.055,
+   "confirmed_per_step": 0.21,
+   "gt_contacts_per_step": 0.15
+  },
+  {
+   "family": "torus",
+   "return": 2.849,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.06,
+   "confirmed_per_step": 0.365,
+   "gt_contacts_per_step": 0.355
+  },
+  {
+   "family": "torus",
+   "return": -11.985,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.065,
+   "confirmed_per_step": 0.125,
+   "gt_contacts_per_step": 0.075
+  },
+  {
+   "family": "torus",
+   "return": 13.795,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.09,
+   "confirmed_per_step": 0.435,
+   "gt_contacts_per_step": 0.345
+  },
+  {
+   "family": "torus",
+   "return": -2.581,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.06,
+   "confirmed_per_step": 0.27,
+   "gt_contacts_per_step": 0.205
+  },
+  {
+   "family": "torus",
+   "return": 57.313,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.09,
+   "confirmed_per_step": 0.52,
+   "gt_contacts_per_step": 0.445
+  },
+  {
+   "family": "torus",
+   "return": -12.373,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.06,
+   "confirmed_per_step": 0.105,
+   "gt_contacts_per_step": 0.07
+  },
+  {
+   "family": "torus",
+   "return": -11.394,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.075,
+   "confirmed_per_step": 0.13,
+   "gt_contacts_per_step": 0.07
+  },
+  {
+   "family": "torus",
+   "return": 19.717,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.065,
+   "confirmed_per_step": 0.49,
+   "gt_contacts_per_step": 0.42
+  },
+  {
+   "family": "torus",
+   "return": 66.852,
+   "success": false,
+   "cv_success": false,
+   "false_confirmed_episode": false,
+   "false_confirmed_frames": 0.1,
+   "confirmed_per_step": 0.44,
+   "gt_contacts_per_step": 0.35
+  }
+ ],
+ "wall": 3025.7464768886566
+}

@@ -1,0 +1,22 @@
+stage S1: 10 runs to do
+started A_M1 seed0
+started A_M0 seed0
+started A_M1 seed1
+started A_M0 seed1
+started A_M1 seed2
+started A_M0 seed2
+started A_M1 seed3
+started A_M0 seed3
+finished A_M1 seed1 (code 0)
+started A_M1 seed4
+finished A_M0 seed1 (code 0)
+started A_M0 seed4
+finished A_M0 seed2 (code 0)
+finished A_M0 seed3 (code 0)
+finished A_M1 seed3 (code 0)
+finished A_M1 seed0 (code 0)
+finished A_M0 seed0 (code 0)
+finished A_M1 seed2 (code 0)
+finished A_M1 seed4 (code 0)
+finished A_M0 seed4 (code 0)
+stage S1 done

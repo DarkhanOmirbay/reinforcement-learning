@@ -1,0 +1,21 @@
+{
+  "algo": "sac",
+  "steps": 120000,
+  "warmup": 2000,
+  "demo_episodes": 10,
+  "curriculum_steps": 0,
+  "eval_every": 20000,
+  "eval_episodes": 18,
+  "final_episodes": 10,
+  "agent": {
+    "reward_scale": 0.2
+  },
+  "env": {
+    "level": "A",
+    "mode": "M1",
+    "action": "synergy4",
+    "detector": "D2"
+  },
+  "name": "A_M1",
+  "seed": 1
+}

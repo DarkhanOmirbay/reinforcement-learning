@@ -1,0 +1,26 @@
+stage S2: 12 runs to do
+started A_M2 seed0
+started A_M3 seed0
+started A_M1_K1 seed0
+started A_M1_K5 seed0
+started A_M2 seed1
+started A_M3 seed1
+started A_M1_K1 seed1
+started A_M1_K5 seed1
+finished A_M1_K5 seed0 (code 0)
+started A_M2 seed2
+finished A_M2 seed0 (code 0)
+started A_M3 seed2
+finished A_M1_K1 seed1 (code 0)
+started A_M1_K1 seed2
+finished A_M1_K1 seed0 (code 0)
+started A_M1_K5 seed2
+finished A_M1_K5 seed1 (code 0)
+finished A_M2 seed1 (code 0)
+finished A_M3 seed1 (code 0)
+finished A_M3 seed0 (code 0)
+finished A_M2 seed2 (code 0)
+finished A_M1_K1 seed2 (code 0)
+finished A_M1_K5 seed2 (code 0)
+finished A_M3 seed2 (code 0)
+stage S2 done

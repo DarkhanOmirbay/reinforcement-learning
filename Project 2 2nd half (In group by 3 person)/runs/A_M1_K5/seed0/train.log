@@ -1,0 +1,9 @@
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+
+  eval @ 20000: return 21.1  GT success 0.06  CV success 0.00
+  eval @ 40000: return 33.0  GT success 0.11  CV success 0.00
+  eval @ 60000: return -22.6  GT success 0.00  CV success 0.00
+  eval @ 80000: return -28.4  GT success 0.00  CV success 0.00
+  eval @ 100000: return -24.9  GT success 0.00  CV success 0.00
+  eval @ 120000: return -16.7  GT success 0.00  CV success 0.00
+final: GT success 0.10  CV success 0.05  (52.0 min)
