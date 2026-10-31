@@ -1,0 +1,314 @@
+% ================================================================ title
+\begin{titlepage}
+\centering
+\vspace*{2.2cm}
+{\Huge\bfseries VisuoGrasp\par}
+\vspace{0.4cm}
+{\LARGE Grasping with a robot hand when contact is seen,\\ not read from the simulator\par}
+\vspace{0.8cm}
+{\large A study guide for Project 2, Part 2 (group project)\par}
+\vspace{0.3cm}
+{\large Algorithms and Methods of Reinforcement Learning\par}
+\vspace{1.2cm}
+\begin{tikzpicture}[scale=0.85,
+  box/.style={draw=ink!50,rounded corners=3pt,fill=soft,minimum width=2.6cm,minimum height=1cm,font=\small,align=center},
+  new/.style={draw=accent!80!black,rounded corners=3pt,fill=accent!10,minimum width=2.6cm,minimum height=1cm,font=\small,align=center}]
+  \node[box] (sim) at (0,2.2) {simulator\\ hand + object};
+  \node[new] (cam) at (4.1,2.2) {cameras\\ palm + side RGB-D};
+  \node[new] (det) at (8.2,2.2) {contact detector\\ D0 / D1 / D2};
+  \node[new] (conf) at (12.1,2.2) {confirmation\\ $K$ frames};
+  \node[box] (agent) at (8.2,0) {DRL agent\\ SAC / TD3 / PPO};
+  \node[box] (act) at (0,0) {action\\ finger targets};
+  \draw[-{Stealth},thick] (sim) -- (cam);
+  \draw[-{Stealth},thick] (cam) -- (det);
+  \draw[-{Stealth},thick] (det) -- (conf);
+  \draw[-{Stealth},thick] (conf) |- (agent);
+  \node[font=\scriptsize,align=left,anchor=west] at (12.2,0.75) {reward +\\ observation};
+  \draw[-{Stealth},thick] (agent) -- (act);
+  \draw[-{Stealth},thick] (act) -- (sim);
+\end{tikzpicture}
+\vfill
+{\large Prepared for Darkhan Omirbay and the VisuoGrasp group\par}
+{\large October 2026\par}
+\vspace{0.5cm}
+\begin{minipage}{0.85\textwidth}\small\centering
+The project PDF (\emph{VisuoGrasp: learning to grasp diverse shapes with deep RL and vision-confirmed contact}) is
+the authority on what is graded. This guide explains the task, how our system was built and why every design
+decision was taken, the theory behind each component (physics, grasping, computer vision, deep RL, statistics), where
+each method comes from, and every problem we hit on the way. Numbers are from our own runs unless marked otherwise.
+\end{minipage}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ================================================================ how to read
+\section*{How to read this guide}
+\addcontentsline{toc}{section}{How to read this guide}
+
+The guide is written for someone who knows the course up to SAC (Part 1 of Project 2) but has never worked with a
+robot hand, a physics engine or a camera model. It is organized as the project was built:
+
+\begin{enumerate}
+\item \textbf{Part I} explains the task and gives the one-page picture of our system.
+\item \textbf{Part II} is the physics: how MuJoCo simulates contact, what the Allegro hand is, the theory of a stable
+grasp, and why our first grasp failed.
+\item \textbf{Part III} is the computer vision: the camera model, segmentation, the three contact detectors and how
+they are measured.
+\item \textbf{Part IV} writes the learning problem as maths: observation, action, reward, success, exploitation.
+\item \textbf{Part V} is the RL: SAC, TD3, PPO with GAE, and our training recipe with the pilots that shaped it.
+\item \textbf{Part VI} is the experiments, statistics, history of the field, a master table of causes and effects, the
+bugs we hit, and self-check questions for the defence.
+\end{enumerate}
+
+Four kinds of boxes appear throughout:
+\begin{keyidea}
+The central idea of a section.
+\end{keyidea}
+\begin{cause}
+A design decision and the observation or argument that caused it.
+\end{cause}
+\begin{pitfall}
+Something that went wrong in our project (or typically goes wrong) and how it was fixed.
+\end{pitfall}
+\begin{lecture}
+Where the idea appeared in the course lectures.
+\end{lecture}
+
+% ================================================================ PART I
+\part{The task}
+
+\section{The project in one page}
+
+\paragraph{The question.} Can a deep RL agent learn to grasp and lift objects of many shapes with a multi-fingered
+hand, when the signal ``this fingertip touches the object'' comes from a \emph{camera-based detector} instead of the
+physics engine? A real robot has no contact oracle; it must infer contact from its sensors. Most simulated grasping
+work quietly reads exact contact flags from the simulator. This project removes that crutch.
+
+\paragraph{The rules (from the brief).}
+\begin{itemize}
+\item Every contact signal used by the agent (reward, observation, the success check inside training) must come from a
+\textbf{vision-based contact detector}. Simulator contact is allowed only for \emph{labels} (training and evaluating the
+detector) and for the final \emph{ground-truth evaluation}.
+\item Hand: Allegro-style, 4 fingers, 16 joints. Cameras: one on the palm, one fixed at the side, RGB-D,
+$128\times128$.
+\item Levels: \textbf{A} fingers only, scripted lift; \textbf{B} fingers plus 3-DoF wrist translation; \textbf{C}
+full 6-DoF wrist (stretch).
+\item Objects: \textbf{train} (sphere, box, cylinder, ellipsoid, capsule, ring; 4--8 cm, 50--300 g, friction
+0.5--1.2), \textbf{test-1} (same families at 3 and 9 cm, extreme aspect ratios), \textbf{test-2} (unseen shapes: cone,
+hexagonal prism, L-shape, mug, bottle), \textbf{test-3} (at least 10 real YCB objects).
+\item Success (ground truth): object at least 10 cm above its rest height for 3 s with at least two fingertips,
+including the thumb, in contact (normal force $>0.2$ N). \emph{CV success}: the same rule with confirmed contact.
+\end{itemize}
+
+\paragraph{Five research questions.}
+RQ1 which detector is best (geometric, CNN, temporal)? RQ2 how much does CV contact cost compared with privileged
+contact? RQ3 does the policy exploit detector errors? RQ4 how well does it generalize to unseen shapes?
+RQ5 which algorithm and action parameterization work best? Experiments E1--E9 answer them (Section~\ref{sec:exps}).
+
+\paragraph{What is new compared with Part 1.} In SheepDog the state was clean and the dynamics simple. Here three hard
+things meet: (1) \emph{contact-rich physics} (a grasp is a balance of friction forces), (2) a \emph{perception module
+inside the learning loop} (its errors become reward errors), and (3) \emph{evaluation against a hidden truth} (what the
+agent is rewarded for and what is graded are different signals).
+
+\section{What we built}
+\label{sec:built}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Component & Status and key numbers\\
+\midrule
+Simulator & MuJoCo 3.17, Allegro right hand (MuJoCo Menagerie) palm-down on a 3-DoF wrist, 2 ms physics, 20 Hz
+policy, 200-step episodes; about 75 environment steps per second on one core including two cameras and the detector\\
+Objects & 11 procedural families (6 train, 5 test-2) + test-1 variants + 12 YCB objects (test-3)\\
+Cameras & palm camera ($90^\circ$) and side camera ($60^\circ$), RGB-D $128\times128$, depth noise 2 mm + 1\% dropout,
+RGB noise, randomized lighting\\
+Scripted baseline & a ``claw'' grasp: 55\% ground-truth success on training shapes, 56\% on test-2, 71\% on YCB\\
+Detectors (E1) & D0 geometric (F1 0.81 on training shapes), D1 CNN and D2 temporal (F1 0.90; 0.87 on unseen shapes;
+robust to unseen lighting), all running inside the loop\\
+RL & SAC (main), TD3, PPO; synergy or joint actions; modes M0--M3; reward of the brief with E8 variants; curriculum\\
+Variant & Robotiq 2F-85 parallel-jaw gripper with the same cameras and detector (90\% / 100\% success)\\
+Experiments & stages S1--S5 (55 training runs) run from \texttt{run\_local.ipynb}; E7/E9 evaluation; analysis with
+bootstrap CIs and permutation tests\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{keyidea}[The one-sentence summary]
+A physics engine renders two depth cameras; a detector looks at the pixels around each fingertip and decides whether
+it touches the object; a confirmation rule filters the detections over time; the confirmed contacts drive the reward
+and the observation of a SAC agent that controls the fingers; the simulator's own contact forces are used only to grade
+the result.
+\end{keyidea}
+
+% ================================================================ PART II
+\part{Physics and the hand}
+
+\section{MuJoCo in one chapter}
+\label{sec:mujoco}
+
+\paragraph{State and stepping.} MuJoCo describes a robot by generalized coordinates: joint positions
+$\bm q$ (\texttt{qpos}) and velocities $\dot{\bm q}$ (\texttt{qvel}). A free object has 7 position numbers (position +
+quaternion) and 6 velocity numbers. One call to \texttt{mj\_step} advances time by $\Delta t=2$ ms: it computes the
+forward kinematics (where every body is), detects contacts, solves for the contact forces and integrates. Our policy
+acts every 25 steps, i.e.\ at 20 Hz; between two decisions the physics runs 25 times with the same actuator targets.
+
+\paragraph{Equations of motion.}
+\begin{equation}
+M(\bm q)\,\ddot{\bm q} + c(\bm q,\dot{\bm q}) = \bm\tau_{\text{act}} + J_c^\top \bm f_c ,
+\end{equation}
+with mass matrix $M$, Coriolis/gravity terms $c$, actuator torques $\bm\tau_{\text{act}}$, and contact forces
+$\bm f_c$ mapped into joint space by the contact Jacobian $J_c$. The hard part is $\bm f_c$.
+
+\paragraph{Soft contact.} MuJoCo does not forbid penetration absolutely. It solves a convex optimization that finds
+contact forces which (approximately) satisfy: no pulling (normal force $f_n\ge0$), friction inside the cone
+$\lVert \bm f_t\rVert\le \mu f_n$, and a spring-damper-like resistance to penetration (parameters \texttt{solref},
+\texttt{solimp}). A few tenths of a millimetre of penetration are normal; that matters for our gap measurements
+(Section~\ref{sec:d0}).
+
+\paragraph{Friction cones and \texttt{impratio}.} The friction cone can be approximated by a pyramid or modelled
+exactly as an \emph{elliptic} cone. Grasping needs good friction, so we use elliptic cones and \texttt{impratio}$=10$
+(the friction directions are made ``stiffer'' than the normal direction, which reduces artificial slipping). Both are
+the settings of the Menagerie Allegro scene. \texttt{condim}$=4$ adds torsional friction (resistance to spinning about
+the normal); \emph{rolling} friction would need \texttt{condim}$=6$, which we do not use, so a sphere rolls freely once
+pushed (this matters in Section~\ref{sec:fist}).
+
+\paragraph{Position actuators are PD servos.} Each finger joint is driven by a position actuator: the control input $u$
+is a target angle, and the torque is
+\begin{equation}
+\tau = k_p\,(u - q) - k_d\,\dot q,
+\end{equation}
+with $k_p=3$ N\,m/rad (raised from the Menagerie default for a firm grip) and damping from the joint. \textbf{When a
+finger presses on an object it cannot reach its target, so the tracking error $u-q$ stays positive and the finger
+pushes with a torque proportional to it.} This one equation is why our learned detector can sense contacts that no
+camera sees (Section~\ref{sec:d1}).
+
+\begin{pitfall}[Changing the mass after compiling: NaN explosions]
+We sample each object's mass after building the model, by scaling \texttt{body\_mass} and \texttt{body\_inertia}.
+MuJoCo pre-computes mass-dependent constants (\texttt{body\_invweight0}, used to set contact stiffness) when the model
+is compiled. Stale constants made contacts far too stiff and the simulation exploded with
+\texttt{Nan, Inf or huge value in QACC}. Fix: call \texttt{mj\_setConst} after every mass change.
+\end{pitfall}
+
+\begin{pitfall}[Two renderers in one process]
+On macOS two \texttt{mujoco.Renderer} objects in the same process corrupt each other's images. The environment uses
+one renderer for both cameras; media are rendered by replaying recorded joint positions in a fresh model after the
+environment's renderer is closed; PPO's parallel environments live in separate processes.
+\end{pitfall}
+
+\section{The Allegro hand}
+
+\paragraph{Kinematic structure.} Four fingers with four joints each:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Finger & Joint 0 & Joints 1--3\\
+\midrule
+index (ff), middle (mf), ring (rf) & abduction (spread, $\pm0.47$ rad) & proximal, medial, distal flexion\\
+thumb (th) & rotation under the palm (0.26--1.40 rad) & twist, then two flexion joints\\
+\bottomrule
+\end{tabular}
+\end{center}
+The pose of a fingertip is a product of rigid transforms along the chain, $T_{\text{tip}}=T_{\text{palm}}
+\prod_{i} T_i(q_i)$ (\emph{forward kinematics}). A real robot knows its joint angles, so it knows where its fingertips
+are; our detectors use exactly this information. The hand hangs \emph{palm-down} (mount rotated $180^\circ$ about $x$):
+open fingers point horizontally, the thumb starts sideways.
+
+\section{Grasping theory you need}
+\label{sec:grasptheory}
+
+\paragraph{Point contact with friction.} At a contact, the object can receive a force $\bm f=f_n\bm n+\bm f_t$ with
+$f_n\ge0$ and $\lVert\bm f_t\rVert\le\mu f_n$: the force must lie in the \emph{friction cone} of half-angle
+$\arctan\mu$ around the inward normal.
+
+\paragraph{Force closure.} A grasp is in force closure when the contact forces can resist \emph{any} external force and
+torque on the object (gravity during the lift, inertia, disturbances). For two contacts (a pinch) the classical
+condition is \emph{antipodal}: the line joining the two contact points must lie inside both friction cones. For a
+sphere pinched at angle $\theta$ above its equator, the line through the contacts makes angle $\theta$ with the normals,
+so the pinch holds only if $\theta<\arctan\mu$. With $\mu=0.5$ that is $26.6^\circ$; above it the object squeezes out
+like a wet melon seed.
+
+\paragraph{Grasp types.} \emph{Power grasps} wrap the hand around the object (many contacts, palm involved);
+\emph{precision grasps} use the fingertips. \emph{Opposition} means the thumb pushes against the fingers; it is what
+the brief's success rule asks for (two fingertips including the thumb) and what the reward's opposition bonus rewards.
+
+\begin{lecture}
+Not in the RL lectures: this is robotics background. The RL connection is that a reward can only encourage what it
+measures; our reward measures contacts and height, not force closure, so the policy must discover stable grasps by
+trial and error.
+\end{lecture}
+
+\section{Why the first grasp failed, and the claw grasp}
+\label{sec:fist}
+
+A scripted grasp is needed for three reasons: it is the brief's milestone M1, it is the reference the learned policies
+must beat, and it generates data for the contact detector. Our first attempt closed all fingers into a ``fist''
+synergy. It failed on almost everything.
+
+\begin{cause}[Thumb sweep $\rightarrow$ flicked objects]
+Tracing the contacts step by step showed the Allegro thumb sweeps \emph{sideways} under the palm as it rotates. It hit
+the object first and pushed it away at 0.4 m/s; spheres then rolled off the table because there is no rolling
+friction (Section~\ref{sec:mujoco}). Effect on the design: the thumb must rotate into place \emph{before} the
+fingers close (a pre-shape phase).
+\end{cause}
+
+\begin{cause}[Curled fingertips close too high]
+A fully curled finger sweeps its tip back towards the palm, 8 cm below the mount. Small objects sit lower, so the
+fingers closed above them. Effect: we tabulated fingertip positions over a grid of joint angles (forward kinematics)
+and found a posture family where the pads move almost \emph{horizontally} at 10.5 cm below the mount: proximal joint
+swept 0.6$\to$1.6 rad with medial/distal fixed at 0.3/0.4 rad. That is a pinch at a controllable height.
+\end{cause}
+
+\begin{cause}[Thumb hits the table]
+With the thumb rotated and straight, its tip reached the tabletop when the hand was low, and the rotation stalled.
+Effect: the mount is never placed lower than 12 cm above the table, and the thumb pre-shape keeps a slight flex.
+\end{cause}
+
+\paragraph{The claw grasp.} (1) \emph{Pre-shape}, 0.5 s: thumb rotates under the palm (1.3/0.6/0.1 rad), fingers
+pre-curl so their pads point down. (2) \emph{Close}, 1 s: finger proximal joints sweep to 1.6 rad while the thumb
+flexes to 0.9 rad; the targets lie beyond the contact point so the PD servos squeeze. (3) \emph{Lift} (level A's
+scripted lift from $t=4$ s). The hand is placed so the object centre is 1 cm towards the fingers, 1.5 cm towards the
+thumb and 10.5 cm below the mount; these offsets came from a grid search in a physics-only loop (no rendering, 72
+trials in 4 s).
+
+\paragraph{Results.} Ground-truth success (10 episodes per family): cylinder 100\%, box 80\%, sphere 70\%, ellipsoid
+60\%, capsule 10\%, ring 10\% (training mean 55\%); test-1 32\%; test-2 56\% (hexagonal prism 90\%, mug and bottle
+70\%, L-shape 50\%, cone 0\%); YCB 71\%. Flat objects (lying capsule, ring) fail because the pinch closes above them;
+cones fail because the pinch pushes up their sloped sides. These failures are what the learned policy has to fix.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{variants_grasp_mosaic.png}
+\caption{The scripted claw grasp on one object of each family, 2 s after the lift started.}
+\end{figure}
+
+\section{Synergies: why a 4-number action works}
+\label{sec:synergies}
+
+\paragraph{The human evidence.} Santello, Flanders and Soechting (1998) recorded human hand postures while grasping
+imagined objects and ran PCA: two principal components explained more than 80\% of the posture variance. The hand's
+20+ degrees of freedom are used in a few coordinated patterns, \emph{postural synergies}. Ciocarlie and Allen (2009)
+used such ``eigengrasps'' to make grasp planning tractable.
+
+\paragraph{Our synergies.} With $\bm q_{\text{open}}$, $\bm q_{\text{pre}}$, $\bm q_{\text{grasp}}$ the three postures
+of the claw grasp, the 16 joint targets are
+\begin{equation}
+\bm q^{*} = \bm q_{\text{open}} + s_0(\bm q_{\text{pre}}-\bm q_{\text{open}}) + s_1\,\Delta_{\text{fingers}} +
+s_2\,\Delta_{\text{thumb}} + s_3\,\Delta_{\text{curl}},
+\end{equation}
+where $\Delta_{\text{fingers}}$ and $\Delta_{\text{thumb}}$ split the closing motion $\bm q_{\text{grasp}}-\bm
+q_{\text{pre}}$ between the three fingers and the thumb, and $\Delta_{\text{curl}}$ bends the medial and distal joints
+(to wrap larger objects). \emph{synergy-4} uses $(s_0,s_1,s_2,s_3)$, \emph{synergy-2} couples fingers and thumb
+($s_1=s_2$, no curl). The action is a \emph{change} of the synergy coordinates per step (0.08 units at action 1).
+
+\begin{cause}[Synergies $\rightarrow$ learnable in a laptop budget]
+Calibration pilot (20k steps each): synergy-4 reached 8\% evaluation success and rising returns; 16 joint actions
+stayed at 0\% and a flat return. The brief's E6 asks exactly this question (joint deltas vs 2--4 synergies), and our
+main configuration uses synergy-4.
+\end{cause}
+
+\begin{cause}[Deltas, not absolute targets]
+A pilot where the action is the target synergy posture itself (rate-limited) learned more slowly (return 9 vs 45 after
+15k steps). We kept deltas, as the brief prescribes for joint actions.
+\end{cause}

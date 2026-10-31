@@ -1,0 +1,195 @@
+% ================================================================ PART III
+\part{Computer vision for contact}
+
+\section{The camera model and back-projection}
+\label{sec:camera}
+
+\paragraph{Pinhole model.} A camera maps a 3-D point in its own frame, $\bm p=(x,y,z)$, to pixel coordinates. In
+MuJoCo the camera looks along its \emph{negative} $z$ axis, $x$ points right and $y$ up, while image rows grow
+downwards. With depth $d=-z>0$ (distance along the optical axis),
+\begin{equation}
+u = c_x + f\,\frac{x}{d},\qquad v = c_y - f\,\frac{y}{d},\qquad f=\frac{H/2}{\tan(\text{fovy}/2)},\quad
+c_x=\tfrac{W-1}{2},\; c_y=\tfrac{H-1}{2}.
+\end{equation}
+For our $128\times128$ palm camera with $90^\circ$ field of view, $f=64$ pixels.
+
+\paragraph{Back-projection.} A depth camera gives $d$ at every pixel, so the projection can be inverted:
+\begin{equation}
+\bm p_{\text{cam}}=\Big(\frac{(u-c_x)\,d}{f},\; -\frac{(v-c_y)\,d}{f},\; -d\Big),\qquad
+\bm p_{\text{world}} = R_{\text{cam}}\,\bm p_{\text{cam}} + \bm t_{\text{cam}},
+\end{equation}
+where $(R_{\text{cam}},\bm t_{\text{cam}})$ is the camera pose. The palm camera moves with the hand, but its pose is
+known from forward kinematics, exactly as on a real robot.
+
+\begin{keyidea}[Test it on a shape you know]
+Back-projecting the pixels of a 6 cm sphere and measuring each point's distance to the sphere surface gave errors
+below 0.33 mm (the sphere is drawn as a polygon mesh). This one test validates intrinsics, signs and frames at once,
+and it is a unit test in the repository.
+\end{keyidea}
+
+\section{Finding the object in the image}
+\label{sec:mask}
+
+The brief requires the object mask to come from a computer-vision method, not from the simulator's segmentation
+buffer. Our scene makes colour thresholding legitimate: the hand is black and white, the table grey, and every object
+gets a random \emph{saturated} colour (red, orange, yellow, green, blue or magenta).
+
+\paragraph{Saturation and chroma.} For a pixel with channel values in $[0,1]$, $M=\max(r,g,b)$, $m=\min(r,g,b)$:
+\begin{equation}
+\text{saturation } S=\frac{M-m}{M},\qquad \text{chroma } C = M-m.
+\end{equation}
+A pixel is ``object'' when $S>0.45$ \emph{and} $C>0.15$.
+
+\begin{pitfall}[Dark pixels and noisy saturation]
+Saturation is a ratio. On a dark finger link, value $\approx 30/255$, adding RGB noise of a few units changes $M-m$ by
+a large fraction of $M$: the pixel $(23,45,26)$ has $S=0.49$ and passed the first version of the test. These single
+pixels sat on fingers 5 cm from the object and produced ``contacts'' out of nowhere. Absolute chroma is not inflated by
+darkness: the same pixel has $C=0.086<0.15$ and is rejected.
+\end{pitfall}
+
+\begin{pitfall}[Anti-aliasing creates fake object points]
+With multisample anti-aliasing the renderer blends the colours of a fingertip edge and the object behind it, but the
+pixel's depth comes from one surface only, the fingertip. The blended colour still looked saturated, so the pixel
+became an ``object point'' lying \emph{on the fingertip}: a perfect fake contact. The perception cameras now render
+without anti-aliasing (real RGB-D cameras have a cousin of this problem, ``flying pixels'', usually removed by eroding
+the mask). The showcase renders in the figures keep anti-aliasing.
+\end{pitfall}
+
+\section{D0: the geometric depth-gap detector}
+\label{sec:d0}
+
+For every fingertip pad $i$ (a capsule: segment of half-length $h$ along axis $\bm a$, radius $r$, centre $\bm c$,
+all from forward kinematics) and the set $P$ of back-projected object points within 3.5 cm of the pad:
+\begin{equation}
+\text{dist}(\bm p) = \big\lVert \bm v - \clip(\bm v\!\cdot\!\bm a,\,-h,\,h)\,\bm a \big\rVert - r,\quad \bm v=\bm p-\bm c,
+\qquad g_i = \min_{\bm p\in P}\text{dist}(\bm p).
+\end{equation}
+The gap is computed separately in each camera and fused by taking the smaller value (the side camera fills the palm
+camera's occlusions). A logistic ramp turns it into a probability,
+\begin{equation}
+p_i = \sigma\!\left(\frac{\tau-g_i}{s}\right),\qquad \tau=4\text{ mm},\; s=1.5\text{ mm},
+\end{equation}
+where $\tau$ is above the brief's suggested 2 mm because the depth noise alone is 2 mm.
+
+\begin{pitfall}[Measuring from the pad centre]
+The first version measured the distance to the capsule's \emph{centre} minus the radius. For a contact near the end
+of the capsule this overestimates the gap by up to $h=1$ cm, so real contacts were missed.
+\end{pitfall}
+
+\paragraph{The label.} A fingertip is in contact when the total normal force between its pad and the object exceeds
+0.2 N (summed over the contact points MuJoCo reports, with \texttt{mj\_contactForce}). This is a \emph{force} label,
+while D0 measures \emph{geometry}. The difference is not academic: about a quarter of D0's false positives are real
+touches with less than 0.2 N, and 62\% are within 2 mm.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{perception_pipeline.png}
+\caption{One step of a sphere grasp. Top: palm camera; bottom: side camera. RGB, depth, colour mask, and the D0 output
+with each fingertip projected into the image (ring colour = finger, filled = confirmed contact, white dot = ground
+truth).}
+\end{figure}
+
+\section{D1: a CNN that looks at the fingertip}
+\label{sec:d1}
+
+\paragraph{Why learn a detector?} D0 has two blind spots: (1) a finger often hides its own contact point from both
+cameras (9\% of contacts are invisible to both), and (2) geometry cannot measure force. A learned model can combine
+image evidence with proprioception.
+
+\paragraph{Inputs.} For each fingertip and each camera, a $24\times24$ crop centred on the pad's projection, with five
+channels: RGB, the object mask, and depth \emph{relative to the pad's own depth} (clipped to $\pm3$ cm, so the network
+sees ``in front of / behind the fingertip'' directly). Both cameras stack to 10 channels. Nine scalars join: the D0 gap
+per camera, the D0 probability, two visibility flags, and the four \textbf{joint tracking errors} $u_j-q_j$ of that
+finger (Section~\ref{sec:mujoco}): a finger blocked by an object keeps a positive error, which is a force cue.
+
+\paragraph{Convolutional networks in five lines.} A convolution slides a small filter (here $3\times3$) over the image
+and computes a weighted sum at every position; the same weights are used everywhere (\emph{weight sharing}), so the
+network detects a pattern wherever it appears. A ReLU $\max(0,x)$ adds non-linearity; max-pooling halves the
+resolution and keeps the strongest response. Stacking layers grows the \emph{receptive field}: after three layers and
+two poolings each output neuron sees most of the $24\times24$ patch.
+
+\paragraph{Architecture.} conv(10$\to$32) + pool $\to$ conv(32$\to$64) + pool $\to$ conv(64$\to$64) $\to$ fully
+connected 128; scalars $\to$ 64; concatenation $\to$ 64 $\to$ 1 logit. About 360k parameters; 0.8 ms per step for four
+fingertips on a CPU core.
+
+\paragraph{Training.} Binary cross-entropy with a positive-class weight $w_+=N_-/N_+$ (contacts are 34\% of samples):
+\begin{equation}
+\mathcal L = -\frac1N\sum_{k}\Big[w_+\,y_k\log\sigma(z_k) + (1-y_k)\log\big(1-\sigma(z_k)\big)\Big].
+\end{equation}
+Adam ($10^{-3}$), 12 epochs, random brightness augmentation, and the epoch with the best validation F1 is kept. Data:
+276 perturbed scripted and random-motion episodes, 73{,}394 fingertip samples (far-from-object frames subsampled), split
+\emph{by episode} into 40.5k training and 7.1k validation samples; unseen shapes and held-out lighting are kept for
+E1. On validation: D0 F1 0.68, D1 0.86, D2 0.86.
+
+\section{D2, the ensemble and uncertainty}
+
+\paragraph{D2 (temporal).} The same network, but the scalar branch sees the last five frames (gaps, probabilities,
+tracking errors), so it can use the \emph{change} of the gap as the finger closes (the brief's idea). In our data it
+performs like D1: the current tracking error already carries most of the temporal information.
+
+\paragraph{Ensemble and uncertainty (mode M3).} The ensemble averages D0, D1 and D2; its disagreement (standard
+deviation across the three) measures uncertainty. For a single detector we use the Bernoulli variance $p(1-p)$, which
+is largest at $p=0.5$. Mode M3 penalizes the sum of these uncertainties in the reward.
+
+\section{Temporal confirmation with hysteresis}
+\label{sec:confirm}
+
+Raw detections flicker. The brief's rule is a two-state machine per fingertip:
+\begin{center}
+\begin{tikzpicture}[node distance=4.6cm,state/.style={draw,rounded corners=4pt,minimum width=2.6cm,minimum height=0.9cm,
+fill=soft,font=\small}]
+\node[state] (off) {not confirmed};
+\node[state,right of=off] (on) {confirmed};
+\draw[-{Stealth},thick] (off) to[bend left=18] node[above,font=\scriptsize] {$K$ frames in a row with $p>0.5$} (on);
+\draw[-{Stealth},thick] (on) to[bend left=18] node[below,font=\scriptsize] {$M$ frames in a row with $p<0.3$} (off);
+\end{tikzpicture}
+\end{center}
+The gap between 0.5 and 0.3 is \emph{hysteresis}: a probability hovering around 0.5 cannot toggle the state.
+\textbf{Trade-off:} a larger $K$ means fewer false confirmations but a delay of at least $K-1$ frames (50 ms each) after
+every real touch. Offline on D0 rollouts: false-contact rate 0.122 at $K=1$ and 0.082 at $K=5$, delay 0.5 and 1.7
+frames. Per frame, confirmation even lowers F1 slightly; its real purpose is to stop the policy from farming one-frame
+false contacts, which is what E3/E4 test inside the learning loop.
+
+\section{How detectors are measured}
+
+With TP, FP, FN, TN counted over fingertip-frames:
+\begin{equation}
+\text{precision}=\frac{TP}{TP+FP},\quad \text{recall}=\frac{TP}{TP+FN},\quad F_1=\frac{2\,TP}{2\,TP+FP+FN},\quad
+\text{FCR}=\frac{FP}{FP+TN},
+\end{equation}
+where FCR is the false-contact rate. \textbf{AUROC} is threshold-free: the probability that a random contact frame gets a higher score than a random
+non-contact frame (computed from ranks, the Mann--Whitney statistic). \textbf{ECE} (expected calibration error) bins
+the predicted probabilities and averages $|\text{fraction of positives}-\text{mean prediction}|$ weighted by bin size:
+a calibrated detector that says 0.7 is right 70\% of the time. \textbf{Delay} is the number of frames from a
+ground-truth contact onset to its confirmation.
+
+\section{E1 results: which detector is best (RQ1)}
+\label{sec:e1}
+
+Every frame of complete in-loop rollouts (69 episodes, perturbed scripted grasps) under four conditions:
+
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+F1 (AUROC) & D0 geometric & D1 CNN & D2 temporal & ensemble\\
+\midrule
+training families & 0.81 (0.95) & 0.90 (0.99) & 0.90 (0.99) & 0.90 (0.99)\\
+unseen shapes (test-2) & 0.85 (0.98) & 0.87 (0.98) & 0.87 (0.98) & 0.89 (0.99)\\
+unseen lighting ($0.4\times$, $1.8\times$) & 0.77 (0.93) & 0.89 (0.99) & 0.89 (0.99) & 0.89 (0.99)\\
+$2\times$ sensor noise & 0.52 (0.80) & 0.74 (0.95) & 0.77 (0.97) & 0.73 (0.96)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{e1_detectors.png}
+\caption{E1. Left: F1 by condition (dashed and dotted lines: the brief's 0.90 and 0.95 targets). Right: by occlusion;
+the learned detectors find 65--70\% of the contacts that neither camera can see, D0 none.}
+\end{figure}
+
+\begin{cause}[E1 $\rightarrow$ D2 is the detector inside the loop]
+D2 is the best or tied-best everywhere, best calibrated (ECE 0.022) and the most robust to noise. The brief's hypothesis
+for RQ1 (learned beats geometric, especially under occlusion and noise) is confirmed. The 0.95 in-distribution target is
+not reached: the remaining errors are mostly light touches below the 0.2 N label, which no camera can see.
+\end{cause}

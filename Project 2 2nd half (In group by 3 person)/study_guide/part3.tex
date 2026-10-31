@@ -1,0 +1,192 @@
+% ================================================================ PART IV
+\part{The learning problem}
+
+\section{The environment as a (PO)MDP}
+\label{sec:mdp}
+
+\paragraph{State.} The true state is the full simulator state: hand joint angles and velocities, wrist position, object
+pose and velocity, and all contact forces. The agent never sees it. It sees an \emph{observation}, which makes the
+problem a POMDP (partially observable MDP): contacts are inferred, the object pose is estimated from pixels.
+
+\paragraph{Observation S1 (main configuration: 50 numbers).}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Component & Size & Notes\\
+\midrule
+joint angles $\bm q$ & 16 & with 0.005 rad Gaussian noise\\
+joint velocities $0.1\,\dot{\bm q}$ & 16 & scaled to order 1\\
+previous action & 4 & (16 for joint actions, +3 at level B)\\
+wrist position & 3 & $\times10$ (decimetres)\\
+contact flags & 4 & CV-confirmed in M1--M3, simulator flags in M0\\
+object position relative to the palm & 3 & median of the object's depth points, $\times10$\\
+object size & 3 & 10th--90th percentile extent of the depth points, $\times10$\\
+time $t/T$ & 1 & time-awareness (see below)\\
+detector probabilities & 4 & M2 and M3 only\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{cause}[Unscaled geometry and no clock $\rightarrow$ a collapsing policy]
+A 60k-step pilot learned (42\% evaluation success at 30k steps) and then collapsed to 0\%. Two observation problems
+were found. (1) Object position and size were in metres, about 0.05, next to joint angles of order 1: the network
+could barely use them. (2) The episode has a fixed length and level A lifts at a fixed time, but the agent had no clock:
+two identical observations at $t=10$ and $t=190$ have very different values (Pardo et al., 2018, ``Time limits in
+reinforcement learning''). Fix: geometric features in decimetres and $t/T$ in the observation.
+\end{cause}
+
+\paragraph{Actions.} Main: synergy-4 deltas in $[-1,1]^4$ (Section~\ref{sec:synergies}). Alternatives (E6): 16
+joint-target deltas (0.1 rad per step) and synergy-2. Level B appends three wrist deltas (1 cm per step) and removes
+the scripted lift: the agent must descend, grasp and lift by itself, starting 5--10 cm higher and $\pm3$ cm off.
+
+\paragraph{Transition and horizon.} 25 physics steps per decision, 200 decisions (10 s). Reaching the time limit is a
+\emph{truncation}, not a terminal state: the value target keeps bootstrapping through it (Part~1 guide,
+``time limits and terminal states'').
+
+\paragraph{Contact modes (brief 5.5).}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Mode & Contact signal in reward and observation\\
+\midrule
+M0 & simulator contact (privileged baseline)\\
+M1 & D2 detector + confirmation ($K=3$, hysteresis)\\
+M2 & M1 + the four detector probabilities in the observation\\
+M3 & M2 with the ensemble detector + a reward penalty on its disagreement\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{The reward}
+\label{sec:reward}
+
+With $c_{t,i}\in\{0,1\}$ the contact flags of the mode, $n_t=\sum_i c_{t,i}$, $\hat{\bm o}_t$ the estimated object
+position, $\Delta h_t$ the object's height gain and $p_{t,i}$ the detector probabilities:
+\begin{equation}
+\begin{aligned}
+r_t ={}& \underbrace{0.1\,n_t}_{\text{contact}} + \underbrace{0.2\,\mathbb 1[c_{t,\text{th}}\wedge\exists i\neq\text{th}:
+c_{t,i}]}_{\text{opposition}} \underbrace{-\,0.5\,\tfrac14\textstyle\sum_i\lVert\bm p^{\text{tip}}_{t,i}-\hat{\bm o}_t
+\rVert}_{\text{approach}} + \underbrace{2\,\clip(\Delta h_t/0.1,0,1)}_{\text{lift}}\\
+&+ \underbrace{5\,\mathbb 1[\text{first 3 s held above 10 cm with }n_t\ge2]}_{\text{hold bonus}}
+\underbrace{-\,2\,\mathbb 1[\text{dropped below 3 cm after a lift}]}_{\text{drop}}\\
+&\underbrace{-\,0.001(\lVert\bm a_t\rVert^2+\lVert\dot{\bm q}_t\rVert^2)}_{\text{effort}}
+\underbrace{-\,0.1\,\mathbb 1_{\text{M3}}\textstyle\sum_i u_{t,i}}_{\text{uncertainty}}.
+\end{aligned}
+\end{equation}
+
+\paragraph{What each term does.} \emph{Approach} gives a gradient before any contact exists. \emph{Contact} and
+\emph{opposition} reward touching, especially thumb against finger (the brief's success rule). \emph{Lift} is the main
+signal: up to 2 per step once the object is 10 cm up. The \emph{hold bonus} marks success once; the \emph{drop penalty}
+punishes losing the object; \emph{effort} discourages jerky motions; the \emph{uncertainty} term (M3 only) discourages
+poses where the detector is unsure.
+
+\paragraph{Privileged height.} $\Delta h_t$ comes from the simulator, as the brief allows (and asks us to document).
+The \emph{all-CV} variant (E8) uses the height of the depth-estimated object position instead.
+
+\paragraph{Shaping theory.} Ng, Harada and Russell (1999) proved that a shaping term of the form
+$F=\gamma\Phi(s')-\Phi(s)$ (potential-based) never changes the optimal policy. Our terms are not potential-based, so
+they can change what is optimal; that is why the reward itself is an experimental variable (E8: sparse, no contact
+term, no opposition bonus, all-CV).
+
+\begin{cause}[Rewards $\times0.2$]
+A 40k-step pilot of three variants (one seed each): default settings reached 0/0/8/25\% evaluation success at
+10/20/30/40k steps; learning rate $10^{-4}$ 0/25/50/17\%; rewards scaled by 0.2 42/8/33/58\% and the best final (42\%).
+Why scale matters for SAC: the critic regresses returns of order 100 with the default scale, so its errors and gradients
+are large; and the temperature $\alpha$ trades reward against entropy, so the reward scale changes how much the agent
+explores. The scale was chosen from pilots, not from the final experiments.
+\end{cause}
+
+\section{Success, CV success and exploitation}
+\label{sec:exploit}
+
+\paragraph{Two success measures.} \emph{Ground-truth success} (graded, evaluation only) uses force-based contacts.
+\emph{CV success} uses confirmed contacts. In our scripted baseline they differ in both directions: on training shapes
+CV success is lower (38\% vs 55\%), because the object hides the thumb from the palm camera during the hold; on mugs and
+bottles it is higher (false confirmations).
+
+\paragraph{Exploitation (RQ3, E4).} The policy is optimized for the reward it receives, not for the grade. If a pose
+\emph{looks} like contact to the detector (a fingertip hovering just in front of the object as seen from the camera),
+the policy can learn to produce it: Goodhart's law (``when a measure becomes a target, it ceases to be a good measure'').
+We measure it by false-confirmed episodes (CV success but ground-truth failure) and frames with confirmed but false
+contacts, and compare mitigations: the confirmation window (E3), the ensemble with an uncertainty penalty (M3), and
+optionally retraining the detector on frames collected from the trained policy.
+
+% ================================================================ PART V
+\part{The algorithms}
+
+\section{SAC (main algorithm)}
+
+\begin{lecture}
+Lecture 9 (DDPG $\rightarrow$ TD3 $\rightarrow$ SAC) and the Part 1 study guide, which derives SAC in full. This section
+only recalls the equations used in our code.
+\end{lecture}
+
+SAC maximizes return plus entropy, $J(\pi)=\E\big[\sum_t \gamma^t (r_t+\alpha\,\mathcal H(\pi(\cdot|s_t)))\big]$. Two
+critics $Q_{\phi_1},Q_{\phi_2}$ regress the soft target
+\begin{equation}
+y = r + \gamma(1-d)\Big(\min_{j}Q_{\bar\phi_j}(s',a') - \alpha\log\pi_\theta(a'|s')\Big),\quad a'\sim\pi_\theta(\cdot|s');
+\end{equation}
+the actor (a tanh-squashed Gaussian, reparameterized $a=\tanh(\mu+\sigma\epsilon)$) minimizes
+$\E[\alpha\log\pi_\theta(a|s)-\min_jQ_{\phi_j}(s,a)]$; the temperature is tuned automatically towards a target entropy
+$-|\mathcal A|$. Networks: two hidden layers of 256; Adam $3\cdot10^{-4}$; $\gamma=0.99$; $\tau=0.005$; batch 256;
+replay $10^6$; one update per environment step.
+
+\section{TD3 (comparison)}
+
+Deterministic actor with three fixes over DDPG: clipped double-Q (min of two target critics), delayed actor updates
+(every 2 critic updates), and target policy smoothing (clipped Gaussian noise on the target action). Exploration noise
+0.1. Same networks and replay as SAC.
+
+\section{PPO (comparison) and GAE}
+
+\paragraph{From policy gradients to PPO.} The policy gradient theorem gives
+$\nabla J=\E[\nabla\log\pi_\theta(a|s)\,A(s,a)]$. Data must come from the current policy (\emph{on-policy}), so each
+batch is used for one gradient step only: sample-inefficient. PPO (Schulman et al., 2017) reuses each batch for several
+epochs by optimizing a surrogate with the probability ratio $\rho_t=\pi_\theta(a_t|s_t)/\pi_{\text{old}}(a_t|s_t)$,
+clipped so the new policy cannot move far:
+\begin{equation}
+L^{\text{CLIP}}=\E_t\big[\min\big(\rho_t\hat A_t,\;\clip(\rho_t,1-\epsilon,1+\epsilon)\hat A_t\big)\big],\quad
+\epsilon=0.2.
+\end{equation}
+
+\paragraph{GAE.} The advantage is estimated with generalized advantage estimation (Schulman et al., 2016):
+\begin{equation}
+\delta_t = r_t+\gamma V(s_{t+1})(1-d_t)-V(s_t),\qquad \hat A_t=\sum_{l\ge0}(\gamma\lambda)^l\delta_{t+l}.
+\end{equation}
+$\lambda=0$ gives the one-step TD error (low variance, biased by $V$); $\lambda=1$ gives the Monte-Carlo return minus
+the baseline (unbiased, high variance); we use $\lambda=0.95$. A truncated episode adds $\gamma V(s_{\text{final}})$ to
+its last reward, so the time limit is not mistaken for a terminal state.
+
+\paragraph{Our PPO.} Four environment processes, 512 steps each per update (2048 transitions), 10 epochs of minibatch
+256, state-independent Gaussian policy, separate value network, running normalization of observations, gradient
+clipping 0.5. RQ5's hypothesis is that SAC and TD3 are more sample-efficient per environment step than PPO.
+
+\section{Our training recipe}
+\label{sec:recipe}
+
+\begin{enumerate}
+\item \textbf{Demonstrations in the replay buffer.} Ten scripted claw-grasp episodes are stored as ordinary
+transitions before learning starts (an idea from DDPGfD, Ve\v{c}er\'ik et al.\ 2017, and DAPG, Rajeswaran et al.\
+2018). They show the critic what a successful grasp is worth. PPO, being on-policy, cannot use them.
+\item \textbf{Warm-up.} 2000 random actions before updates start.
+\item \textbf{Reward scale} 0.2 (Section~\ref{sec:reward}).
+\item \textbf{Validation and model selection.} Every 20k steps the deterministic policy is evaluated on 18 fixed
+validation episodes (3 per training family). The checkpoint with the best validation success is kept; the final
+result is measured on 60 \emph{different} test episodes. This is early stopping by validation, standard in supervised
+learning; it protects against the late collapses seen in the pilots, and test seeds are never used for selection.
+\item \textbf{Curriculum} (variant): large spheres, boxes, cylinders and ellipsoids (5--8 cm) for the first 40k steps,
+then all training shapes (Bengio et al., 2009).
+\end{enumerate}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+Pilot & Question & Outcome\\
+\midrule
+calibration, 20k steps & synergy-4 vs 16 joints & synergy learns (8\% at 20k), joints flat\\
+60k steps & is 120k enough? & peak 42\% at 30k, then collapse: fix observation (time, scaling)\\
+15k steps & delta vs absolute synergy actions & deltas learn faster\\
+40k steps, 3 variants & stability & rewards $\times0.2$ best; keep the best checkpoint\\
+\bottomrule
+\end{tabularx}
+\end{center}

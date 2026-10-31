@@ -1,0 +1,226 @@
+% ================================================================ PART VI
+\part{Experiments, evaluation and the bigger picture}
+
+\section{What each experiment tests}
+\label{sec:exps}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llXl@{}}
+\toprule
+ID & Question & Our implementation & Where\\
+\midrule
+E1 & which detector? (RQ1) & D0, D1, D2, ensemble on full rollouts: training shapes, unseen shapes, unseen lighting,
+$2\times$ noise; by occlusion & done\\
+E2 & privileged vs CV contact (RQ2) & SAC with M0, M1 (5 seeds each), M2, M3 (3 seeds) at level A; M0 vs M1 at level B
+& S1, S2, S5\\
+E3 & confirmation rule & $K=1$ without hysteresis, $K=3$ (main), $K=5$ inside the loop; offline sweep & S2\\
+E4 & exploitation (RQ3) & false-confirmed episodes and frames for every configuration; mitigations: confirmation, M3 & all\\
+E5 & algorithms (RQ5) & SAC vs TD3 vs PPO & S3\\
+E6 & action space (RQ5) & synergy-4 vs synergy-2 vs 16 joint deltas & S3\\
+E7 & generalization (RQ4) & test-1, test-2, YCB test-3 for the main policies, M0 and the scripted grasp & evaluation\\
+E8 & reward design & sparse, no contact term, no opposition bonus, all-CV height; curriculum & S4\\
+E9 & robustness & $2\times$ noise, dim and bright light, 3 mm/$2^\circ$ camera calibration error, $2\times$ mass, half
+friction & evaluation\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Budget.} 120k environment steps per level-A run, 200k at level B; 55 training runs in five stages
+(about 10 hours with eight cores, 15 hours with three). The brief suggests 2--5 million steps per run; that is about
+40 days of laptop time per configuration, so the budget is reduced and documented. Synergy actions, demonstrations and
+validation-based checkpoint selection are what make the reduced budget workable.
+
+\section{Evaluation protocol and statistics}
+
+\paragraph{Protocol.} Final success is measured with ground truth, without exploration noise, on 60 test episodes per
+seed (10 per training family, fixed seeds shared by every run, disjoint from the validation seeds). E7 and E9 use their
+own fixed episode lists.
+
+\paragraph{Bootstrap confidence interval.} With per-seed success rates $x_1,\dots,x_n$, resample $n$ values with
+replacement 10{,}000 times, compute the mean each time, and report the 2.5th and 97.5th percentiles. It makes no
+normality assumption, which matters with 3--5 seeds.
+
+\paragraph{Exact permutation test.} To compare configurations A and B: under the null hypothesis the labels ``A'' and
+``B'' are exchangeable, so compute the difference of means for \emph{every} way of splitting the pooled seeds into two
+groups of the original sizes; the p-value is the fraction of splits whose difference is at least as large as the
+observed one. With 5 + 5 seeds there are 252 splits, so the smallest possible p-value is 2/252 = 0.008 (two-sided).
+
+\paragraph{Holm correction.} Testing several hypotheses inflates false discoveries. Holm's method sorts the $m$
+p-values and multiplies the $k$-th smallest by $m-k+1$ (keeping the sequence monotone); it controls the family-wise
+error rate without assuming independence.
+
+\begin{lecture}
+Why many seeds: Henderson et al.\ (2018), ``Deep RL that matters'', and Agarwal et al.\ (2021), ``Deep RL at the edge
+of the statistical precipice''. Both appear in the Part 1 guide.
+\end{lecture}
+
+\section{Ancestors, predecessors and descendants}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Era & Idea and what it led to\\
+\midrule
+1980s--1990s & \textbf{Analytic grasping}: Salisbury's hand and grasp mechanics; force closure; grasp quality measures
+(Ferrari and Canny, 1992). Needs exact object models and contact positions.\\
+2000s & \textbf{Grasp simulators and synergies}: GraspIt! (Miller and Allen, 2004); postural synergies (Santello et
+al., 1998); eigengrasps (Ciocarlie and Allen, 2009) $\rightarrow$ our synergy actions.\\
+2008--2017 & \textbf{Learned grasp prediction}: grasp points from images (Saxena et al., 2008); Dex-Net (Mahler et
+al., 2017) predicts a grasp \emph{before} execution and does not reason about what happens at the fingertips.\\
+2012 & \textbf{MuJoCo} (Todorov, Erez and Tassa): fast, stable contact simulation for control $\rightarrow$ our
+simulator; MuJoCo Menagerie (2022) $\rightarrow$ our Allegro and Robotiq models.\\
+2015 & \textbf{YCB object set} (Calli et al.): standard real objects $\rightarrow$ our test-3.\\
+2017--2018 & \textbf{Deep RL for grasping and dexterity}: QT-Opt (Kalashnikov et al., 2018) closed-loop vision grasping;
+DAPG (Rajeswaran et al., 2018) dexterous hands with demonstrations; asymmetric actor-critic (Pinto et al., 2018);
+OpenAI's Dactyl (2018--2019) in-hand manipulation with massive domain randomization $\rightarrow$ our demos and
+randomization.\\
+2015--2018 & \textbf{The algorithms}: GAE (2016), PPO (2017), TD3 (2018), SAC (2018).\\
+2017--present & \textbf{Visuotactile sensing}: GelSight (Yuan et al., 2017) images the deformation of a gel skin
+$\rightarrow$ the brief's optional D3.\\
+2020--2021 & \textbf{Pixel-based RL with augmentation}: DrQ (Kostrikov et al., 2020), DrQ-v2 (Yarats et al., 2021)
+$\rightarrow$ the brief's pixel-based stretch goal S2.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{The chain of causes and effects}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}XXX@{}}
+\toprule
+Observation or constraint & Decision & Effect / evidence\\
+\midrule
+fist synergy flicks objects; fingertips too high & claw grasp from a kinematic table & 55\% scripted success, from
+nearly 0\\
+mass rescaled after compile $\rightarrow$ NaN & \texttt{mj\_setConst} & stable simulation\\
+two renderers corrupt images & one renderer per process & correct frames; PPO uses processes\\
+colour mask needs coloured objects & saturated random colours, also for YCB & legitimate CV segmentation\\
+fake contacts on fingertips & no anti-aliasing for perception; chroma test & false positives $>5$ mm fell to 0.9\%\\
+gap from pad centre overestimates & capsule-segment distance & real contacts detected\\
+contacts hidden from both cameras; force label & D1/D2 with tracking error & 65--70\% of hidden contacts found; F1
+0.81 $\rightarrow$ 0.90\\
+D2 best and calibrated in E1 & D2 in the loop for M1 & --\\
+16 joint actions flat in 20k steps & synergy-4 main, joints in E6 & learning within budget\\
+collapse after 30k steps & time feature, scaled geometry, rewards $\times0.2$, best checkpoint & pilot final 42\%\\
+4 cameras $\times$ scene update dominated time & one scene update per camera & step 13 ms $\rightarrow$ 10 ms\\
+2--5 M steps impossible on a laptop & 120k / 200k steps, documented & 55 runs in about 10--15 h\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Bug checklist (things that went wrong, so they will not again)}
+
+\begin{enumerate}
+\item Object falls off the table forever: add a floor plane, and always check the object's height in a probe.
+\item NaN after changing masses: \texttt{mj\_setConst}.
+\item Corrupted images: never two renderers in one process.
+\item Thumb stalls mid-motion: print \emph{all} contacts of the stalled body; it was touching the table.
+\item Fake contacts far from the object: inspect the offending pixels (RGB and depth) before tuning thresholds.
+\item Gap too large on real contacts: compare the estimated gap with the exact distance from
+\texttt{mj\_geomDistance}.
+\item LaTeX and figures: family names with underscores break LaTeX; check every figure visually.
+\item Waiting loops that match their own command line (\texttt{pgrep -f}) never end: match the child process, not the
+shell.
+\item A policy that looks good once may collapse: evaluate periodically on validation seeds and keep the best.
+\end{enumerate}
+
+\section{Results of the submitted stages and what was not run}
+
+\paragraph{Run.} Stages S1 and S2 (22 SAC runs at level A, 120k steps each, 1.7 + 1.6 hours with 8 processes), the E1
+detector benchmark, and the E4/E7/E9 evaluations.
+
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Configuration & seeds & ground-truth success \% [95\% CI] & CV success \%\\
+\midrule
+scripted claw grasp & -- & 55 & 38\\
+M1 main (SAC, D2 + confirmation) & 5 & 21 [8, 34] & 9\\
+M0 privileged contact & 5 & 23 [13, 32] & 9\\
+M2 + probabilities & 3 & 19 [5, 32] & 11\\
+M3 ensemble + uncertainty penalty & 3 & 16 [10, 20] & 9\\
+$K=1$, no hysteresis & 3 & 21 [5, 30] & 3\\
+$K=5$ & 3 & 14 [10, 20] & 9\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{keyidea}[How to read these numbers]
+No difference between configurations is significant (exact permutation tests, Holm). Privileged contact does not help,
+so at this performance level the bottleneck is learning the control, not perceiving the contact. All learned policies
+stay below the scripted grasp and below the brief's minimum target (about 70\%): the budget is about 20 times smaller
+than suggested and learning oscillates after an early peak. The policies do not exploit the detector (1--5\%
+false-confirmed episodes; CV success is \emph{below} ground truth because the object hides the thumb).
+\end{keyidea}
+
+\paragraph{Not run.} S3 (TD3, PPO, joint and synergy-2 actions), S4 (reward ablations, curriculum) and S5 (level B) are
+implemented and configured but were not trained; the report says so explicitly. Each is one notebook cell
+(\texttt{run\_stage("S3", MODE)} and so on).
+
+\section*{Self-check questions}
+\addcontentsline{toc}{section}{Self-check questions}
+
+\begin{enumerate}
+\item Why may the agent never see simulator contact flags in M1--M3, and where is simulator contact still used?
+\item Write the back-projection of pixel $(u,v)$ with depth $d$ into world coordinates. Why the minus signs?
+\item Why does a dark pixel pass a saturation threshold but not a chroma threshold?
+\item Explain how anti-aliasing created contacts that did not exist.
+\item What is the D0 gap of a point to a capsule pad? Why not measure to the pad centre?
+\item Why does the joint tracking error $u-q$ indicate force? Which equation?
+\item D1 finds contacts that neither camera sees. How?
+\item What does the confirmation rule trade off? What does hysteresis prevent?
+\item Define precision, recall, F1, AUROC and ECE. Why report AUROC as well as F1?
+\item Why did the fist grasp fail on spheres? Name two physical reasons.
+\item State the antipodal condition for a two-finger pinch. Why do cones fail?
+\item What are postural synergies, and why do they speed up learning?
+\item Why is the observation a POMDP observation and not the state?
+\item Why does the observation contain $t/T$? What went wrong without it?
+\item Which reward terms use CV-confirmed contact, and which use privileged information?
+\item What is potential-based shaping? Is our reward potential-based? What follows for E8?
+\item Write SAC's soft Q target. Where do the two critics and the temperature appear?
+\item Write PPO's clipped surrogate and GAE. What do $\epsilon$ and $\lambda$ control?
+\item Why can SAC use demonstrations in the replay buffer but PPO cannot?
+\item What is ``exploitation'' of the detector? How do E3, M3 and the false-confirmed metric address it?
+\item Why is selecting the best checkpoint on validation seeds legitimate, and on test seeds not?
+\item With 5 + 5 seeds, what is the smallest p-value of the exact permutation test?
+\item What does the Holm correction protect against?
+\item Why is CV success lower than ground-truth success for the scripted grasp on training shapes, but higher on mugs?
+\item What would you change first to reach the brief's 0.95 detector F1?
+\end{enumerate}
+
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\small
+\begin{itemize}
+\item Agarwal, Schwarzer, Castro, Courville, Bellemare (2021). Deep reinforcement learning at the edge of the
+statistical precipice. NeurIPS.
+\item Bengio, Louradour, Collobert, Weston (2009). Curriculum learning. ICML.
+\item Calli et al.\ (2015). The YCB object and model set. IEEE Robotics \& Automation Magazine.
+\item Ciocarlie, Allen (2009). Hand posture subspaces for dexterous robotic grasping. IJRR.
+\item Ferrari, Canny (1992). Planning optimal grasps. ICRA.
+\item Fujimoto, van Hoof, Meger (2018). Addressing function approximation error in actor-critic methods (TD3). ICML.
+\item Haarnoja, Zhou, Abbeel, Levine (2018). Soft actor-critic. ICML; and Soft actor-critic algorithms and
+applications, arXiv:1812.05905.
+\item Henderson et al.\ (2018). Deep reinforcement learning that matters. AAAI.
+\item Kalashnikov et al.\ (2018). QT-Opt: scalable deep RL for vision-based robotic manipulation. CoRL.
+\item Kostrikov, Yarats, Fergus (2020). Image augmentation is all you need (DrQ). ICLR 2021.
+\item Mahler et al.\ (2017). Dex-Net 2.0. RSS.
+\item Miller, Allen (2004). GraspIt! A versatile simulator for robotic grasping. IEEE RAM.
+\item Ng, Harada, Russell (1999). Policy invariance under reward transformations. ICML.
+\item OpenAI et al.\ (2019). Learning dexterous in-hand manipulation. IJRR.
+\item Pardo, Tavakoli, Levdik, Kormushev (2018). Time limits in reinforcement learning. ICML.
+\item Pinto, Andrychowicz, Welinder, Zaremba, Abbeel (2018). Asymmetric actor critic for image-based robot learning. RSS.
+\item Rajeswaran et al.\ (2018). Learning complex dexterous manipulation with deep RL and demonstrations (DAPG). RSS.
+\item Santello, Flanders, Soechting (1998). Postural hand synergies for tool use. Journal of Neuroscience.
+\item Schulman, Moritz, Levine, Jordan, Abbeel (2016). High-dimensional continuous control using generalized
+advantage estimation. ICLR.
+\item Schulman, Wolski, Dhariwal, Radford, Klimov (2017). Proximal policy optimization algorithms.
+arXiv:\allowbreak 1707.06347.
+\item Todorov, Erez, Tassa (2012). MuJoCo: a physics engine for model-based control. IROS.
+\item Ve\v{c}er\'ik et al.\ (2017). Leveraging demonstrations for deep RL on robotics problems with sparse rewards.
+arXiv:1707.08817.
+\item Yarats, Fergus, Lazaric, Pinto (2021). Mastering visual continuous control: improved data-augmented RL
+(DrQ-v2). arXiv:2107.09645.
+\item Yuan, Dong, Adelson (2017). GelSight: high-resolution robot tactile sensors. Sensors.
+\item Zakka et al.\ (2022). MuJoCo Menagerie: a collection of high-quality simulation models for MuJoCo. GitHub.
+\end{itemize}

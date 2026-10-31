@@ -1,23 +1,25 @@
-# VisuoGrasp (Project 2, Part 2, group): draft
+# VisuoGrasp: deep RL grasping with vision-confirmed contact (Project 2, Part 2)
 
-Deep RL grasping with an Allegro hand where **contact is confirmed by computer vision**, not read from the simulator.
-Track M (MuJoCo 3.17, Python). The brief is in `VisuoGrasp_DRL_Grasping_Project_Instructions.pdf`. This folder holds
-the draft the supervisor asked for:
+Track M (MuJoCo 3.17, Python). A 16-DoF Allegro hand with a palm RGB-D camera and a side camera grasps procedural
+objects and YCB objects; the contact signal used by the RL agent comes from a vision-based detector, simulator contact
+is used only for detector labels and the final ground-truth evaluation. The brief is
+`VisuoGrasp_DRL_Grasping_Project_Instructions.pdf`.
 
-> show more working variants as a draft, where there should be a camera on the robot hand and different objects;
-> already choose a computer vision algorithm, how you are going to train DRL and what the reward function is.
+**Read first:** `report/report.pdf` (paper-style report) and `VisuoGrasp_Study_Guide.pdf` (theory and how everything
+was built). Results tables: `results/summary.md`.
 
-| Asked for | Where it is |
+## What was run (this submission)
+
+| Experiment | Status |
 |---|---|
-| camera on the robot hand | palm RGB-D camera on the Allegro palm (128x128, 90 deg), plus a fixed side RGB-D camera: `visuograsp/scene.py`, `figures/perception_pipeline.png` |
-| different objects, working variants | 11 procedural families (6 train, 5 unseen test-2), test-1 scale/aspect variants; scripted grasp per family: `figures/variants_grasp_mosaic.png`, `figures/scripted_baseline.png`, `videos/`; second hand: Robotiq 2F-85 gripper with its own camera (`visuograsp/gripper_variant.py`, `figures/gripper_variant.png`) |
-| computer vision algorithm | D0 geometric depth-gap detector + K-frame confirmation with hysteresis (now); D1 CNN patch classifier and D2 temporal detector next: `visuograsp/perception.py`, `figures/detector_d0.png`, `results/detector_d0.md` |
-| how DRL is trained | SAC (primary), TD3, PPO on state observation S1; modes M0-M3; curriculum; pilot runs: `visuograsp/train.py`, `figures/pilot_learning_curves.png` |
-| reward function | brief 6.1, implemented with per-term logging: `VisuoGraspEnv._reward` in `visuograsp/env.py`, `figures/episode_timeline_sphere.png` |
+| E1 detector benchmark (D0 geometric, D1 CNN, D2 temporal, ensemble) | done: D2 F1 0.90 on training shapes, 0.87 on unseen shapes |
+| S1: E2 main result, SAC with CV-confirmed contact (M1) vs privileged contact (M0), 5 seeds each | done |
+| S2: E2 modes M2 and M3, E3 confirmation K = 1 and K = 5, 3 seeds each | done |
+| E4 exploitation, E7 generalization (test-1, test-2, YCB), E9 robustness | done |
+| scripted claw-grasp baseline, Robotiq gripper variant | done |
+| S3 (E5 TD3/PPO, E6 action spaces), S4 (E8 reward ablations, curriculum), S5 (level B) | implemented and configured, **not trained** |
 
-The draft report is `report/draft.pdf`.
-
-## Running the full project (training is run by you, from the notebook)
+## Running the experiments (from the notebook)
 
 Open `run_local.ipynb` in this folder and run the cells top to bottom. Each stage trains in the background with a
 live dashboard (progress, speed, time left, evaluation success); stopping a cell and running it again resumes.
@@ -31,8 +33,8 @@ live dashboard (progress, speed, time left, evaluation success); stopping a cell
 | S5 | level B (agent also moves the wrist), M1 vs M0 | 6 |
 | Evaluation | E7 generalization (test-1, test-2, YCB test-3), E9 robustness, scripted reference | - |
 
-Already done (no laptop time needed): E1 detector benchmark (`results/e1_detectors.md`, `figures/e1_detectors.png`),
-trained detectors `models/d1.pt` and `models/d2.pt`, the draft dataset and scripted baselines.
+Trained detectors are in `models/`; finished runs (configuration, learning curves, final evaluation, best
+checkpoint) are in `runs/<configuration>/seed<k>/`.
 
 ## Layout
 
