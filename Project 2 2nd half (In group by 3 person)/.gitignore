@@ -3,3 +3,6 @@ __pycache__/
 .pytest_cache/
 data/patches*.npz
 models/*.tmp
+runs_aborted/
+runs/*/seed*/model_last.pt
+submission/

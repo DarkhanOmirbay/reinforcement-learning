@@ -253,8 +253,32 @@ def learning_curves_figure(run_dirs, path, window=10):
 
 
 # ----------------------------------------------------------------------------------------------- main
+def policy_videos(run_dir, cases, seed=0):
+    """Videos of a trained policy (best checkpoint) on chosen objects: [(name, family, object_set), ...]."""
+    import torch
+
+    from .agents import make_agent
+    ck = torch.load(Path(run_dir) / "model.pt", map_location="cpu", weights_only=False)
+    made = []
+    for k, (name, fam) in enumerate(cases):
+        env = VisuoGraspEnv(EnvConfig(**ck["config"]["env"]))
+        obs = env.reset(seed=0)
+        agent = make_agent(ck["algo"], obs.shape[0], env.n_act, ck["config"]["agent"])
+        agent.load_state(ck["state"])
+        obj = sample_object(np.random.default_rng(4000 + k), fam)
+        rec = record(env, 4100 + k, obj, steps=200, policy=lambda o, t: agent.act(o, explore=False))
+        close_env_cams(env)
+        title = f"SAC policy ({ck['config']['name']}, seed {Path(run_dir).name[4:]}), {name}"
+        path = VID / f"policy_{ck['config']['name']}_{name}.mp4"
+        episode_video(rec, path, title + f" | GT success {rec['success']}, CV success {rec['cv_success']}")
+        made.append((path.name, rec["success"], rec["cv_success"]))
+        print("video", path.name, "GT success", rec["success"], "CV success", rec["cv_success"], flush=True)
+    return made
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
+    ap.add_argument("--policy", default=None, help="run directory: make videos of this trained policy only")
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--videos", type=int, default=6)
     ap.add_argument("--pilot", action="store_true", help="only the pilot learning-curve figure")
@@ -264,6 +288,11 @@ def main(argv=None):
     runs = [(f"{m} ({'privileged' if m == 'M0' else 'CV-confirmed'} contact)", ROOT / "pilots" / f"draft_sac_synergy2_A_{m}")
             for m in ("M0", "M1")]
     learning_curves_figure([r for r in runs if (r[1] / "episodes.csv").exists()], FIG / "pilot_learning_curves.png")
+    if a.policy:
+        policy_videos(a.policy, [("sphere", "sphere"), ("box", "box"), ("cylinder", "cylinder"),
+                                 ("mug_test2", "mug"), ("tennis_ball_ycb", "ycb:056_tennis_ball"),
+                                 ("ring", "torus")])
+        return
     if a.pilot:
         return
     env = VisuoGraspEnv(EnvConfig(level="A", mode="M1"))

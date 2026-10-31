@@ -21,14 +21,16 @@ CONDITIONS = {   # name: (env overrides, episodes per family)
     "test1": ({"object_set": "test1"}, 4),
     "test2": ({"object_set": "test2"}, 5),
     "test3_ycb": ({"object_set": "test3"}, 2),
-    "noise_x2": ({"depth_noise": 0.004, "rgb_noise": 8.0, "dropout": 0.02, "joint_noise": 0.01}, 3),
-    "light_dim": ({"light_scale": 0.4}, 3),
-    "light_bright": ({"light_scale": 1.8}, 3),
-    "camera_error": ({"cam_jitter_mm": 3.0, "cam_jitter_deg": 2.0}, 3),
-    "mass_x2": ({"mass_scale": 2.0}, 3),
-    "friction_half": ({"friction_scale": 0.5}, 3),
+    "nominal": ({}, 5),                       # E9 reference: the same episodes as every E9 shift, without the shift
+    "noise_x2": ({"depth_noise": 0.004, "rgb_noise": 8.0, "dropout": 0.02, "joint_noise": 0.01}, 5),
+    "light_dim": ({"light_scale": 0.4}, 5),
+    "light_bright": ({"light_scale": 1.8}, 5),
+    "camera_error": ({"cam_jitter_mm": 3.0, "cam_jitter_deg": 2.0}, 5),
+    "mass_x2": ({"mass_scale": 2.0}, 5),
+    "friction_half": ({"friction_scale": 0.5}, 5),
 }
 E7 = ("test1", "test2", "test3_ycb")
+E9 = ("nominal", "noise_x2", "light_dim", "light_bright", "camera_error", "mass_x2", "friction_half")
 SELECT = {"A_M1": list(CONDITIONS), "A_M0": list(E7), "scripted": list(CONDITIONS)}
 
 
@@ -60,7 +62,7 @@ def run_job(job):
         agent = make_agent(ck["algo"], obs.shape[0], env.n_act, ck["config"]["agent"])
         agent.load_state(ck["state"])
     rows = []
-    k0 = list(CONDITIONS).index(cond)
+    k0 = list(CONDITIONS).index("nominal" if cond in E9 else cond)   # E9: one shared episode list
     for k, fam in enumerate(families(over)):
         for j in range(per_family):
             s = 30_000_000 + 100_000 * k0 + 1000 * k + j

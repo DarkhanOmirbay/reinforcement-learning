@@ -275,7 +275,8 @@ def main():
             lines.append(f"| {exp} | {LABEL.get(t, t)} | {LABEL.get(r, r)} | {100 * d:+.0f} | {p:.3f} | {ph:.3f} |")
     e7 = fig_eval_conditions(evals, ["test1", "test2", "test3_ycb"], FIG / "e7_generalization.png",
                              "E7: generalization (test-1: 3/9 cm and extreme aspect; test-2: unseen shapes; test-3: YCB)")
-    e9 = fig_eval_conditions(evals, ["noise_x2", "light_dim", "light_bright", "camera_error", "mass_x2", "friction_half"],
+    e9 = fig_eval_conditions(evals, ["nominal", "noise_x2", "light_dim", "light_bright", "camera_error", "mass_x2",
+                                     "friction_half"],
                              FIG / "e9_robustness.png", "E9: robustness to test-time shifts (training families)")
     for title, res in (("E7 generalization", e7), ("E9 robustness", e9)):
         if not res:
