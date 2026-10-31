@@ -17,6 +17,23 @@ the draft the supervisor asked for:
 
 The draft report is `report/draft.pdf`.
 
+## Running the full project (training is run by you, from the notebook)
+
+Open `run_local.ipynb` in this folder and run the cells top to bottom. Each stage trains in the background with a
+live dashboard (progress, speed, time left, evaluation success); stopping a cell and running it again resumes.
+
+| Stage | Experiments | Runs |
+|---|---|---|
+| S1 | main result: SAC with CV-confirmed contact (M1, detector D2) vs privileged contact (M0), level A, 5 seeds | 10 |
+| S2 | E2/E3: contact modes M2 and M3, confirmation K = 1 and K = 5 | 12 |
+| S3 | E5/E6: TD3 and PPO; 16 joint actions and 2 synergies | 12 |
+| S4 | E8: sparse reward, no contact term, no opposition bonus, all-CV reward; curriculum | 15 |
+| S5 | level B (agent also moves the wrist), M1 vs M0 | 6 |
+| Evaluation | E7 generalization (test-1, test-2, YCB test-3), E9 robustness, scripted reference | - |
+
+Already done (no laptop time needed): E1 detector benchmark (`results/e1_detectors.md`, `figures/e1_detectors.png`),
+trained detectors `models/d1.pt` and `models/d2.pt`, the draft dataset and scripted baselines.
+
 ## Layout
 
 ```
@@ -26,14 +43,26 @@ visuograsp/
   perception.py     cameras (one renderer), colour mask, back-projection, D0 detector, confirmation, GT labels
   env.py            VisuoGraspEnv: levels A/B, modes M0-M3, joint or synergy actions, reward, success
   scripted.py       scripted claw grasp (milestone M1 baseline, detector data source)
-  dataset.py        contact dataset from perturbed scripted rollouts -> data/contacts_draft.npz
+  dataset.py        contact datasets: scalar (data/contacts_draft.npz) and image patches for D1/D2 (--patches)
+  detectors.py      D1 CNN patch classifier and D2 temporal detector (features shared by data, training and env)
+  train_detectors.py  trains D1 and D2 -> models/d1.pt, models/d2.pt
+  e1_benchmark.py   E1: D0, D1, D2 and their ensemble on full rollouts under four conditions
+  ycb.py            test-3: 12 YCB objects (python -m visuograsp.ycb --download)
+  vec.py            subprocess vector environment for PPO
+  experiments.py    every training configuration and the stages S1-S5
+  run_experiments.py  runs a stage in parallel processes (resumable)
+  dashboard.py      live dashboard used by run_local.ipynb
+  evaluate_runs.py  E7 / E9 evaluation of trained policies and the scripted reference
+  analysis.py       tables, bootstrap CIs, permutation tests (Holm), figures -> results/summary.md
   detector_eval.py  D0 metrics (P/R/F1, AUROC, ECE, delay, by family / visibility, K sweep)
-  agents.py         SAC and TD3 (ported from our Part 1 implementations)
+  agents.py         SAC and TD3 (ported from our Part 1 implementations) and PPO
   train.py          training loop with progress/ETA logging and ground-truth evaluation
   evaluate.py       per-family evaluation of the scripted policy or a checkpoint (train / test-1 / test-2)
   media.py          figures and videos
   gripper_variant.py  Robotiq 2F-85 parallel-jaw variant with the same cameras, objects and detector
 assets/menagerie/   Wonik Allegro hand and Robotiq 2F-85 from MuJoCo Menagerie (BSD), see SOURCE.txt
+assets/ycb/         12 YCB meshes (CC BY 4.0), see SOURCE.txt
+pilots/             tuning pilots (action parameterization, learning rate, reward scale)
 tests/              pytest suite
 ```
 

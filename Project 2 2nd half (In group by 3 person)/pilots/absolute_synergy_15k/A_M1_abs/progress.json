@@ -1,0 +1,14 @@
+{
+ "step": 15500,
+ "total": 20000,
+ "wall": 334,
+ "eta": 97,
+ "recent_return": 9.508670162287327,
+ "recent_success": 0.0,
+ "eval_success": 0.0,
+ "critic_loss": 1.0766,
+ "actor_loss": -11.1682,
+ "q_mean": 10.8793,
+ "entropy": -4.1319,
+ "alpha": 0.0144
+}
