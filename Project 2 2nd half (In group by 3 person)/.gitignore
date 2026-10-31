@@ -1,3 +1,5 @@
 MUJOCO_LOG.TXT
 __pycache__/
 .pytest_cache/
+data/patches*.npz
+models/*.tmp
