@@ -184,16 +184,20 @@ def main(argv=None):
         rows = [s for s in sweep if s["hysteresis"] == hyst]
         ax.plot([s["K"] for s in rows], [s["f1"] for s in rows], "o" + ls, color="tab:blue",
                 label=f"F1, {'with' if hyst else 'without'} hysteresis")
-        ax.plot([s["K"] for s in rows], [s["false_contact_rate"] * 10 for s in rows], "s" + ls, color="tab:red",
-                label=f"false-contact rate x10, {'with' if hyst else 'without'}")
+        ax.plot([s["K"] for s in rows], [s["false_contact_rate"] * 5 for s in rows], "s" + ls, color="tab:red",
+                label=f"false-contact rate x5, {'with' if hyst else 'without'} hysteresis")
     ax2 = ax.twinx()
     rows = [s for s in sweep if s["hysteresis"]]
-    ax2.plot([s["K"] for s in rows], [s["mean_delay_frames"] for s in rows], "^:", color="tab:green")
+    ax2.plot([s["K"] for s in rows], [s["mean_delay_frames"] for s in rows], "^:", color="tab:green",
+             label="detection delay (with hysteresis)")
     ax2.set_ylabel("mean detection delay (frames at 20 Hz)", color="tab:green")
     ax.set_xlabel("K (consecutive frames to confirm)")
+    ax.set_xticks(range(1, 6))
     ax.set_ylim(0, 1)
     ax.set_title("(d) confirmation rule sweep (offline, same rollouts)", fontsize=10)
-    ax.legend(fontsize=7, loc="center right")
+    h1, l1 = ax.get_legend_handles_labels()
+    h2, l2 = ax2.get_legend_handles_labels()
+    ax.legend(h1 + h2, l1 + l2, fontsize=7, loc="lower right")
     fig.suptitle(f"D0 depth-gap detector on {res['episodes']} scripted episodes, {res['rows']:,} fingertip-frames "
                  f"({100 * res['positive_rate']:.0f}% in contact)", fontsize=11)
     fig.tight_layout()

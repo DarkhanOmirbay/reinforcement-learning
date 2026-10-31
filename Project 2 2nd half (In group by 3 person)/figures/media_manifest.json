@@ -1,0 +1,70 @@
+{
+  "episodes": {
+    "sphere": {
+      "success": true,
+      "cv_success": false,
+      "max_height_cm": 16.1
+    },
+    "box": {
+      "success": true,
+      "cv_success": true,
+      "max_height_cm": 14.4
+    },
+    "cylinder": {
+      "success": true,
+      "cv_success": false,
+      "max_height_cm": 14.7
+    },
+    "ellipsoid": {
+      "success": false,
+      "cv_success": false,
+      "max_height_cm": 1.4
+    },
+    "capsule": {
+      "success": false,
+      "cv_success": false,
+      "max_height_cm": 0.3
+    },
+    "torus": {
+      "success": false,
+      "cv_success": false,
+      "max_height_cm": 0.8
+    },
+    "cone (test-2)": {
+      "success": false,
+      "cv_success": false,
+      "max_height_cm": 0.6
+    },
+    "hex_prism (test-2)": {
+      "success": true,
+      "cv_success": true,
+      "max_height_cm": 16.2
+    },
+    "l_shape (test-2)": {
+      "success": false,
+      "cv_success": false,
+      "max_height_cm": 13.6
+    },
+    "mug (test-2)": {
+      "success": true,
+      "cv_success": true,
+      "max_height_cm": 15.2
+    },
+    "bottle (test-2)": {
+      "success": true,
+      "cv_success": true,
+      "max_height_cm": 15.4
+    }
+  },
+  "videos": [
+    "scripted_sphere.mp4",
+    "scripted_box.mp4",
+    "scripted_cylinder.mp4",
+    "scripted_ellipsoid.mp4",
+    "scripted_capsule.mp4",
+    "scripted_torus.mp4",
+    "scripted_cone.mp4",
+    "scripted_hex_prism.mp4",
+    "scripted_l_shape.mp4"
+  ]
+}
