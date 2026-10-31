@@ -1,0 +1,423 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=1pt,topsep=2pt}
+\graphicspath{{../figures/}}
+\newcommand{\TBD}[1]{\textcolor{red}{[#1]}}
+
+\title{\textbf{VisuoGrasp draft: an Allegro hand with a palm camera, vision-confirmed contact,\\ and the deep RL training plan}\\[2pt]
+\large Project 2, Part 2 (group project), Track M (MuJoCo) --- draft for supervisor feedback}
+\author{Darkhan Omirbay, \TBD{member 2}, \TBD{member 3}}
+\date{31 October 2026}
+
+\begin{document}
+\maketitle
+
+\section*{Summary: what this draft shows}
+\begin{itemize}
+\item \textbf{Camera on the robot hand.} A 16-DoF Allegro hand (MuJoCo Menagerie) hangs palm-down from a 3-DoF wrist.
+An RGB-D camera ($128\times128$, $90^\circ$) sits on the palm and looks at the fingers. A second, fixed RGB-D camera
+looks from the side and fills occlusions (Fig.~\ref{fig:pipeline}).
+\item \textbf{Working variants with different objects.} 11 procedural object families: 6 training families and 5
+unseen test-2 families, plus the test-1 scale and aspect variants. A scripted claw grasp picks up
+55\% of training objects and 56\% of the unseen test-2 objects, scored by ground-truth success
+(Fig.~\ref{fig:variants}, Fig.~\ref{fig:scripted}, videos in \texttt{videos/}). A second hand variant, the brief's
+simplified tier, puts a Robotiq 2F-85 parallel-jaw gripper with its own camera on the same wrist. It uses the same
+objects and the same detector and lifts 95\% of all objects (Fig.~\ref{fig:gripper}).
+\item \textbf{Chosen computer-vision algorithm.} \emph{D0}, a geometric depth-gap detector: a colour-threshold object
+mask, back-projection of the depth image, the gap from each fingertip capsule (located by forward kinematics) to the
+nearest object point, and a $K{=}3$-frame confirmation with hysteresis. D0 needs no training and already runs in
+the learning loop. On 21{,}120 labelled fingertip-frames it reaches F1 0.73 and AUROC 0.94. Learned detectors
+come next: D1, a CNN patch classifier, and D2, a temporal detector (Section~\ref{sec:cv}).
+\item \textbf{How DRL is trained.}
+\begin{itemize}
+\item \emph{Algorithms:} SAC is the main algorithm, our Part~1 implementation ported to this task, with TD3 and PPO
+for comparison. All use the state observation S1.
+\item \emph{Contact modes:} privileged contact (M0) versus CV-confirmed contact (M1--M3).
+\item \emph{Curriculum:} from large easy shapes with a 2-D synergy action at level~A, to all shapes with 16 joint
+actions, to wrist control at level~B.
+\item \emph{Pilot:} a 4-minute run on the first curriculum stage already learns to close and lift. The return rises
+from $-17$ to about 135, but ground-truth success is still low, so these are not yet results
+(Section~\ref{sec:drl}).
+\end{itemize}
+\item \textbf{Reward function.} The brief's shaped reward is implemented and logged term by term. Its contact and
+hold terms use CV-confirmed contact. Eq.~\eqref{eq:reward}, Fig.~\ref{fig:timeline}.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{variants_grasp_mosaic.png}
+\caption{Working variants: the same hand, cameras and scripted claw grasp on one random object of each family, 2~s
+after the scripted lift started (level A). The first six families are training shapes. Cone, hexagonal prism,
+L-shape, mug and bottle are the unseen test-2 families. The heading gives the outcome under the ground-truth success
+rule and the lift height at that moment.}
+\label{fig:variants}
+\end{figure}
+
+% =====================================================================================================
+\section{Simulation system (Track M)}
+\label{sec:system}
+
+\paragraph{Hand, wrist and scene.}
+The Wonik Allegro right hand from MuJoCo Menagerie (16 position-controlled joints; servo gain raised to
+3~N\,m/rad for a firm grip) is attached with MJCF \texttt{<attach>} to a body on three prismatic joints (stiff
+position servos). The mount is rotated $180^\circ$ about $x$ so that the palm faces the table. The object rests on a
+$90\times90$~cm table. Physics: $\Delta t=2$~ms, implicit-fast integrator, elliptic friction cones, impratio~10. The
+policy acts at 20~Hz (25 substeps). An episode lasts 200 decisions (10~s).
+
+\paragraph{Cameras and sensor model.}
+\begin{itemize}
+\item \emph{Palm camera:} on the palm face behind the finger bases, tilted $35^\circ$ towards the fingertips.
+\item \emph{Side camera:} fixed, 28~cm from the object, $60^\circ$ field of view, aimed so that it sees both the grasp
+and the lifted object.
+\item \emph{Images:} both cameras render RGB and depth at $128\times128$. We add 2~mm Gaussian depth noise, 1\% depth
+dropout and RGB noise ($\sigma=4$).
+\item \emph{Anti-aliasing:} off for the perception images (see Section~\ref{sec:cv}). The showcase renders in the
+figures and videos use it.
+\end{itemize}
+
+\paragraph{Objects (brief 4.2).}
+Each episode samples a family, a size of 4--8~cm, a mass of 50--300~g, a friction of 0.5--1.2, one of six saturated
+colours, a random yaw and a $\pm2$~cm position offset.
+\begin{itemize}
+\item \emph{Training families:} sphere, box, cylinder, ellipsoid, capsule (lying) and ring. The ring is built from 16
+capsules, because MuJoCo would collide a torus mesh as its convex hull.
+\item \emph{Test-1:} the same families at 3 or 9~cm, half of them with extreme aspect ratios.
+\item \emph{Test-2:} a cone and a hexagonal prism (convex meshes), an L-shape, a mug with a handle and a bottle.
+\end{itemize}
+After the sampled mass is applied, the simulator's mass-dependent constants are refreshed (\texttt{mj\_setConst}).
+Without this step the simulation blew up with NaNs.
+
+\paragraph{Levels, success and speed.}
+\begin{itemize}
+\item \emph{Level A:} the agent controls the 16 finger joints. From $t=4$~s a scripted lift raises the wrist by
+15~cm in 1~s.
+\item \emph{Level B:} the agent also moves the wrist.
+\item \emph{Ground-truth success (evaluation only):} the object centre is at least 10~cm above its resting height for
+at least 3~s, with at least two fingertips including the thumb in contact, where contact means a normal force above
+0.2~N.
+\item \emph{CV success:} the same rule with CV-confirmed contact.
+\item \emph{Speed:} about 120 environment steps per second on one Apple-M1 core, including rendering both cameras and
+running the detector.
+\end{itemize}
+
+% =====================================================================================================
+\section{Working variants: the scripted claw grasp (milestone M1)}
+\label{sec:scripted}
+
+A plain power-grasp ``fist'' failed for two reasons:
+\begin{itemize}
+\item The Allegro thumb sweeps sideways under the palm and flicks the object away. Spheres then roll off the table,
+since rolling friction is negligible.
+\item The curled fingertips close above small objects.
+\end{itemize}
+We designed a \emph{claw} grasp from the hand's kinematics instead. It aims for a horizontal pinch about 10.5~cm below
+the wrist mount, in three steps:
+\begin{enumerate}
+\item \emph{Pre-shape} (0.5~s). The thumb rotates under the palm while staying almost straight
+(base/twist/flex $1.3/0.6/0.1$~rad). The fingers pre-curl until their pads point down (proximal/medial/distal
+$0.6/0.3/0.4$~rad).
+\item \emph{Close} (1~s). The finger proximal joints sweep to 1.6~rad, so the pads move horizontally towards the
+thumb, while the thumb flexes to 0.9~rad. The targets lie beyond the contact point, so the position servos squeeze.
+\item \emph{Lift.} Level~A's scripted lift raises the object.
+\end{enumerate}
+The hand is placed so that the object centre is 1~cm towards the fingers, 1.5~cm towards the thumb and 10.5~cm below
+the mount, never lower than 12~cm above the table. These offsets come from a grid search in a physics-only loop. The
+same two postures define the 2-D synergy action space used for curriculum stage~1 (Section~\ref{sec:drl}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{scripted_baseline.png}
+\caption{Scripted claw grasp, level A, mode M1, 10 episodes per family and set. Solid bars show
+ground-truth success, hatched bars CV success. Colours mark the training set (blue), test-1 (green) and test-2
+(orange).}
+\label{fig:scripted}
+\end{figure}
+
+\paragraph{Results (Fig.~\ref{fig:scripted}).}
+\begin{itemize}
+\item \emph{Training families} (55\% on average): cylinder 100\%, box 80\%, sphere 70\%, ellipsoid 60\%, capsule 10\%, torus 10\%.
+\item \emph{Test-1}, sizes 3/9~cm and extreme aspect ratios (32\%): the scale change hurts the fixed posture.
+\item \emph{Test-2}, unseen shapes (56\%): hexagonal prism 90\%, mug 70\%, bottle 70\%, L-shape 50\%, cone 0\%.
+\item \emph{Flat objects} (the lying capsule and the ring) are rarely grasped, because the pinch closes above them.
+\item \emph{CV success} disagrees with ground truth in both directions.
+\begin{itemize}
+\item On the training families it is 17 points lower (38\% vs 55\%). The strict rule needs the \emph{thumb} to be CV-confirmed throughout the 3~s hold, and in that phase the object often hides the thumb pad from the palm camera.
+\item On the tall mug and bottle it is \emph{higher} than ground truth (mug 90\% vs 70\%, bottle 80\% vs 70\%). There, D0 confirms contacts that the force label rejects.
+\end{itemize}
+\end{itemize}
+Disagreement in either direction is what E2 (privileged versus CV contact) and E4 (exploitation) must quantify for learned policies. This is the hand-designed reference that the learned policies must beat. The failures show what RL has
+to learn: adapting the closure to the object's size and shape, and moving the wrist (level~B) for flat objects.
+
+\paragraph{Variant: parallel-jaw gripper (simplified tier).}
+\begin{itemize}
+\item \emph{Setup.} The scene builder can attach a Robotiq 2F-85 (MuJoCo Menagerie) instead of the Allegro hand. A
+camera sits beside the gripper base and looks at the pinch point. The side camera and the objects are unchanged.
+The D0 detector is unchanged too, except that the gap is measured to the two box-shaped pads.
+\item \emph{Scripted grasp.} Close in 0.75~s, lift 15~cm, hold. Success needs both pads in contact for 3~s at least
+10~cm up.
+\item \emph{Results.} The gripper succeeds on 90\% of training objects and 100\% of test-2
+objects. Ground-truth and CV success nearly agree (90\% vs 87\% on training objects), and the confirmed D0 contact reaches F1 0.98, because the flat
+pads and the open view from the gripper camera avoid most of the Allegro's occlusions.
+\item \emph{Role in the project.} The variant serves as a fallback and as an easy reference point. The Allegro hand
+remains the main platform, because the research questions are about multi-finger coordination.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{gripper_variant.png}
+\caption{Gripper variant: Robotiq 2F-85 with a camera on the gripper, the same objects, side camera and D0 detector.
+Top row: showcase view 4.5~s into the episode. Bottom row: gripper camera with the two pads marked (ring colour per
+pad; filled = CV-confirmed; white dot = ground-truth contact).}
+\label{fig:gripper}
+\end{figure}
+
+% =====================================================================================================
+\section{Computer-vision contact confirmation: the chosen algorithm}
+\label{sec:cv}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{perception_pipeline.png}
+\caption{Perception pipeline at one step of a sphere grasp. Top row: palm camera; bottom row: side camera. From left
+to right: RGB, depth, object mask from the colour threshold, and D0 output. In the D0 panels each fingertip pad is
+projected into the image: the ring colour identifies the finger, a filled marker means CV-confirmed contact and a
+white dot means ground-truth contact (shown for evaluation only).}
+\label{fig:pipeline}
+\end{figure}
+
+\paragraph{D0 pipeline (runs in the RL loop now).}
+It uses only images and robot kinematics. It never uses simulator contacts or the segmentation buffer.
+\begin{enumerate}
+\item \emph{Object mask.} A pixel counts as object when its HSV saturation is above 0.45 \emph{and} its chroma
+(max minus min channel) is above 0.15. The hand is black and white and the table grey, so only the object passes.
+\item \emph{Back-projection.} Each masked depth pixel becomes a 3-D world point, using the camera intrinsics and the
+camera pose, which is known from kinematics because the camera is mounted on the palm.
+\item \emph{Gap.} For each fingertip, the gap is the distance from its collision capsule (pose from forward
+kinematics) to the nearest object point, computed as the distance to the capsule's axis segment minus its radius.
+The two cameras are fused by taking the smaller gap.
+\item \emph{Probability.} A logistic ramp of the gap around a 4~mm threshold, which covers the 2~mm depth noise.
+\item \emph{Confirmation.} Contact is confirmed after $K=3$ consecutive frames with $p>0.5$ and released after $M=3$
+frames with $p<0.3$.
+\end{enumerate}
+The pipeline also gives the object-position estimate for the observation: the median of the object points.
+
+\paragraph{Three pitfalls found while building D0.}
+\begin{enumerate}
+\item \emph{Anti-aliasing.} The renderer blends colours at silhouettes, while the depth of a pixel comes from a single
+surface. A fingertip edge in front of the object therefore became an ``object'' point at the fingertip's own depth,
+which looked like perfect contact. We switched anti-aliasing off for the perception cameras.
+\item \emph{Dark pixels.} Saturation is a ratio, so RGB noise on the dark finger links inflated it. For example, the
+pixel $(23,45,26)$ passed. This produced false contacts with fingers 5~cm away from the object. The absolute chroma
+test removes them.
+\item \emph{Pad shape.} Measuring the gap from the pad centre instead of the capsule segment overestimated it by up
+to 1~cm.
+\end{enumerate}
+On a fixed set of 22 rollouts, the first two fixes raised F1 at the 4~mm threshold from 0.54 to 0.83. That measurement
+used the earlier, more distant side camera, with the pad-shape fix already in place. We then moved the side camera
+closer so that it also sees the lifted object. On the same rollouts this costs some precision, because the camera now
+also sees near-misses: F1 falls to 0.78.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{detector_d0.png}
+\caption{D0 on the draft contact dataset (perturbed scripted rollouts on all 11 families).
+(a)~Estimated gap versus the true pad--object distance.
+(b)~Precision--recall curve as the gap threshold sweeps from 0 to 10~mm; the star marks the deployed setting.
+(c)~F1 by family for training families and unseen test-2 families.
+(d)~Effect of $K$ and of hysteresis on F1, on the false-contact rate and on detection delay.}
+\label{fig:detector}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{D0 on 21{,}120 fingertip-frames from 44 episodes (21\% in contact). Labels are ground-truth normal
+force above 0.2~N. The split is by object family: the test-2 families were never used to tune D0.}
+\label{tab:detector}
+\small
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+families & output & precision & recall & F1 & false-contact rate & AUROC & ECE\\
+\midrule
+all families & raw ($p>0.5$) & 0.72 & 0.75 & 0.73 & 0.079 & 0.941 & 0.063\\
+all families & confirmed ($K{=}3$) & 0.68 & 0.74 & 0.71 & 0.095 & 0.941 & 0.063\\
+\midrule
+train families & raw ($p>0.5$) & 0.79 & 0.71 & 0.75 & 0.056 & 0.941 & 0.061\\
+train families & confirmed ($K{=}3$) & 0.74 & 0.71 & 0.73 & 0.073 & 0.941 & 0.061\\
+test-2 (unseen) & raw ($p>0.5$) & 0.65 & 0.79 & 0.71 & 0.105 & 0.943 & 0.073\\
+test-2 (unseen) & confirmed ($K{=}3$) & 0.61 & 0.78 & 0.68 & 0.120 & 0.943 & 0.073\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Draft results (Table~\ref{tab:detector}, Fig.~\ref{fig:detector}).}
+D0 separates contact from non-contact well (AUROC 0.94, equal on train and unseen test-2 families), but its F1 at the deployed threshold is 0.73, below the brief's target of 0.90. The errors have two sources. (i) The label is a force threshold: 24\% of the false positives are real geometric touches with less than 0.2~N, 62\% (these included) are within 2~mm, and only 0.9\% are more than 5~mm away. (ii) Occlusion: 41\% of the misses happen when neither camera sees object points near the pad. The palm camera sees the pad region in 77\% of the true contacts (F1 0.79); the side camera alone covers another 13\% (F1 0.66). The confirmation rule costs a little per-frame F1 (0.71 confirmed vs 0.73 raw) and adds 1.4 frames of delay on average; increasing $K$ from 1 to 5 lowers the false-contact rate from 0.122 to 0.082 (Fig.~\ref{fig:detector}d). Per frame, confirmation therefore does not pay; whether it pays inside the RL loop, by preventing the policy from exploiting flickering false contacts, is exactly experiment E3/E4. The estimated gap is biased upwards (median +3.8~mm) because the finger itself hides the contact point from the camera.
+
+\paragraph{Next detectors (brief 5.2).}
+\begin{itemize}
+\item \emph{D1}, a small CNN on $64\times64$ RGB + depth + mask crops centred on each projected pad, with the D0 gap
+and the joint tracking error (commanded minus measured joint angle, a proprioceptive force cue that a real robot
+also has) as extra inputs.
+\item \emph{D2} adds a 3--5 frame stack or a GRU over the patch features.
+\end{itemize}
+Training data comes from \texttt{visuograsp/dataset.py}:
+\begin{itemize}
+\item rollouts from scripted, perturbed (hard negatives), random and partially trained policies;
+\item splits by object family and by lighting;
+\item targets of F1 $\ge0.95$ in distribution and $\ge0.90$ on unseen shapes (brief 5.4).
+\end{itemize}
+An ensemble of D0, D1 and D2 provides the disagreement signal for mode M3.
+
+% =====================================================================================================
+\section{Learning problem}
+\label{sec:mdp}
+
+\paragraph{Observation S1 (actor).}
+\begin{itemize}
+\item joint positions (16) and scaled joint velocities (16);
+\item the previous action (16, or 2 for synergies);
+\item wrist position (3);
+\item contact flags (4): CV-confirmed in M1--M3, simulator flags in M0;
+\item the object position relative to the palm, estimated from depth and mask (3);
+\item in M2 and M3, the four detector probabilities.
+\end{itemize}
+This gives 58 dimensions at level~A in M1, 62 in M2, 44 with synergy actions and 65 at level~B in M3. The critic may
+additionally receive privileged state (an asymmetric actor-critic, allowed by the brief; planned).
+
+\paragraph{Actions.}
+\begin{itemize}
+\item \emph{Joint actions:} normalized joint-target deltas in $[-1,1]^{16}$, scaled to 0.1~rad per step.
+\item \emph{Synergy actions (2-D, brief E6):} deltas of a pre-shape amount and a closing amount. These interpolate
+open hand $\to$ claw pre-shape $\to$ claw grasp.
+\item \emph{Level~B} adds three wrist deltas of 1~cm per step.
+\end{itemize}
+
+\paragraph{Reward (brief 6.1), implemented in \texttt{VisuoGraspEnv.\_reward}.}
+With $c_t\in\{0,1\}^4$ the contact flags of the mode (CV-confirmed except in M0), $n_t=\sum_i c_{t,i}$, $\hat{\bm o}_t$
+the object position estimated from depth, $\Delta h_t$ the object's height gain and $p_{t,i}$ the detector
+probabilities:
+\begin{equation}
+\label{eq:reward}
+\begin{aligned}
+r_t ={}& 0.1\,n_t + 0.2\,\mathbb{1}\big[c_{t,\mathrm{th}}\wedge \exists i\ne\mathrm{th}: c_{t,i}\big]
+- 0.5\cdot\tfrac14\textstyle\sum_i \lVert \bm p^{\mathrm{tip}}_{t,i}-\hat{\bm o}_t\rVert
++ 2.0\,\mathrm{clip}\!\left(\Delta h_t/0.1,\,0,\,1\right)\\
+&+ 5.0\,\mathbb{1}[\text{first hold}\ge3\text{ s above }10\text{ cm with }n_t\ge2]
+- 2.0\,\mathbb{1}[\text{drop below 3 cm after lift}]\\
+&- 0.001\left(\lVert\bm a_t\rVert^2+\lVert\dot{\bm q}_t\rVert^2\right)
+- 0.1\,\mathbb{1}_{\mathrm{M3}}\textstyle\sum_i p_{t,i}(1-p_{t,i}).
+\end{aligned}
+\end{equation}
+The terms are contact, opposition (thumb plus one finger), approach, lift, hold bonus, drop penalty, effort and, in
+M3 only, an uncertainty penalty. The height gain $\Delta h_t$ comes from the simulator in the main setting, which is
+privileged and documented as such. The all-CV ablation (E8) will use the depth estimate instead. The weights are the
+brief's starting values, and the reward design is an experimental variable in itself (E8: sparse reward, no contact
+term, no opposition bonus, all-CV). Fig.~\ref{fig:timeline} shows every term over one episode.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{episode_timeline_sphere.png}
+\caption{One scripted episode on a sphere. Rows 1--4, one per finger (ff, mf, rf, th): D0 probability as a coloured
+line, confirmed contact as a dashed step, ground truth as a grey band. Row 5: object height, with the 10~cm success
+line dotted. Row 6: every reward term of Eq.~\eqref{eq:reward}.}
+\label{fig:timeline}
+\end{figure}
+
+% =====================================================================================================
+\section{DRL training plan}
+\label{sec:drl}
+
+\paragraph{Algorithms (brief 6.2, RQ5).}
+\begin{itemize}
+\item \emph{SAC} is the main algorithm: our own Part~1 implementation, ported in \texttt{visuograsp/agents.py}. Twin
+critics, a tanh-Gaussian actor and automatic entropy temperature with target $-|\mathcal A|$; two hidden layers of
+256 units; Adam with learning rate $3\cdot10^{-4}$; $\gamma=0.99$, $\tau=0.005$; batch 256; replay buffer $10^6$.
+\item \emph{TD3} (our implementation, policy delay 2, target smoothing 0.2) and \emph{PPO} (Stable-Baselines3 with
+vectorized environments) for the E5 comparison.
+\item \emph{Scripted demonstrations} can seed the replay buffer (\texttt{--demo-episodes}).
+\item \emph{Pixel-based S2} (DrQ-style random-shift augmentation) is a stretch goal.
+\end{itemize}
+
+\paragraph{Curriculum (brief 6.2), each stage starting from the previous policy where the spaces match.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXlX@{}}
+\toprule
+Stage & Objects & Actions & Goal\\
+\midrule
+1 & sphere, box, cylinder, ellipsoid, 5--8 cm & 2-D synergy, level A & learn to close and hold\\
+2 & all six training families, 4--8 cm & 16 joint deltas, level A & minimum result: about 70\% GT success with M1\\
+3 & all training families, random hand offset & joints + wrist, level B & main setting: at least 85\%\\
+4 & test-1, test-2, YCB (test-3) & evaluation only & generalization (E7)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Experiments and statistics.}
+\begin{itemize}
+\item \emph{Mode comparison (E2):} every stage runs in M0 and M1. M2, M3 and the confirmation sweep (E3, K from 1 to
+5, with and without hysteresis) run at stage~2.
+\item \emph{Exploitation audit (E4):} episodes with high confirmed contact but low ground-truth success.
+\item \emph{Evaluation protocol:} ground-truth success on 50 episodes per object and seed, with no exploration
+noise; at least 5 seeds; 95\% bootstrap confidence intervals; corrected permutation tests (reusing our Part~1
+analysis code).
+\item \emph{Budget:} $10^6$ steps per level-A run at about 100 steps/s (2.8~h per run and core). Runs are spread over
+three laptops and Colab. M0 runs can skip rendering.
+\end{itemize}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{pilot_learning_curves.png}
+\caption{Pilot (one seed, $1.5\times10^4$ steps, about 4~min each): SAC with 2-D synergy actions at curriculum
+stage~1, with 5 scripted demonstration episodes in the buffer and 1000 random warm-up steps. Grey: privileged
+contact (M0); blue: CV-confirmed contact (M1). Left: training return; right: ground-truth success.}
+\label{fig:pilot}
+\end{figure}
+
+\paragraph{Pilot (Fig.~\ref{fig:pilot}).}
+The pilot runs show that the whole loop works end to end and learns, at about 65 steps/s including SAC updates:
+\begin{itemize}
+\item \emph{Return.} Both runs leave the random regime within the first 5000 steps. The training return rises from $-17$ in the first episodes to 141 (M0) and 133 (M1) over the last 20 episodes: the policy learned to close the claw before the scripted lift and to keep the object raised.
+\item \emph{Success during training.} Ground-truth success in training episodes reaches 30\% (M0) and 25\% (M1) over the last 20 episodes. M1 climbs more slowly: 0/26/21/26\% for M0 against 0/5/11/21\% for M1 over successive quarters of training. This is the direction RQ2 predicts.
+\item \emph{Deterministic evaluation.} On 10 fixed episodes it stays at 10\% for both.
+\end{itemize}
+The high return combined with low ground-truth success means the policies often raise the object without a thumb contact above 0.2~N for the full 3~s. The scripted grasp reaches 78\% on the same four families. One seed and $1.5\times10^4$ steps are far too little to compare the modes. The next step is stage~1 with $2\times10^5$ steps and 5 seeds, then stage~2.
+
+% =====================================================================================================
+\section{Plan, roles and questions}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Weeks & Work\\
+\midrule
+now (draft) & environment, cameras, objects, scripted baseline, D0 in the loop, reward, SAC/TD3, pilot runs\\
++1--2 & detector dataset at scale (with image patches); D1 CNN and D2 temporal; E1 detector benchmark\\
++2--4 & stage 2 (16 joint actions), M0 vs M1/M2/M3 with 5 seeds (E2), confirmation sweep (E3)\\
++4--6 & level B (stage 3), algorithm comparison SAC/TD3/PPO (E5), synergy vs joint actions (E6)\\
++6--8 & generalization to test-1/2 and 10 YCB objects (E7), reward ablations (E8), robustness (E9), exploitation audit (E4)\\
++8--9 & report, videos, released dataset and code\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Roles (proposal, adjustable): \TBD{member 1}: environment and DRL training. \TBD{member 2}: contact dataset and
+detectors D1/D2. \TBD{member 3}: evaluation protocol, YCB objects, statistics and report.
+
+\paragraph{Questions for the supervisor.}
+\begin{enumerate}
+\item The ground-truth label is a force threshold (0.2~N). About a quarter of D0's false positives are real
+geometric touches below that force. Should D0 be judged against this force label, or should we also report a
+geometric label (gap $\le0.5$~mm)?
+\item The lift reward uses the simulator height, as the brief allows. We plan to compare it with a depth-based height
+(E8). Is that sufficient?
+\item Is a hand-designed 2-D synergy acceptable for E6, or should the synergies come from PCA of recorded grasps?
+\end{enumerate}
+
+\end{document}
