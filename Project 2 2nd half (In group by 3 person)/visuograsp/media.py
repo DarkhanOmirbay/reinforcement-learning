@@ -261,7 +261,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     FIG.mkdir(exist_ok=True)
     VID.mkdir(exist_ok=True)
-    runs = [(f"{m} ({'privileged' if m == 'M0' else 'CV-confirmed'} contact)", ROOT / "runs" / f"pilot_sac_synergy_A_{m}")
+    runs = [(f"{m} ({'privileged' if m == 'M0' else 'CV-confirmed'} contact)", ROOT / "pilots" / f"draft_sac_synergy2_A_{m}")
             for m in ("M0", "M1")]
     learning_curves_figure([r for r in runs if (r[1] / "episodes.csv").exists()], FIG / "pilot_learning_curves.png")
     if a.pilot:

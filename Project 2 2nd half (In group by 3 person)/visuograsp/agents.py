@@ -109,6 +109,7 @@ class AgentConfig:
     target_noise: float = 0.2
     noise_clip: float = 0.5
     explore_noise: float = 0.1
+    reward_scale: float = 1.0       # rewards are multiplied by this before storage (SAC/TD3)
 
 
 class SACAgent:
@@ -136,8 +137,8 @@ class SACAgent:
                           with_log_prob=False)
         return a[0].numpy()
 
-    def store(self, *transition):
-        self.buffer.add(*transition)
+    def store(self, obs, act, rew, nobs, done):
+        self.buffer.add(obs, act, rew * self.cfg.reward_scale, nobs, done)
 
     def update(self):
         c = self.cfg
@@ -202,8 +203,8 @@ class TD3Agent:
             a = np.clip(a + self.rng.normal(0.0, self.cfg.explore_noise, self.act_dim), -1.0, 1.0)
         return a.astype(np.float32)
 
-    def store(self, *transition):
-        self.buffer.add(*transition)
+    def store(self, obs, act, rew, nobs, done):
+        self.buffer.add(obs, act, rew * self.cfg.reward_scale, nobs, done)
 
     def update(self):
         c = self.cfg
@@ -238,9 +239,114 @@ class TD3Agent:
         self.critics.load_state_dict(s["critics"])
 
 
+class RunningNorm:
+    """Running mean and variance of observations (PPO input normalization)."""
+
+    def __init__(self, dim, clip=10.0):
+        self.mean, self.var, self.count, self.clip = np.zeros(dim), np.ones(dim), 1e-4, clip
+
+    def update(self, x):
+        b_mean, b_var, n = x.mean(0), x.var(0), len(x)
+        delta, tot = b_mean - self.mean, self.count + n
+        self.mean = self.mean + delta * n / tot
+        self.var = (self.var * self.count + b_var * n + delta ** 2 * self.count * n / tot) / tot
+        self.count = tot
+
+    def __call__(self, x):
+        return np.clip((x - self.mean) / np.sqrt(self.var + 1e-8), -self.clip, self.clip).astype(np.float32)
+
+
+@dataclass
+class PPOConfig:
+    lr: float = 3e-4
+    gamma: float = 0.99
+    lam: float = 0.95
+    clip: float = 0.2
+    epochs: int = 10
+    minibatch: int = 256
+    n_steps: int = 512               # per environment and update
+    vf_coef: float = 0.5
+    ent_coef: float = 0.0
+    max_grad_norm: float = 0.5
+    init_log_std: float = -0.5
+    hidden: tuple = (256, 256)
+
+
+class PPOAgent:
+    """PPO with a clipped surrogate, GAE, a state-independent Gaussian policy and observation normalization. Actions
+    are sampled unbounded and clipped by the environment; log-probabilities use the unclipped sample."""
+
+    def __init__(self, obs_dim, act_dim, cfg: PPOConfig | None = None, seed=0):
+        torch.manual_seed(seed)
+        self.cfg = c = cfg or PPOConfig()
+        self.act_dim = act_dim
+        self.pi = mlp(obs_dim, act_dim, c.hidden)
+        self.log_std = nn.Parameter(torch.full((act_dim,), c.init_log_std))
+        self.v = mlp(obs_dim, 1, c.hidden)
+        self.opt = torch.optim.Adam([*self.pi.parameters(), self.log_std, *self.v.parameters()], lr=c.lr)
+        self.norm = RunningNorm(obs_dim)
+        self.rng = np.random.default_rng(seed + 2)
+
+    @torch.no_grad()
+    def act(self, obs, explore=False):
+        o = torch.as_tensor(self.norm(np.asarray(obs)), dtype=torch.float32)
+        mean = self.pi(o)
+        if not explore:
+            return np.clip(mean.numpy(), -1.0, 1.0)
+        return (mean + self.log_std.exp() * torch.randn_like(mean)).numpy()
+
+    @torch.no_grad()
+    def evaluate(self, obs_n, act):
+        o = torch.as_tensor(obs_n)
+        dist = torch.distributions.Normal(self.pi(o), self.log_std.exp())
+        return dist.log_prob(torch.as_tensor(act)).sum(-1).numpy(), self.v(o).squeeze(-1).numpy()
+
+    @torch.no_grad()
+    def value(self, obs_n):
+        return self.v(torch.as_tensor(obs_n)).squeeze(-1).numpy()
+
+    def update(self, batch):
+        c = self.cfg
+        obs, act = torch.as_tensor(batch["obs"]), torch.as_tensor(batch["act"])
+        old_logp, adv, ret = (torch.as_tensor(batch[k], dtype=torch.float32) for k in ("logp", "adv", "ret"))
+        adv = (adv - adv.mean()) / (adv.std() + 1e-8)
+        n = len(obs)
+        stats = []
+        for _ in range(c.epochs):
+            for idx in np.array_split(self.rng.permutation(n), max(1, n // c.minibatch)):
+                dist = torch.distributions.Normal(self.pi(obs[idx]), self.log_std.exp())
+                logp = dist.log_prob(act[idx]).sum(-1)
+                ratio = (logp - old_logp[idx]).exp()
+                pg = -torch.min(ratio * adv[idx], ratio.clamp(1 - c.clip, 1 + c.clip) * adv[idx]).mean()
+                vloss = 0.5 * (self.v(obs[idx]).squeeze(-1) - ret[idx]).pow(2).mean()
+                ent = dist.entropy().sum(-1).mean()
+                loss = pg + c.vf_coef * vloss - c.ent_coef * ent
+                self.opt.zero_grad()
+                loss.backward()
+                nn.utils.clip_grad_norm_([*self.pi.parameters(), self.log_std, *self.v.parameters()], c.max_grad_norm)
+                self.opt.step()
+                stats.append((pg.item(), vloss.item(), ent.item(), ((ratio - 1).abs() > c.clip).float().mean().item()))
+        pg, vl, en, cf = np.mean(stats, axis=0)
+        return {"policy_loss": pg, "value_loss": vl, "entropy": en, "clip_frac": cf,
+                "std": self.log_std.detach().exp().mean().item()}
+
+    def state(self):
+        return {"pi": self.pi.state_dict(), "v": self.v.state_dict(), "log_std": self.log_std.detach().clone(),
+                "norm": (self.norm.mean, self.norm.var, self.norm.count)}
+
+    def load_state(self, s):
+        self.pi.load_state_dict(s["pi"])
+        self.v.load_state_dict(s["v"])
+        with torch.no_grad():
+            self.log_std.copy_(s["log_std"])
+        self.norm.mean, self.norm.var, self.norm.count = s["norm"]
+
+
 AGENTS = {"sac": SACAgent, "td3": TD3Agent}
 
 
 def make_agent(kind, obs_dim, act_dim, params=None, seed=0):
     params = {k: (tuple(v) if k == "hidden" else v) for k, v in (params or {}).items()}
+    if kind == "ppo":
+        return PPOAgent(obs_dim, act_dim, PPOConfig(**params), seed)
     return AGENTS[kind](obs_dim, act_dim, AgentConfig(**params), seed)
