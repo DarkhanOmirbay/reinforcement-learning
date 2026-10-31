@@ -1,0 +1,4 @@
+step,return,success,cv_success,false_confirmed_per_step
+5000,103.9651,0.1,0.2,0.26
+10000,104.3079,0.1,0.1,0.2265
+15000,91.4076,0.1,0.1,0.275

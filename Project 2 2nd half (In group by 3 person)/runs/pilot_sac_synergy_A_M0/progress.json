@@ -1,0 +1,15 @@
+{
+  "step": 15000,
+  "steps": 15000,
+  "episodes": 75,
+  "elapsed_s": 236,
+  "eta_s": 0,
+  "recent_return": 140.48770000000002,
+  "recent_success": 0.3,
+  "recent_cv_success": 0.3,
+  "critic_loss": 2.2983,
+  "actor_loss": -36.3439,
+  "q_mean": 36.052,
+  "entropy": -2.1288,
+  "alpha": 0.0739
+}

@@ -1,0 +1,18 @@
+{
+  "algo": "sac",
+  "level": "A",
+  "mode": "M0",
+  "action": "synergy",
+  "families": "sphere,box,cylinder,ellipsoid",
+  "size_range": "0.05,0.08",
+  "steps": 15000,
+  "warmup": 1000,
+  "demo_episodes": 5,
+  "eval_every": 5000,
+  "eval_episodes": 10,
+  "seed": 0,
+  "threads": 2,
+  "out": "runs/pilot_sac_synergy_A_M0",
+  "obs_dim": 44,
+  "act_dim": 2
+}
