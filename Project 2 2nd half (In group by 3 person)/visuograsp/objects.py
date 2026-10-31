@@ -19,7 +19,13 @@ PALETTE = [(0.85, 0.15, 0.15), (0.95, 0.55, 0.05), (0.90, 0.80, 0.05), (0.15, 0.
 
 
 def sample_object(rng, family, size=None, aspect_extreme=False):
-    """Random object description. ``size`` = characteristic size in metres (default U(0.04, 0.08))."""
+    """Random object description. ``size`` = characteristic size in metres (default U(0.04, 0.08)). YCB families
+    ("ycb:<name>", test-3) keep their real geometry and mass; friction and colour are randomized."""
+    if family.startswith("ycb:"):
+        from . import ycb
+        name = family[4:]
+        return {"family": family, "size": ycb.size(name), "aspect": [1.0, 1.0], "mass": ycb.YCB_MASS[name],
+                "friction": float(rng.uniform(0.5, 1.2)), "rgba": [*PALETTE[int(rng.integers(len(PALETTE)))], 1.0]}
     s = float(size if size is not None else rng.uniform(0.04, 0.08))
     a = (lambda: rng.uniform(0.35, 0.5)) if aspect_extreme else (lambda: rng.uniform(0.6, 1.0))
     return {"family": family, "size": s, "aspect": [float(a()), float(a())],
@@ -40,6 +46,9 @@ def object_parts(obj):
     """(geoms, meshes, half_height): geom attribute dicts in the body frame, mesh assets, and the height of the
     body origin above the table when the object rests upright."""
     f, s = obj["family"], obj["size"]
+    if f.startswith("ycb:"):
+        from . import ycb
+        return ycb.parts(f[4:])
     a1, a2 = obj["aspect"]
     r = s / 2
     geoms, meshes = [], []
@@ -117,5 +126,6 @@ def object_xml(obj, pos_xy=(0.0, 0.0), table_z=0.0, yaw=0.0):
         lines.append(f'  <geom name="obj_{k}" {attrs} rgba="{rgba}" friction="{fr}" density="500" '
                      f'condim="4" group="0"/>')
     lines.append("</body>")
-    assets = [f'<mesh name="{n}" vertex="{v}"/>' for n, v in meshes]
+    assets = [f'<mesh name="{n}" file="{v["file"]}"/>' if isinstance(v, dict) else f'<mesh name="{n}" vertex="{v}"/>'
+              for n, v in meshes]
     return "\n".join(lines), "\n".join(assets)

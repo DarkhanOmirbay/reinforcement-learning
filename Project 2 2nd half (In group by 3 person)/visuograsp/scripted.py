@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .env import FINGER_STEP, SYNERGY_STEP
+from .env import FINGER_STEP, SYN_RANGE, SYNERGY_STEP
 
 
 def _ramp(t, start, n):
@@ -37,9 +37,14 @@ class ScriptedGrasp:
 
     def __call__(self, t):
         env = self.env
-        if env.cfg.action == "synergy":      # the same schedule expressed in synergy coordinates
-            goal = np.array([_ramp(t, self.pre_start, self.pre_steps), _ramp(t, self.close_start, self.close_steps)])
-            a = np.clip((goal - env.syn) / SYNERGY_STEP, -1.0, 1.0)
+        if env.cfg.action != "joint":        # the same schedule expressed in synergy coordinates
+            pre, close = _ramp(t, self.pre_start, self.pre_steps), _ramp(t, self.close_start, self.close_steps)
+            goal = np.array([pre, close] if env.n_fing_act == 2 else [pre, close, close, 0.0])
+            if env.cfg.syn_absolute:
+                lo, hi = SYN_RANGE[env.cfg.action]
+                a = np.clip(2.0 * (goal - lo) / (hi - lo) - 1.0, -1.0, 1.0)
+            else:
+                a = np.clip((goal - env.syn) / SYNERGY_STEP, -1.0, 1.0)
         else:
             a = np.clip((self.targets(t) - env.ctrl[env.fing_act]) / FINGER_STEP, -1.0, 1.0)
         return np.concatenate([a, np.zeros(env.n_act - env.n_fing_act)])

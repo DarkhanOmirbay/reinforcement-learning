@@ -70,15 +70,27 @@ class Cameras:
         self.model, self.res, self.names = model, res, names
         self.renderer = mujoco.Renderer(model, res, res)
 
-    def capture(self, data, rng=None, depth_noise=0.002, dropout=0.01, rgb_noise=4.0):
+    def capture(self, data, rng=None, depth_noise=0.002, dropout=0.01, rgb_noise=4.0, jitter=None):
+        """RGB and depth from each camera. ``jitter`` = {camera: (dpos, dquat)} renders from a perturbed camera pose
+        while ``data`` keeps the nominal pose, which is what the detector believes (camera calibration error)."""
         frames = {}
         for name in self.names:
+            if jitter and name in jitter:
+                cid = self.model.cam(name).id
+                pos0, quat0 = self.model.cam_pos[cid].copy(), self.model.cam_quat[cid].copy()
+                self.model.cam_pos[cid] = pos0 + jitter[name][0]
+                q = np.zeros(4)
+                mujoco.mju_mulQuat(q, quat0, jitter[name][1])
+                self.model.cam_quat[cid] = q
+                mujoco.mj_camlight(self.model, data)
+            self.renderer.update_scene(data, camera=name)                  # one scene update for both passes
             self.renderer.disable_depth_rendering()
-            self.renderer.update_scene(data, camera=name)
             rgb = self.renderer.render().copy()
             self.renderer.enable_depth_rendering()
-            self.renderer.update_scene(data, camera=name)
             depth = self.renderer.render().copy()
+            if jitter and name in jitter:
+                self.model.cam_pos[cid], self.model.cam_quat[cid] = pos0, quat0
+                mujoco.mj_camlight(self.model, data)
             if rng is not None:
                 depth = depth + rng.normal(0.0, depth_noise, depth.shape)
                 depth[rng.random(depth.shape) < dropout] = 0.0
@@ -210,3 +222,15 @@ def object_position_estimate(clouds):
     """Object position from depth and mask: median of all object points seen by the cameras (None if unseen)."""
     pts = [p for p in clouds.values() if len(p)]
     return np.median(np.vstack(pts), axis=0) if pts else None
+
+
+def object_extent_estimate(clouds, min_points=20):
+    """Visible object size per world axis: 10th-90th percentile range of the object points (None if too few)."""
+    pts = [p for p in clouds.values() if len(p)]
+    if not pts:
+        return None
+    pts = np.vstack(pts)
+    if len(pts) < min_points:
+        return None
+    lo, hi = np.percentile(pts, [10, 90], axis=0)
+    return hi - lo
