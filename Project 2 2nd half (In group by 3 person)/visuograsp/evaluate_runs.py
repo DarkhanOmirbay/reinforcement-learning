@@ -31,7 +31,8 @@ CONDITIONS = {   # name: (env overrides, episodes per family)
 }
 E7 = ("test1", "test2", "test3_ycb")
 E9 = ("nominal", "noise_x2", "light_dim", "light_bright", "camera_error", "mass_x2", "friction_half")
-SELECT = {"A_M1": list(CONDITIONS), "A_M0": list(E7), "scripted": list(CONDITIONS)}
+SELECT = {"A_M1": list(CONDITIONS), "A_M0": list(E7), "scripted": list(CONDITIONS),
+          "A_M1_syn2": list(CONDITIONS), "B_M1": list(E7)}
 
 
 def families(over):

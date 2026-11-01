@@ -36,6 +36,7 @@ COMPARISONS = {   # experiment: [(treatment, reference)]
     "E8 reward ablations": [("A_M1_sparse", "A_M1"), ("A_M1_nocontact", "A_M1"), ("A_M1_noopp", "A_M1"),
                             ("A_M1_allcv", "A_M1")],
     "Curriculum": [("A_M1_curriculum", "A_M1")],
+    "Level B vs level A (M1)": [("B_M1", "A_M1")],
 }
 CURVE_GROUPS = {"E2 (level A): contact modes": ["A_M1", "A_M0", "A_M2", "A_M3"],
                 "E3: confirmation rule": ["A_M1", "A_M1_K1", "A_M1_K5"],
@@ -204,11 +205,17 @@ def fig_e4(runs, path):
     plt.close(fig)
 
 
+EVAL_POLICIES = {"A_M1": ("SAC M1, synergy-4 (main)", "tab:blue"), "A_M1_syn2": ("SAC M1, synergy-2", "tab:green"),
+                 "B_M1": ("SAC M1, level B", "tab:purple"), "A_M0": ("SAC M0 (privileged)", "tab:gray"),
+                 "scripted": ("scripted claw grasp", "tab:olive")}
+
+
 def fig_eval_conditions(evals, conds, path, title):
-    pols = [p for p in ("A_M1", "A_M0", "scripted") if any(e["policy"] == p and e["condition"] in conds for e in evals)]
+    pols = [p for p in EVAL_POLICIES if any(e["policy"] == p and e["condition"] in conds for e in evals)]
     if not pols:
         return {}
     out = {}
+    width = 0.8 / len(pols)
     fig, ax = plt.subplots(figsize=(11, 3.8))
     x = np.arange(len(conds))
     for k, p in enumerate(pols):
@@ -219,14 +226,13 @@ def fig_eval_conditions(evals, conds, path, title):
         out[p] = dict(zip(conds, vals))
         m = np.array([v[0] for v in vals])
         err = np.array([[v[0] - v[1] for v in vals], [v[2] - v[0] for v in vals]])
-        ax.bar(x + (k - (len(pols) - 1) / 2) * 0.25, m, 0.25, yerr=np.nan_to_num(err), capsize=3,
-               color=["tab:blue", "tab:gray", "tab:olive"][k], label={"A_M1": "SAC M1 (main)", "A_M0": "SAC M0",
-                                                                      "scripted": "scripted claw grasp"}[p])
+        ax.bar(x + (k - (len(pols) - 1) / 2) * width, m, width, yerr=np.nan_to_num(err), capsize=2,
+               color=EVAL_POLICIES[p][1], label=EVAL_POLICIES[p][0])
     ax.set_xticks(x, conds, fontsize=8)
     ax.set_ylim(0, 1.05)
     ax.set_ylabel("ground-truth success")
     ax.set_title(title, fontsize=10)
-    ax.legend(fontsize=8)
+    ax.legend(fontsize=7, ncol=len(pols))
     fig.tight_layout()
     fig.savefig(path, dpi=130)
     plt.close(fig)
