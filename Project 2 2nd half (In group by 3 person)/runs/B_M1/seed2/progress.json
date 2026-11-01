@@ -1,0 +1,9 @@
+{
+ "step": 200000,
+ "total": 200000,
+ "wall": 5206,
+ "eta": 0,
+ "recent_return": 261.595226603322,
+ "recent_success": 0.3,
+ "eval_success": 0.2222222222222222
+}

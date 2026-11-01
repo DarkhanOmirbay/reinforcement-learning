@@ -1,0 +1,17 @@
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+
+  eval @ 20480: return -12.8  GT success 0.00  CV success 0.00
+  eval @ 40960: return -11.0  GT success 0.00  CV success 0.00
+  eval @ 61440: return -7.3  GT success 0.00  CV success 0.00
+  eval @ 81920: return -7.0  GT success 0.00  CV success 0.00
+  eval @ 100352: return -5.0  GT success 0.00  CV success 0.00
+  eval @ 120832: return 20.7  GT success 0.00  CV success 0.00
+final: GT success 0.02  CV success 0.02  (17.3 min)

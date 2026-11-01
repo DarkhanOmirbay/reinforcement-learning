@@ -1,0 +1,14 @@
+stage S5: 6 runs to do
+started B_M1 seed0
+started B_M0 seed0
+started B_M1 seed1
+started B_M0 seed1
+started B_M1 seed2
+started B_M0 seed2
+finished B_M0 seed2 (code 0)
+finished B_M1 seed0 (code 0)
+finished B_M0 seed1 (code 0)
+finished B_M1 seed2 (code 0)
+finished B_M1 seed1 (code 0)
+finished B_M0 seed0 (code 0)
+stage S5 done

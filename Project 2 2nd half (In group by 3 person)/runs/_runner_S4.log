@@ -1,0 +1,32 @@
+stage S4: 15 runs to do
+started A_M1_sparse seed0
+started A_M1_nocontact seed0
+started A_M1_noopp seed0
+started A_M1_allcv seed0
+started A_M1_curriculum seed0
+started A_M1_sparse seed1
+started A_M1_nocontact seed1
+started A_M1_noopp seed1
+finished A_M1_nocontact seed1 (code 0)
+started A_M1_allcv seed1
+finished A_M1_sparse seed0 (code 0)
+started A_M1_curriculum seed1
+finished A_M1_noopp seed1 (code 0)
+started A_M1_sparse seed2
+finished A_M1_noopp seed0 (code 0)
+started A_M1_nocontact seed2
+finished A_M1_nocontact seed0 (code 0)
+started A_M1_noopp seed2
+finished A_M1_curriculum seed0 (code 0)
+started A_M1_allcv seed2
+finished A_M1_allcv seed0 (code 0)
+started A_M1_curriculum seed2
+finished A_M1_curriculum seed1 (code 0)
+finished A_M1_allcv seed1 (code 0)
+finished A_M1_sparse seed1 (code 0)
+finished A_M1_noopp seed2 (code 0)
+finished A_M1_sparse seed2 (code 0)
+finished A_M1_nocontact seed2 (code 0)
+finished A_M1_allcv seed2 (code 0)
+finished A_M1_curriculum seed2 (code 0)
+stage S4 done

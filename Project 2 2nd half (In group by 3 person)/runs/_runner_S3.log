@@ -1,0 +1,26 @@
+stage S3: 12 runs to do
+started A_M1_td3 seed0
+started A_M1_ppo seed0
+started A_M1_joint seed0
+started A_M1_syn2 seed0
+started A_M1_td3 seed1
+finished A_M1_ppo seed0 (code 0)
+started A_M1_ppo seed1
+finished A_M1_ppo seed1 (code 0)
+started A_M1_joint seed1
+started A_M1_syn2 seed1
+started A_M1_td3 seed2
+finished A_M1_td3 seed1 (code 0)
+finished A_M1_td3 seed0 (code 0)
+finished A_M1_joint seed0 (code 0)
+started A_M1_ppo seed2
+finished A_M1_syn2 seed0 (code 0)
+started A_M1_joint seed2
+finished A_M1_ppo seed2 (code 0)
+started A_M1_syn2 seed2
+finished A_M1_td3 seed2 (code 0)
+finished A_M1_syn2 seed1 (code 0)
+finished A_M1_joint seed1 (code 0)
+finished A_M1_joint seed2 (code 0)
+finished A_M1_syn2 seed2 (code 0)
+stage S3 done

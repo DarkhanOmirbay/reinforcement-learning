@@ -1,0 +1,14 @@
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+
+  eval @ 20000: return 5.1  GT success 0.00  CV success 0.00
+  eval @ 40000: return 127.5  GT success 0.11  CV success 0.11
+  eval @ 60000: return 162.3  GT success 0.06  CV success 0.06
+  eval @ 80000: return 78.2  GT success 0.11  CV success 0.06
+  eval @ 100000: return 158.9  GT success 0.11  CV success 0.17
+  eval @ 120000: return 136.6  GT success 0.11  CV success 0.11
+  eval @ 140000: return 127.9  GT success 0.00  CV success 0.17
+  eval @ 160000: return 231.3  GT success 0.17  CV success 0.22
+  eval @ 180000: return 238.7  GT success 0.17  CV success 0.28
+AGX: exceeded compiled variants footprint limit
+  eval @ 200000: return 210.7  GT success 0.17  CV success 0.06
+final: GT success 0.15  CV success 0.03  (89.6 min)
