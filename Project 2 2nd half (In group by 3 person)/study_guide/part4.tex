@@ -124,38 +124,38 @@ shell.
 \item A policy that looks good once may collapse: evaluate periodically on validation seeds and keep the best.
 \end{enumerate}
 
-\section{Results of the submitted stages and what was not run}
+\section{Results of all stages}
 
-\paragraph{Run.} Stages S1 and S2 (22 SAC runs at level A, 120k steps each, 1.7 + 1.6 hours with 8 processes), the E1
-detector benchmark, and the E4/E7/E9 evaluations.
+All five stages ran: 55 runs of 17 configurations, 48.7 core-hours (1.5--1.8 hours of wall-clock time per stage with 8
+processes).
 
 \begin{center}\small
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}lcc@{}}
 \toprule
-Configuration & seeds & ground-truth success \% [95\% CI] & CV success \%\\
+Configuration & seeds & ground-truth success \% [95\% CI]\\
 \midrule
-scripted claw grasp & -- & 55 & 38\\
-M1 main (SAC, D2 + confirmation) & 5 & 21 [8, 34] & 9\\
-M0 privileged contact & 5 & 23 [13, 32] & 9\\
-M2 + probabilities & 3 & 19 [5, 32] & 11\\
-M3 ensemble + uncertainty penalty & 3 & 16 [10, 20] & 9\\
-$K=1$, no hysteresis & 3 & 21 [5, 30] & 3\\
-$K=5$ & 3 & 14 [10, 20] & 9\\
+scripted claw grasp & -- & 55\\
+\textbf{synergy-2} (SAC, M1) & 3 & \textbf{49 [47, 52]}\\
+level B, M1 / M0 (200k steps) & 3 / 3 & 32 / 27\\
+no contact term (E8) & 3 & 28\\
+M0 privileged contact & 5 & 23 [13, 32]\\
+M1 main (SAC, D2 + confirmation, synergy-4) & 5 & 21 [8, 34]\\
+$K=1$ / all-CV / TD3 / M2 & 3 each & 21 / 20 / 19 / 19\\
+sparse / curriculum / M3 & 3 each & 18 / 17 / 16\\
+PPO / $K=5$ / no opposition bonus & 3 each & 14 / 14 / 14\\
+16 joint actions & 3 & 0\\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \begin{keyidea}[How to read these numbers]
-No difference between configurations is significant (exact permutation tests, Holm). Privileged contact does not help,
-so at this performance level the bottleneck is learning the control, not perceiving the contact. All learned policies
-stay below the scripted grasp and below the brief's minimum target (about 70\%): the budget is about 20 times smaller
-than suggested and learning oscillates after an early peak. The policies do not exploit the detector (1--5\%
-false-confirmed episodes; CV success is \emph{below} ground truth because the object hides the thumb).
+The action parameterization dominates: 0\% with 16 joints, 21\% with four synergies, 49\% with two synergies that close
+thumb and fingers together, the coordination that makes the scripted claw grasp work. Everything about the contact
+signal (privileged vs CV, confidences, uncertainty penalty, confirmation window) and the algorithm or reward variants
+moves success by only a few points, none significantly. The policies do not exploit the detector (0--5\%
+false-confirmed episodes). The scripted grasp is still the best controller within a budget about 20 times smaller than
+the brief suggests.
 \end{keyidea}
-
-\paragraph{Not run.} S3 (TD3, PPO, joint and synergy-2 actions), S4 (reward ablations, curriculum) and S5 (level B) are
-implemented and configured but were not trained; the report says so explicitly. Each is one notebook cell
-(\texttt{run\_stage("S3", MODE)} and so on).
 
 \section*{Self-check questions}
 \addcontentsline{toc}{section}{Self-check questions}

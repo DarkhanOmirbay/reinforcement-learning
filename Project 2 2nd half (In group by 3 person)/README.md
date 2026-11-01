@@ -8,16 +8,21 @@ is used only for detector labels and the final ground-truth evaluation. The brie
 **Read first:** `report/report.pdf` (paper-style report) and `VisuoGrasp_Study_Guide.pdf` (theory and how everything
 was built). Results tables: `results/summary.md`.
 
-## What was run (this submission)
+## Results (all 55 runs, 17 configurations)
 
-| Experiment | Status |
+| | Ground-truth success (test, mean over seeds) |
 |---|---|
-| E1 detector benchmark (D0 geometric, D1 CNN, D2 temporal, ensemble) | done: D2 F1 0.90 on training shapes, 0.87 on unseen shapes |
-| S1: E2 main result, SAC with CV-confirmed contact (M1) vs privileged contact (M0), 5 seeds each | done |
-| S2: E2 modes M2 and M3, E3 confirmation K = 1 and K = 5, 3 seeds each | done |
-| E4 exploitation, E7 generalization (test-1, test-2, YCB), E9 robustness | done |
-| scripted claw-grasp baseline, Robotiq gripper variant | done |
-| S3 (E5 TD3/PPO, E6 action spaces), S4 (E8 reward ablations, curriculum), S5 (level B) | implemented and configured, **not trained** |
+| scripted claw grasp (reference) | 55% |
+| **SAC, CV-confirmed contact (D2), 2 synergies** | **49%** (3 seeds: 52, 47, 50; CV success also 49%) |
+| SAC, level B (agent also moves the wrist), M1 / M0 | 32% / 27% |
+| SAC, main configuration (M1, 4 synergies) / privileged contact M0 | 21% / 23% |
+| TD3 / PPO | 19% / 14% |
+| 16 joint actions | 0% |
+| reward ablations, curriculum, M2, M3, confirmation K = 1 / 5 | 14-28%, none significantly different from the main configuration |
+
+E1 detector benchmark: learned detector D2 reaches F1 0.90 on training shapes and 0.87 on unseen shapes (geometric D0:
+0.81 / 0.85) and is robust to unseen lighting. No sign of detector exploitation (0-5% false-confirmed episodes).
+Full tables with confidence intervals and tests: `results/summary.md`; the paper-style report: `report/report.pdf`.
 
 ## Running the experiments (from the notebook)
 
@@ -59,7 +64,7 @@ visuograsp/
   detector_eval.py  D0 metrics (P/R/F1, AUROC, ECE, delay, by family / visibility, K sweep)
   agents.py         SAC and TD3 (ported from our Part 1 implementations) and PPO
   train.py          training loop with progress/ETA logging and ground-truth evaluation
-  evaluate.py       per-family evaluation of the scripted policy or a checkpoint (train / test-1 / test-2)
+  evaluate.py       per-family evaluation of the scripted claw grasp (train / test-1 / test-2)
   media.py          figures and videos
   gripper_variant.py  Robotiq 2F-85 parallel-jaw variant with the same cameras, objects and detector
 assets/menagerie/   Wonik Allegro hand and Robotiq 2F-85 from MuJoCo Menagerie (BSD), see SOURCE.txt
@@ -72,16 +77,17 @@ tests/              pytest suite
 
 ```bash
 PY=../.venv/bin/python
-$PY -m visuograsp.dataset --episodes 4 --out data/contacts_draft.npz      # ~1 min
-$PY -m visuograsp.detector_eval --data data/contacts_draft.npz            # figures/detector_d0.png
-$PY -m visuograsp.evaluate --policy scripted --episodes 10                # ~5 min
-$PY -m visuograsp.train --algo sac --level A --mode M1 --action synergy \
-    --families sphere,box,cylinder,ellipsoid --size-range 0.05,0.08 \
-    --steps 15000 --warmup 1000 --demo-episodes 5 --out runs/pilot_sac_synergy_A_M1   # ~4 min
-$PY -m visuograsp.media                                                   # figures + videos, ~5 min
-$PY -m visuograsp.gripper_variant --episodes 5                            # gripper variant, ~3 min
+$PY -m visuograsp.ycb --download                                   # YCB meshes (already included in assets/ycb)
+$PY -m visuograsp.dataset --patches                                # D1/D2 patch dataset, ~7 min, 242 MB
+$PY -m visuograsp.train_detectors --epochs 12                      # models/d1.pt, models/d2.pt, ~5 min
+$PY -m visuograsp.e1_benchmark --episodes 3                        # E1, ~2 min
+$PY -m visuograsp.run_experiments --stage S1 --workers 8           # or run the stages from run_local.ipynb
+$PY -m visuograsp.evaluate_runs --workers 7                        # E7 / E9
+$PY -m visuograsp.analysis                                         # results/summary.md and figures
+$PY -m visuograsp.train --config A_M1_syn2 --seed 0 --out runs/test   # one run (~50 min)
+$PY -m visuograsp.media --policy runs/A_M1_syn2/seed0              # videos of a trained policy
 uv run --project .. --with pytest python -m pytest -q tests
 ```
 
-Speed: about 120 environment steps per second on one Apple M1 core including rendering both cameras and running
-the detector.
+Speed: about 75 environment steps per second per core with two rendered cameras and the D2 detector; one 120k-step
+SAC run takes about 50 minutes on one core.
