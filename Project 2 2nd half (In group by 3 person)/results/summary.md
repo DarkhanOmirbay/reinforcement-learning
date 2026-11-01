@@ -10,6 +10,17 @@
 | M3 (+ ensemble, uncertainty penalty) | 3 | 16 [10, 20] | 9 [5, 15] | 5 | 113 | not reached | 53 |
 | K = 1, no hysteresis | 3 | 21 [5, 30] | 3 [0, 5] | 1 | 100 | not reached | 49 |
 | K = 5 | 3 | 14 [10, 20] | 9 [5, 15] | 2 | 66 | not reached | 49 |
+| TD3 | 3 | 19 [5, 27] | 2 [0, 7] | 0 | 139 | not reached | 45 |
+| PPO | 3 | 14 [2, 22] | 13 [2, 25] | 4 | 100 | not reached | 17 |
+| 16 joint actions | 3 | 0 [0, 0] | 0 [0, 0] | 0 | -30 | not reached | 46 |
+| 2 synergies | 3 | 49 [47, 52] | 49 [48, 50] | 3 | 166 | 20,000 (3/3 seeds) | 45 |
+| sparse reward | 3 | 18 [7, 28] | 16 [0, 30] | 2 | 21 | not reached | 68 |
+| no contact term | 3 | 28 [15, 37] | 6 [0, 15] | 1 | 119 | not reached | 52 |
+| no opposition bonus | 3 | 14 [8, 23] | 3 [0, 5] | 1 | 61 | not reached | 52 |
+| all-CV reward | 3 | 20 [8, 27] | 4 [0, 7] | 0 | 99 | not reached | 51 |
+| curriculum (large shapes first) | 3 | 17 [3, 37] | 6 [3, 10] | 3 | 105 | 120,000 (1/3 seeds) | 50 |
+| level B, M1 | 3 | 32 [15, 47] | 11 [3, 23] | 1 | 229 | 180,000 (1/3 seeds) | 90 |
+| level B, M0 | 3 | 27 [18, 43] | 12 [5, 22] | 3 | 194 | 200,000 (1/3 seeds) | 90 |
 
 ## Comparisons (difference of mean GT success; exact permutation test over seeds, Holm within each experiment)
 
@@ -18,14 +29,27 @@
 | E2 contact modes (level A) | M0 privileged contact | SAC, M1 (CV-confirmed, D2), synergy-4 (main) | +2 | 0.873 | 1.000 |
 | E2 contact modes (level A) | M2 (+ detector probabilities) | SAC, M1 (CV-confirmed, D2), synergy-4 (main) | -2 | 0.911 | 1.000 |
 | E2 contact modes (level A) | M3 (+ ensemble, uncertainty penalty) | SAC, M1 (CV-confirmed, D2), synergy-4 (main) | -5 | 0.607 | 1.000 |
+| E2 contact modes (level B) | level B, M0 | level B, M1 | -5 | 0.900 | 0.900 |
 | E3 confirmation rule | K = 1, no hysteresis | SAC, M1 (CV-confirmed, D2), synergy-4 (main) | -0 | 1.000 | 1.000 |
 | E3 confirmation rule | K = 5 | SAC, M1 (CV-confirmed, D2), synergy-4 (main) | -7 | 0.607 | 1.000 |
+| E5 algorithms | TD3 | SAC, M1 (CV-confirmed, D2), synergy-4 (main) | -2 | 0.946 | 1.000 |
+| E5 algorithms | PPO | SAC, M1 (CV-confirmed, D2), synergy-4 (main) | -7 | 0.589 | 1.000 |
+| E6 action spaces | 16 joint actions | SAC, M1 (CV-confirmed, D2), synergy-4 (main) | -21 | 0.125 | 0.125 |
+| E6 action spaces | 2 synergies | SAC, M1 (CV-confirmed, D2), synergy-4 (main) | +28 | 0.036 | 0.071 |
+| E8 reward ablations | sparse reward | SAC, M1 (CV-confirmed, D2), synergy-4 (main) | -3 | 0.714 | 1.000 |
+| E8 reward ablations | no contact term | SAC, M1 (CV-confirmed, D2), synergy-4 (main) | +7 | 0.589 | 1.000 |
+| E8 reward ablations | no opposition bonus | SAC, M1 (CV-confirmed, D2), synergy-4 (main) | -7 | 0.625 | 1.000 |
+| E8 reward ablations | all-CV reward | SAC, M1 (CV-confirmed, D2), synergy-4 (main) | -1 | 0.982 | 1.000 |
+| Curriculum | curriculum (large shapes first) | SAC, M1 (CV-confirmed, D2), synergy-4 (main) | -4 | 0.571 | 0.571 |
+| Level B vs level A (M1) | level B, M1 | SAC, M1 (CV-confirmed, D2), synergy-4 (main) | +11 | 0.286 | 0.286 |
 
 ## E7 generalization (GT success %, mean over seeds [95% CI])
 
 | policy | test1 | test2 | test3_ycb |
 |---|---|---|---|
 | A_M1 | 14 [3, 28] | 23 [14, 32] | 31 [10, 52] |
+| A_M1_syn2 | 22 [17, 29] | 61 [40, 80] | 64 [54, 71] |
+| B_M1 | 15 [8, 25] | 21 [8, 32] | 43 [21, 62] |
 | A_M0 | 19 [9, 29] | 21 [10, 34] | 44 [27, 59] |
 | scripted | 29 [29, 29] | 72 [72, 72] | 71 [71, 71] |
 
@@ -34,6 +58,7 @@
 | policy | nominal | noise_x2 | light_dim | light_bright | camera_error | mass_x2 | friction_half |
 |---|---|---|---|---|---|---|---|
 | A_M1 | 25 [10, 41] | 25 [13, 38] | 23 [9, 36] | 27 [13, 42] | 24 [13, 36] | 20 [7, 34] | 23 [9, 38] |
+| A_M1_syn2 | 59 [57, 60] | 56 [53, 57] | 56 [53, 57] | 57 [50, 60] | 56 [50, 60] | 41 [33, 50] | 58 [57, 60] |
 | scripted | 63 [63, 63] | 63 [63, 63] | 63 [63, 63] | 63 [63, 63] | 63 [63, 63] | 53 [53, 53] | 63 [63, 63] |
 
 ## E1 detector benchmark

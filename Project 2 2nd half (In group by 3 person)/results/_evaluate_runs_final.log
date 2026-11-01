@@ -1,0 +1,53 @@
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+
+WARNINGWARNINGWARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+
+: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+
+: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+
+WARNING: ARB_clip_control unavailable while mjDEPTH_ZEROFAR requested, depth accuracy will be limited
+
+A_M1_syn2  seed0 test1          GT 0.29  CV 0.42  (72 s)
+A_M1_syn2  seed0 test2          GT 0.64  CV 0.80  (75 s)
+A_M1_syn2  seed0 test3_ycb      GT 0.67  CV 0.71  (83 s)
+A_M1_syn2  seed0 nominal        GT 0.57  CV 0.47  (90 s)
+A_M1_syn2  seed0 light_dim      GT 0.57  CV 0.53  (90 s)
+A_M1_syn2  seed0 light_bright   GT 0.50  CV 0.40  (91 s)
+A_M1_syn2  seed0 noise_x2       GT 0.57  CV 0.60  (91 s)
+A_M1_syn2  seed1 test1          GT 0.21  CV 0.25  (159 s)
+A_M1_syn2  seed0 camera_error   GT 0.60  CV 0.47  (160 s)
+A_M1_syn2  seed0 mass_x2        GT 0.33  CV 0.37  (161 s)
+A_M1_syn2  seed1 test2          GT 0.80  CV 0.72  (161 s)
+A_M1_syn2  seed1 test3_ycb      GT 0.71  CV 0.83  (170 s)
+A_M1_syn2  seed0 friction_half  GT 0.60  CV 0.50  (170 s)
+A_M1_syn2  seed1 nominal        GT 0.60  CV 0.53  (177 s)
+A_M1_syn2  seed2 test1          GT 0.17  CV 0.21  (247 s)
+A_M1_syn2  seed1 noise_x2       GT 0.53  CV 0.50  (247 s)
+A_M1_syn2  seed1 light_dim      GT 0.57  CV 0.53  (248 s)
+A_M1_syn2  seed1 camera_error   GT 0.50  CV 0.43  (250 s)
+A_M1_syn2  seed1 light_bright   GT 0.60  CV 0.47  (250 s)
+A_M1_syn2  seed1 mass_x2        GT 0.40  CV 0.37  (257 s)
+A_M1_syn2  seed1 friction_half  GT 0.57  CV 0.53  (259 s)
+A_M1_syn2  seed2 test2          GT 0.40  CV 0.48  (319 s)
+A_M1_syn2  seed2 test3_ycb      GT 0.54  CV 0.50  (326 s)
+A_M1_syn2  seed2 nominal        GT 0.60  CV 0.53  (336 s)
+A_M1_syn2  seed2 light_dim      GT 0.53  CV 0.57  (338 s)
+A_M1_syn2  seed2 noise_x2       GT 0.57  CV 0.57  (338 s)
+A_M1_syn2  seed2 light_bright   GT 0.60  CV 0.53  (345 s)
+A_M1_syn2  seed2 camera_error   GT 0.57  CV 0.40  (346 s)
+A_M1_syn2  seed2 mass_x2        GT 0.50  CV 0.47  (406 s)
+B_M1       seed0 test1          GT 0.12  CV 0.00  (411 s)
+B_M1       seed0 test2          GT 0.08  CV 0.08  (412 s)
+A_M1_syn2  seed2 friction_half  GT 0.57  CV 0.53  (413 s)
+B_M1       seed0 test3_ycb      GT 0.21  CV 0.17  (417 s)
+B_M1       seed1 test1          GT 0.25  CV 0.08  (421 s)
+B_M1       seed1 test2          GT 0.24  CV 0.08  (423 s)
+B_M1       seed2 test1          GT 0.08  CV 0.12  (480 s)
+B_M1       seed2 test2          GT 0.32  CV 0.28  (482 s)
+B_M1       seed1 test3_ycb      GT 0.46  CV 0.08  (484 s)
+B_M1       seed2 test3_ycb      GT 0.62  CV 0.42  (488 s)
