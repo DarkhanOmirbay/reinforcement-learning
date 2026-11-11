@@ -1,0 +1,145 @@
+\par
+% ================================================================ PART A
+\part*{Part A\\[6pt] The ideas in plain words: NLP, LLMs and RLHF}
+
+This part has almost no formulas. It explains what the words mean, so that the mathematics later describes things
+you already understand.
+
+\section*{A1. NLP basics}
+\addcontentsline{toc}{section}{A1. NLP basics}
+
+\paragraph{What NLP is.} Natural language processing (NLP) is the field that makes computers work with human language:
+classify a review as positive or negative, translate, answer questions, summarize. Our task, turning a question into a
+database query, is called \emph{text-to-SQL} (a kind of ``semantic parsing'': mapping language to a formal meaning that a
+machine can execute).
+
+\paragraph{From text to numbers: tokens.} Computers need numbers, so text is cut into \emph{tokens} and each token gets
+an ID number from a fixed list, the \emph{vocabulary} (151{,}936 entries for Qwen3). Modern tokenizers use
+\emph{byte-pair encoding} (BPE): start from single characters and repeatedly merge the most frequent neighbouring pair
+into a new token. Frequent words become one token (\texttt{SELECT}, \texttt{population}); rare words are split into
+pieces. A Kazakh word such as \emph{қалалардың} (``of the cities'') might be split into pieces like
+\emph{қала + лар + дың} (city + plural + genitive). Kazakh is less frequent than English in the training data, so its
+words usually take more tokens.
+
+\paragraph{From IDs to meaning: embeddings.} Each token ID is replaced by a learned vector of numbers, its
+\emph{embedding} (1{,}024 numbers per token in Qwen3-0.6B). Training places tokens with similar uses near each other:
+the vectors of \texttt{>=} and \texttt{>} end up close, those of \texttt{>=} and \texttt{FROM} far apart.
+
+\paragraph{Language modelling.} A \emph{language model} assigns probabilities to text by predicting the next token from
+the previous ones. The oldest versions simply counted word sequences in a corpus (n-gram models); neural models learn
+the prediction instead, which lets them generalize to sentences they have never seen.
+
+\paragraph{How NLP systems are evaluated.} With a fixed correct answer one can use \emph{exact match}, but many different
+SQL strings mean the same thing, so the assignment uses \emph{execution accuracy}: run both queries and compare the
+returned rows.
+
+\paragraph{A very short history.} Hand-written rules (1960s--1980s) $\rightarrow$ statistical models with counts
+(1990s) $\rightarrow$ word embeddings, word2vec (2013) $\rightarrow$ recurrent networks and sequence-to-sequence models
+(2014) $\rightarrow$ attention (2015) $\rightarrow$ the Transformer (2017) $\rightarrow$ BERT and GPT (2018)
+$\rightarrow$ GPT-3, few-shot prompting (2020) $\rightarrow$ InstructGPT and ChatGPT, aligned with RLHF (2022)
+$\rightarrow$ DPO (2023) $\rightarrow$ reasoning models trained with RL on verifiable rewards, e.g.\ GRPO (2024).
+
+\section*{A2. LLM basics}
+\addcontentsline{toc}{section}{A2. LLM basics}
+
+\paragraph{What ``large language model'' means.} A neural language model with very many parameters, trained on a very
+large amount of text. Qwen3-0.6B has about 600 million parameters (``0.6B''). Stored as 16-bit numbers that is
+$606\cdot10^6\times2$ bytes $=1.21$ GB; in 4 bits (QLoRA, Part V) only $0.30$ GB.
+
+\paragraph{The Transformer, in one paragraph.} The model is a stack of identical blocks (28 in Qwen3-0.6B). Each token
+starts as its embedding vector. In every block two things happen: \emph{attention} lets each token gather information
+from the earlier tokens that matter to it (the token after \texttt{population} looks back at the question's ``at least
+300 thousand''), and a small \emph{feed-forward network} transforms each token's vector on its own. After the last
+block, the vector of the last token is turned into one score (logit) per vocabulary entry, and softmax gives the
+next-token probabilities. A \emph{causal mask} forbids looking at future tokens, so the model can be used to generate
+text left to right.
+
+\paragraph{Attention as a weighted average.} Each token asks a ``question'' (query vector); each earlier token offers
+a ``label'' (key vector) and ``content'' (value vector). Matching question to labels gives scores; softmax turns scores
+into weights; the output is the weighted average of the contents:
+\begin{equation*}
+\text{Attention}(Q,K,V)=\text{softmax}\Big(\frac{QK^\top}{\sqrt{d}}\Big)V .
+\end{equation*}
+\begin{reading}
+$QK^\top$: all query-key dot products at once, one score per (token, earlier token) pair (R6, R7). $/\sqrt d$: divide
+by the square root of the vector length so the scores do not get too large. softmax: turn each row of scores into
+weights that sum to 1 (Part I). $\times V$: the weighted average of the value vectors. Example: scores
+$(2.0,0.5,0.0)$ give weights $e^{2}=7.389$, $e^{0.5}=1.649$, $e^{0}=1$, sum $10.04$, i.e.\ $(0.736,0.164,0.100)$; with
+value vectors $(1,0)$, $(0,1)$, $(0.5,0.5)$ the output is $0.736(1,0)+0.164(0,1)+0.100(0.5,0.5)=(0.786,0.214)$: mostly
+the content of the first token.
+\end{reading}
+
+\paragraph{The three training stages of a modern assistant.}
+\begin{enumerate}
+\item \textbf{Pretraining}: next-token prediction on trillions of tokens of web text, code and books. The model learns
+language and facts, but it only \emph{continues} text.
+\item \textbf{Supervised fine-tuning (SFT, instruction tuning)}: training on prompt--answer examples so that it answers
+in the wanted format. In the assignment: 3{,}744 Kazakh question--SQL pairs.
+\item \textbf{Preference alignment (RLHF, DPO, GRPO\dots)}: training on what is \emph{better}, not just what is written.
+In the assignment: DPO on 1{,}568 pairs of a correct and an incorrect query.
+\end{enumerate}
+
+\paragraph{Prompts, chat templates and special tokens.} An instruct model expects its input in a fixed format with
+special tokens that mark the roles: \texttt{<|im\_start|>system} (instructions and the database schema),
+\texttt{<|im\_start|>user} (the question), \texttt{<|im\_start|>assistant} (the answer), each closed by
+\texttt{<|im\_end|>}. The model learns to finish its answer by producing \texttt{<|im\_end|>}. That is why the
+assignment used the \emph{instruct} model: in the \emph{base} model these special tokens were never trained.
+
+\paragraph{Decoding: how an answer is chosen.} \emph{Greedy} decoding always takes the most likely token (used for
+evaluation, reproducible). \emph{Sampling} draws a token at random from the probabilities (used to collect several
+different answers for preference pairs). \emph{Temperature} $T$ divides the logits before softmax: $T<1$ sharpens,
+$T>1$ flattens the distribution.
+\begin{example}[Temperature on our logits]
+$z=(1.0,1.5,0.0)$: at $T=0.5$, $z/T=(2,3,0)$ and $p=(0.260,0.705,0.035)$; at $T=1$, $p=(0.332,0.547,0.122)$; at $T=2$,
+$z/T=(0.5,0.75,0)$ and $p=(0.346,0.444,0.210)$. The pairs in the assignment were sampled at $T=0.8$:
+$p=(0.317,0.592,0.091)$, so different samples often contain different mistakes.
+\end{example}
+
+\paragraph{Context window.} The model sees a limited number of tokens at once (training used up to 1{,}536). The
+database schema alone takes 500--1{,}000 tokens, which is why the prompt part is masked out of the SFT loss and why
+memory was tight on the T4 GPU.
+
+\section*{A3. RLHF basics}
+\addcontentsline{toc}{section}{A3. RLHF basics}
+
+\paragraph{The problem RLHF solves.} SFT teaches the model to \emph{imitate} examples. But for many tasks it is easier
+to \emph{judge} answers than to write perfect ones, and imitation alone does not tell the model which of its own
+mistakes are worse. Reinforcement learning from human feedback (RLHF) trains the model on judgements: ``answer A is
+better than answer B''.
+
+\paragraph{The classical recipe (InstructGPT, 2022).}
+\begin{center}
+\begin{tikzpicture}[node distance=0.6cm,box/.style={draw=ink!50,rounded corners=3pt,fill=soft,minimum height=1cm,
+text width=3.6cm,align=center,font=\small}]
+\node[box] (a) {\textbf{1. SFT}\\ imitate good answers};
+\node[box,right=of a] (b) {\textbf{2. Reward model}\\ learn to score answers from human comparisons};
+\node[box,right=of b] (c) {\textbf{3. PPO}\\ maximize the score, with a KL leash to the SFT model};
+\draw[-{Stealth},thick] (a) -- (b);
+\draw[-{Stealth},thick] (b) -- (c);
+\end{tikzpicture}
+\end{center}
+
+\paragraph{Why a leash (KL penalty).} A policy pushed only towards a high score finds weird answers that fool the reward
+model (\emph{reward hacking}) and drifts away from fluent language. The KL penalty keeps it close to the SFT model; its
+strength is $\beta$.
+
+\paragraph{Where the feedback comes from.} Humans (RLHF), another AI model (RLAIF), or an automatic checker. Our
+assignment uses the third kind, a \emph{verifiable reward}: the SQL is executed and compared with the gold result. The
+comparisons ``correct query beats wrong query'' play the role of human preferences.
+
+\paragraph{The family of methods.}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+method & idea in one line\\
+\midrule
+PPO-RLHF & sample answers, score them with a reward model, update with a clipped policy gradient (online)\\
+DPO & skip the reward model and the sampling: a classification-like loss on fixed preference pairs (offline)\\
+RPO & DPO plus the SFT loss on the preferred answer, so that correct answers do not lose probability\\
+GRPO & sample a group of answers per question, use their average reward as the baseline (online, no value network)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Where our assignment sits.} Qwen3-0.6B (instruct) $\rightarrow$ SFT $\rightarrow$ DPO + RPO, with preference
+pairs from SQL execution. Parts I--IV build the mathematics of each of these steps on one running example.

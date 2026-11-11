@@ -1,0 +1,260 @@
+\par
+% ================================================================ PART II
+\part{The language model as an RL agent}
+
+\section{Tokens, the model and the policy}
+
+\paragraph{Tokens.} Text is cut into pieces called tokens (words, parts of words, symbols); Qwen3 has a vocabulary of
+151{,}936 tokens. The model reads the prompt $x$ (the system message, the database schema and the question) and writes
+the answer one token at a time: at every step it computes logits for all tokens, applies softmax, and picks a token
+(the most likely one in greedy decoding, a random one in sampling). The answer ends with the special token
+\texttt{<|im\_end|>}.
+
+\paragraph{The model is a policy.} In RL a policy maps a situation to a probability distribution over actions. Here:
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+RL concept & In the assignment\\
+\midrule
+state $s_t$ & the prompt $x$ and the tokens written so far $y_{<t}$\\
+action $a_t$ & the next token (one of 151{,}936)\\
+policy $\pi_\theta(a_t\mid s_t)$ & the softmax output of the network with parameters $\theta$\\
+transition & deterministic: append the token\\
+episode & one answer, ending at \texttt{<|im\_end|>}\\
+reward & 1 at the end if the executed SQL returns the same rows as the gold SQL, else 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{example}[A whole answer is a product]
+Both answers share 13 tokens before the comparison sign (\texttt{SELECT name FROM cities \dots population}). Suppose
+the model gives each of them probability 0.95. Then
+\[
+\pi(\text{prefix}) = 0.95^{13}=0.5133,\qquad \ln\pi(\text{prefix}) = 13\ln0.95 = 13\cdot(-0.0513) = -0.667,
+\]
+\[
+\pi(\yw)=0.5133\cdot0.3315=0.1702,\qquad \pi(\yl)=0.5133\cdot0.5465=0.2806
+\]
+(ignoring the few tokens after the sign, which are the same in both answers). In logs:
+$\ln\pi(\yw)=-0.667-1.104=-1.771$ and $\ln\pi(\yl)=-0.667-0.604=-1.271$. \textbf{Shared tokens add the same amount to
+both answers}, so when we later subtract the two log-probabilities, only the different token remains.
+\end{example}
+
+\section{The slope of a log-probability (needed everywhere)}
+
+For softmax probabilities, the derivative of the log-probability of token $w$ with respect to logit $z_k$ is
+\begin{equation}
+\frac{\partial \ln p_w}{\partial z_k} = \ind[k=w]-p_k .
+\end{equation}
+\emph{Opened up:} $\ln p_w = z_w-\ln\sum_j e^{z_j}$. The derivative of $z_w$ with respect to $z_k$ is $\ind[k=w]$. The
+derivative of $\ln\sum_j e^{z_j}$ is $e^{z_k}/\sum_je^{z_j}=p_k$. Subtract.
+
+\begin{example}
+For \texttt{>=} with $p=(0.3315,0.5465,0.1220)$:
+$\nabla_z\ln p(\texttt{>=}) = (1-0.3315,\;0-0.5465,\;0-0.1220) = (0.6685,\;-0.5465,\;-0.1220)$.
+Moving the logits in this direction makes \texttt{>=} more likely and the others less likely.
+\end{example}
+
+\section{The RL objective and the policy gradient}
+
+RL maximizes the expected reward $J(\theta)=\mathbb E_{y\sim\pi_\theta}[r(x,y)]$. The \emph{policy gradient theorem}
+gives its slope as an average over sampled answers:
+\begin{equation}
+\nabla_\theta J=\mathbb E_{y\sim\pi_\theta}\big[\,r(x,y)\,\nabla_\theta\ln\pi_\theta(y\mid x)\big].
+\end{equation}
+\begin{reading}
+$J(\theta)$: the average reward of the model. $\nabla_\theta J$: how to change every parameter to raise it.
+$\mathbb E_{y\sim\pi_\theta}[\dots]$: average over answers the model itself samples. $r(x,y)$: that answer's reward (1 or
+0). $\nabla_\theta\ln\pi_\theta(y\mid x)$: the direction that makes this particular answer more likely. Product: answers
+with reward 1 are made more likely; answers with reward 0 contribute nothing. In practice the average is estimated from
+a handful of samples.
+\end{reading}
+\emph{In words}: sample an answer, and push up its log-probability in proportion to its reward. This is REINFORCE, the
+ancestor of PPO.
+
+\begin{example}
+Sampling gives \texttt{>=} with probability 0.3315 (reward 1) and anything else otherwise (reward 0). With learning
+rate $\eta=1$, a sampled \texttt{>=} moves the logits by $1\cdot(0.6685,-0.5465,-0.1220)$, from $(1.0,1.5,0.0)$ to
+$(1.6685,0.9535,-0.1220)$. A sampled wrong sign has reward 0 and changes nothing. Learning needs many samples, because
+only one sample in three carries a signal: that is why online RL on a language model is expensive.
+\end{example}
+
+\section{Stage 1: supervised fine-tuning (SFT)}
+
+\paragraph{Loss.} Show the model the gold answer and minimize the \emph{cross-entropy}, the negative log-probability of
+each gold token:
+\begin{equation}
+L_{\text{SFT}}=-\sum_t \ln\pi_\theta(y_t^{\text{gold}}\mid x,y_{<t}^{\text{gold}}).
+\end{equation}
+\begin{reading}
+$\sum_t$: over the tokens of the gold answer (the prompt is masked out). $\ln\pi_\theta(y_t^{\text{gold}}\mid\dots)$: the
+log-probability the model gives to the correct next token when it is fed the correct previous tokens (``teacher
+forcing''). The minus sign turns ``make probabilities high'' into ``make the loss low''. If every gold token got
+probability 1, every term would be $\ln1=0$ and the loss would be 0.
+\end{reading}
+Only the answer tokens count; the prompt (the long schema) is masked out of the loss. With the slope formula above, the
+gradient with respect to the logits is simply $p-e_{\text{gold}}$, where $e_{\text{gold}}$ is a vector with a 1 at the
+gold token.
+
+\begin{example}[One SFT step]
+Before fine-tuning (zero-shot), suppose the logits at the sign are $(0.2,\;1.0,\;0.4)$.
+\[
+e^{0.2}=1.221,\; e^{1.0}=2.718,\; e^{0.4}=1.492,\; \text{sum}=5.432 \;\Rightarrow\; p=(0.2249,\;0.5005,\;0.2747).
+\]
+Loss: $-\ln0.2249=1.492$. Gradient: $p-e_{\texttt{>=}}=(0.2249-1,\;0.5005,\;0.2747)=(-0.7751,\;0.5005,\;0.2747)$.
+Step with $\eta=1$: $z=(0.2+0.7751,\;1.0-0.5005,\;0.4-0.2747)=(0.9751,\;0.4995,\;0.1253)$, so
+$p=(0.488,\;0.303,\;0.209)$ and the loss falls to $-\ln0.488=0.717$.
+\end{example}
+
+\paragraph{What SFT achieved in the assignment.} One epoch over 3{,}744 question--SQL pairs (234 optimizer steps, 37
+minutes on a T4) raised execution accuracy from 8.7\% to 42.7\%. SFT teaches the format (bare SQL, then stop), the
+schemas and the exact spellings of values. DPO can only re-rank answers the model already gives reasonable probability
+to, so SFT must come first.
+
+\begin{example}[After SFT]
+After training on all 3{,}744 examples, the model at our test question has logits $(1.0,\;1.5,\;0.0)$, i.e.\
+$p=(0.3315,\;0.5465,\;0.1220)$. It still prefers the wrong \texttt{>}: SFT never saw this exact question. This
+fine-tuned model becomes the \textbf{reference} $\pref$ for everything that follows.
+\end{example}
+
+% ================================================================ PART III
+\part{RLHF: learning from preferences}
+
+\section{Preferences instead of labels}
+
+Often we cannot write down the perfect answer, but we can say which of two answers is better. RLHF (reinforcement
+learning from human feedback; Ouyang et al., 2022, InstructGPT) learns from such \emph{preference pairs}
+$(x,\yw,\yl)$ with $\yw\succ\yl$. In the assignment the ``feedback'' comes from the database: an answer that returns
+the gold rows is preferred to one that does not. The classical pipeline is: (1) SFT; (2) train a \emph{reward model}
+on the pairs; (3) optimize the policy against the reward model with PPO, under a KL penalty.
+
+\section{The Bradley--Terry model}
+
+How do preferences relate to rewards? Bradley and Terry (1952) proposed: the probability that $\yw$ beats $\yl$
+depends only on the difference of their rewards, through the sigmoid:
+\begin{equation}
+P(\yw\succ\yl\mid x)=\sigma\big(r(x,\yw)-r(x,\yl)\big).
+\end{equation}
+Equal rewards give 50/50; a big difference gives near certainty. A reward model $r_\phi$ is trained by maximizing the
+probability of the observed preferences, i.e.\ minimizing
+\begin{equation}
+L_{\text{RM}}=-\ln\sigma\big(r_\phi(x,\yw)-r_\phi(x,\yl)\big).
+\end{equation}
+\begin{reading}
+$r_\phi$: the reward model, a network with parameters $\phi$ that outputs one number per answer.
+$r_\phi(x,\yw)-r_\phi(x,\yl)$: the score difference. $\sigma(\dots)$: the probability that the chosen answer wins
+(Bradley--Terry). $-\ln$: a large penalty when that probability is small. The loss is small when the chosen answer
+scores much higher.
+\end{reading}
+
+\begin{example}
+A reward model scores the chosen query 2.0 and the rejected one 0.5. Then $P(\yw\succ\yl)=\sigma(1.5)=0.818$ and the
+loss is $-\ln0.818=0.201$. If the scores were reversed, $\sigma(-1.5)=0.182$ and the loss would be $1.70$: the
+gradient would push the scores apart in the right direction.
+\end{example}
+
+\section{KL divergence: how far did the policy move?}
+
+\begin{equation}
+\KL(p\,\|\,q)=\sum_k p_k\ln\frac{p_k}{q_k}.
+\end{equation}
+It is 0 when $p=q$, positive otherwise, and not symmetric. In RLHF it measures how far the trained policy has moved
+from the reference model.
+
+\begin{example}
+A new policy $p=(0.5,\;0.4,\;0.1)$ against the reference $q=(0.3315,\;0.5465,\;0.1220)$:
+\[
+0.5\ln\tfrac{0.5}{0.3315}=0.5\cdot0.411=0.2055,\qquad 0.4\ln\tfrac{0.4}{0.5465}=0.4\cdot(-0.312)=-0.1249,
+\]
+\[
+0.1\ln\tfrac{0.1}{0.1220}=0.1\cdot(-0.199)=-0.0199,
+\]
+so $\KL=0.2055-0.1249-0.0199=0.0608$ nats. Individual terms can be negative; the total never is.
+\end{example}
+
+\section{The RLHF objective}
+
+RLHF does not simply maximize reward, because a policy that drifts far from the SFT model finds strange answers that
+fool the reward model (reward hacking) and forgets language. It maximizes reward minus a KL leash:
+\begin{equation}
+\max_{\pi}\; \mathbb E_{y\sim\pi}\big[r(x,y)\big]-\beta\,\KL\big(\pi(\cdot\mid x)\,\|\,\pref(\cdot\mid x)\big).
+\label{eq:rlhf}
+\end{equation}
+\begin{reading}
+$\max_\pi$: find the policy that makes the expression largest. $\mathbb E_{y\sim\pi}[r(x,y)]$: the average reward of its
+answers. $\KL(\pi(\cdot\mid x)\,\|\,\pref(\cdot\mid x))$: how far its distribution over all answers ($\cdot$ means
+``every possible answer'') is from the reference model. $\beta$: the price per nat of drift. In one sentence: get high
+reward, but pay for every step away from the SFT model.
+\end{reading}
+$\beta$ is the price of moving away from the reference.
+
+\begin{example}[Scoring three candidate policies with $\beta=1$]
+Reward $r=(1,0,0)$ (only \texttt{>=} is correct).
+\begin{center}\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+policy & $p(\texttt{>=},\texttt{>},\texttt{=})$ & $\mathbb E[r]$ & $\KL$ to $\pref$ & objective $\mathbb E[r]-\beta\KL$\\
+\midrule
+reference (SFT) & (0.3315, 0.5465, 0.1220) & 0.3315 & 0 & 0.3315\\
+a guess & (0.5, 0.4, 0.1) & 0.5000 & 0.0608 & 0.4392\\
+the optimum $\pi^*$ (next section) & (0.5741, 0.3482, 0.0777) & 0.5741 & 0.1233 & \textbf{0.4508}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Putting all probability on \texttt{>=} would give $\mathbb E[r]=1$ but $\KL=\ln(1/0.3315)=1.104$ and objective $-0.104$:
+too far from the reference.
+\end{example}
+
+\section{The exact solution of the RLHF objective}
+\label{sec:optimal}
+
+\paragraph{Derivation, step by step.} For one prompt, write $\pi(y)$ for the unknown probabilities. We maximize
+\[
+F(\pi)=\sum_y\pi(y)\,r(y)-\beta\sum_y\pi(y)\ln\frac{\pi(y)}{\pref(y)}\quad\text{subject to}\quad\sum_y\pi(y)=1 .
+\]
+Add a Lagrange multiplier $\lambda$ for the constraint and set the derivative with respect to each $\pi(y)$ to zero:
+\[
+r(y)-\beta\Big(\ln\frac{\pi(y)}{\pref(y)}+1\Big)-\lambda=0
+\;\Rightarrow\;
+\ln\frac{\pi(y)}{\pref(y)}=\frac{r(y)}{\beta}-\Big(1+\frac{\lambda}{\beta}\Big)
+\;\Rightarrow\;
+\pi(y)=\pref(y)\,e^{r(y)/\beta}\cdot\text{const}.
+\]
+The constant is fixed by $\sum_y\pi(y)=1$, giving
+\begin{equation}
+\pi^*(y\mid x)=\frac{1}{Z(x)}\,\pref(y\mid x)\,\exp\!\Big(\frac{r(x,y)}{\beta}\Big),\qquad
+Z(x)=\sum_y\pref(y\mid x)\,\exp\!\Big(\frac{r(x,y)}{\beta}\Big).
+\label{eq:optimal}
+\end{equation}
+\begin{reading}
+Read it right to left. $\pref(y\mid x)$: start from the reference probability of answer $y$.
+$\exp(r(x,y)/\beta)$: multiply it by a boost; a reward of 1 with $\beta=0.1$ multiplies by $e^{10}=22{,}026$, a reward of
+0 multiplies by $e^0=1$. $\frac{1}{Z(x)}$: divide by the total so the probabilities sum to 1. $Z(x)=\sum_y\dots$: the
+same boosted numbers summed over every possible answer.
+\end{reading}
+\emph{In words}: take the reference model and multiply each answer's probability by $e^{\text{reward}/\beta}$, then
+renormalize. Good answers are boosted, more strongly when $\beta$ is small.
+
+\begin{example}[The optimal policy for three values of $\beta$]
+Only the correct sign has reward 1, so only its weight changes: $0.3315\,e^{1/\beta}$. The wrong signs keep
+$0.5465$ and $0.1220$. Then divide by the sum $Z$:
+\begin{center}\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$\beta$ & weight of \texttt{>=} & $Z$ & $\pi^*(\texttt{>=},\texttt{>},\texttt{=})$ & $\mathbb E_{\pi^*}[r]$ &
+$\KL(\pi^*\|\pref)$\\
+\midrule
+1 & $0.3315\,e^{1}=0.9011$ & 1.5696 & (0.5741, 0.3482, 0.0777) & 0.574 & 0.123\\
+0.5 & $0.3315\,e^{2}=2.4495$ & 3.1180 & (0.7856, 0.1753, 0.0391) & 0.786 & 0.434\\
+0.1 & $0.3315\,e^{10}=7301.8$ & 7302.4 & (0.9999, 0.0001, 0.0000) & 1.000 & 1.103\\
+\bottomrule
+\end{tabular}
+\end{center}
+For $\beta=1$: $Z=0.9011+0.5465+0.1220=1.5696$ and $\pi^*(\texttt{>=})=0.9011/1.5696=0.5741$.
+A small $\beta$ (a loose leash) lets the policy commit to the rewarded answer; a large $\beta$ keeps it close to the
+reference. The assignment uses $\beta=0.1$.
+\end{example}
+
+\paragraph{Why not just use Eq.~\eqref{eq:optimal}?} $Z(x)$ sums over \emph{every possible answer}: with 151{,}936
+tokens and answers of 30 tokens, that is $151936^{30}$ terms. It cannot be computed. PPO avoids the formula and climbs
+towards $\pi^*$ by sampling. DPO avoids it with an algebraic trick.

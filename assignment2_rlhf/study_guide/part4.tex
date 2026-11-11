@@ -1,0 +1,176 @@
+\par
+% ================================================================ PART V
+\part{The assignment}
+
+\section{LoRA and QLoRA: training a big model on a free GPU}
+\label{sec:lora}
+
+\paragraph{LoRA.} A weight matrix $W\in\mathbb R^{d\times k}$ of the pretrained model is frozen. A low-rank update is
+learned instead (Hu et al., 2021):
+\begin{equation}
+W'=W+\frac{\alpha}{r}\,BA,\qquad B\in\mathbb R^{d\times r},\;A\in\mathbb R^{r\times k},\;r\ll d .
+\end{equation}
+\begin{reading}
+$W$: the original weight matrix, frozen. $BA$: the product of two thin matrices ($d\times r$ and $r\times k$), a
+$d\times k$ correction described by only $r(d+k)$ numbers (recap R7). $\frac{\alpha}{r}$: a fixed scale ($32/16=2$).
+$W'$: the weight the model actually uses. $r\ll d$: ``$r$ much smaller than $d$'' (16 vs 1024). At the start $B=0$, so
+$W'=W$.
+\end{reading}
+\begin{example}[Counting parameters]
+For a $1024\times1024$ matrix: full fine-tuning trains $1024\cdot1024=1{,}048{,}576$ numbers; LoRA with $r=16$ trains
+$16\cdot(1024+1024)=32{,}768$, i.e.\ 3.1\%. In the assignment, adapters on all 7 linear layers of all 28 blocks give
+10.1 million trainable parameters out of 606 million (1.67\%). The scale is $\alpha/r=32/16=2$.
+\end{example}
+\begin{keyidea}[Two consequences that explain DPO's numbers]
+(1) $B$ starts at zero, so $BA=0$ and the model at step 0 is exactly the starting model. In DPO that starting model is
+the SFT model, so $\pt=\pref$, both implicit rewards are 0 and the loss is $\ln2=0.693$. (2) The reference costs
+nothing: running the same network with the adapter switched off \emph{is} $\pref$.
+\end{keyidea}
+
+\paragraph{QLoRA.} The frozen $W$ is stored in 4 bits per number (Dettmers et al., 2023), in the NF4 format: 16 levels
+placed at the quantiles of a normal distribution, because pretrained weights are roughly normally distributed. Each
+block of weights is divided by its largest absolute value (the ``absmax''), rounded to the nearest level, and scaled
+back when used.
+\begin{example}[Quantizing one weight]
+Weight $0.37$ in a block with absmax $1.2$: $0.37/1.2=0.308$; the nearest NF4 level is $0.3379$; dequantized:
+$0.3379\cdot1.2=0.4055$, an error of $0.035$. Only the small LoRA matrices are trained in full precision, so the error
+of the frozen weights is compensated during fine-tuning.
+\end{example}
+
+\section{Where the preference pairs came from}
+
+The reward is computed by the environment, not by people:
+\begin{enumerate}
+\item an SFT model samples $k=4$ SQL answers per training question at temperature 0.8;
+\item each answer is executed; reward 1 if it returns the gold rows, 0 otherwise;
+\item every question with a wrong sample gives a pair: chosen $=$ gold SQL, rejected $=$ a wrong sample (preferably one
+that runs but returns different rows: the most convincing kind of mistake).
+\end{enumerate}
+The run used the course's 1{,}650 ready-made pairs (1{,}568 for training, 82 held out), sampled from a 1.7B SFT model.
+For our 0.6B model they are \emph{off-policy}: another model's mistakes. DPO is an offline method and can learn from any
+pairs; on-policy pairs from our own SFT model would target our model's mistakes better.
+
+\section{Measuring the result}
+
+\paragraph{Execution accuracy.} Generate greedily, run the predicted and the gold query on the database, count a hit if
+both return the same rows (order ignored, floats rounded to 2 decimals). Different SQL strings can be equivalent, so
+exact string match would be unfair.
+
+\begin{center}\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & qazaqstan & new DBs & independent, & independent, & \textbf{all}\\
+model & (201) & (400) & qazaqstan (80) & new DBs (80) & \textbf{(761)}\\
+\midrule
+Qwen3-0.6B, zero-shot & 5.0 & 11.2 & 6.2 & 7.5 & 8.7\\
++ SFT & 50.7 & 40.5 & 46.2 & 30.0 & 42.7\\
++ DPO + RPO & 53.2 & 44.8 & 48.8 & 31.2 & \textbf{46.0}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Is +3.3 points real? The sign test.} Compare the same 761 questions before and after DPO: 68 went from wrong
+to right, 43 from right to wrong, the rest did not change. If DPO did nothing, each of the $68+43=111$ changes would be
+a fix or a break with probability $\frac12$, like a coin. The number of breaks would follow a binomial distribution,
+and the chance of seeing 43 or fewer breaks (or, symmetrically, 43 or fewer fixes) is
+\begin{equation}
+p=2\sum_{i=0}^{43}\binom{111}{i}\Big(\frac12\Big)^{111}=0.022 .
+\end{equation}
+\begin{reading}
+$\binom{111}{i}(\frac12)^{111}$: the probability of exactly $i$ breaks among 111 changes if fixes and breaks were
+equally likely (binomial, recap R10). $\sum_{i=0}^{43}$: add up the cases with 43 or fewer breaks. $\times2$: also count
+the equally extreme case in the other direction (43 or fewer fixes). Result: a split this unbalanced would happen by
+chance only about 2 times in 100.
+\end{reading}
+$\binom{n}{i}$ (``$n$ choose $i$'') counts the ways to pick $i$ items out of $n$. Since $p<0.05$, the improvement is
+statistically significant. On any single test set the gain is within the noise.
+
+\section{Why DPO and not PPO or GRPO}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}
+\toprule
+ & PPO-RLHF & DPO (this assignment) & GRPO\\
+\midrule
+models in memory & policy, reference, reward model, value network & policy + reference (free with LoRA) & policy +
+reference\\
+sampling during training & yes (online) & no (fixed pairs) & yes, a group per question\\
+reward & learned reward model & implicit, from preferences & the execution reward directly\\
+cost & high, sensitive & low, stable & medium, many generations\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Where is the RL?} DPO optimizes exactly the KL-regularized reward objective of RLHF (Eq.~\eqref{eq:rlhf}): it
+solves it in closed form (Section~\ref{sec:optimal}) instead of approximately with PPO. The policy is a deep network,
+the actions are tokens, and the preference labels come from an environment reward (SQL execution). It is offline,
+preference-based policy optimization. GRPO (Shao et al., 2024) would be the natural next step: online, with the
+execution reward used directly and the average reward of a group of samples as the baseline.
+
+\section{The whole pipeline in one table}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXr@{}}
+\toprule
+stage & what happens & accuracy\\
+\midrule
+zero-shot & Qwen3-0.6B (instruct) with the schema in the prompt & 8.7\%\\
+SFT & cross-entropy on 3{,}744 gold queries, QLoRA $r=16$, lr $2\cdot10^{-4}$, 1 epoch, 37 min on a T4 & 42.7\%\\
+DPO + RPO & 1{,}568 execution-based pairs, $\beta=0.1$, $\alpha=1$, lr $5\cdot10^{-5}$, 1 epoch, 38 min; reference = SFT
+model & 46.0\%\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{Self-check questions (with short answers)}
+\addcontentsline{toc}{section}{Self-check questions}
+
+\begin{enumerate}
+\item \emph{Turn the logits (1.0, 1.5, 0.0) into probabilities.} Exponentials 2.718, 4.482 and 1; their sum is 8.200;
+dividing gives 0.3315, 0.5465 and 0.1220.
+\item \emph{Why do models use log-probabilities?} Products of many small numbers underflow; logs turn them into sums.
+\item \emph{What are the state, action and reward here?} Prompt + tokens so far; the next token; 1 if the executed SQL
+returns the gold rows, else 0, at the end of the answer.
+\item \emph{Why SFT before DPO?} DPO only re-ranks answers the model can already produce; zero-shot accuracy was 8.7\%.
+\item \emph{What is the Bradley--Terry model?} $P(\yw\succ\yl)=\sigma(r_w-r_l)$: preference probability from a reward
+difference.
+\item \emph{What does the KL term in RLHF do?} It keeps the policy close to the reference, preventing reward hacking and
+forgetting; $\beta$ sets its strength.
+\item \emph{Write the optimal policy of the RLHF objective.} $\pi^*\propto\pref\,e^{r/\beta}$; with $\beta=1$ and our
+example, $(0.574,0.348,0.078)$.
+\item \emph{Why can't we compute it directly?} The normalizer $Z(x)$ sums over all possible answers.
+\item \emph{How does DPO avoid $Z(x)$?} It appears equally in the rewards of both answers of a pair and cancels in their
+difference.
+\item \emph{What is the implicit reward?} $\hat r=\beta\ln(\pt/\pref)$.
+\item \emph{Why does DPO start at loss 0.693?} LoRA's $B=0$ makes $\pt=\pref$, so the margin is 0 and $-\ln\sigma(0)=\ln2$.
+\item \emph{What does $\beta$ do?} A small $\beta$ lets the policy move far from the reference (in our table, $\beta=0.1$
+puts 0.9999 on the correct sign); a large $\beta$ keeps it close.
+\item \emph{Why add the RPO term?} DPO can widen the gap by lowering both answers; the NLL of the chosen answer anchors
+it.
+\item \emph{Why are ``rewards/chosen'' negative in the logs?} The gold answers' log-probability fell slightly (1.2 nats),
+the mistakes' much more (6.0 nats); only the gap matters, and RPO limits the fall.
+\item \emph{Are the pairs on-policy?} No: they come from a 1.7B model; DPO, being offline, can still use them.
+\item \emph{Is the gain significant?} Yes overall: 68 fixed vs 43 broken, sign test $p=0.022$.
+\item \emph{What is LoRA's parameter saving for a $1024\times1024$ matrix with $r=16$?} 32{,}768 instead of 1{,}048{,}576
+(3.1\%).
+\item \emph{What would you do next?} On-policy pairs, a plain-DPO ablation and a $\beta$ sweep, GRPO with the execution
+reward, a bigger model.
+\end{enumerate}
+
+\section*{References}
+\addcontentsline{toc}{section}{References}
+\small\raggedright
+\begin{itemize}
+\item Bradley, Terry (1952). Rank analysis of incomplete block designs: the method of paired comparisons. Biometrika.
+\item Dettmers, Pagnoni, Holtzman, Zettlemoyer (2023). QLoRA: efficient finetuning of quantized LLMs. NeurIPS.
+\item Hu et al.\ (2021). LoRA: low-rank adaptation of large language models. ICLR 2022.
+\item Ouyang et al.\ (2022). Training language models to follow instructions with human feedback. NeurIPS.
+\item Pang et al.\ (2024). Iterative reasoning preference optimization. NeurIPS.
+\item Rafailov, Sharma, Mitchell, Ermon, Manning, Finn (2023). Direct preference optimization: your language model is
+secretly a reward model. NeurIPS.
+\item Schulman, Wolski, Dhariwal, Radford, Klimov (2017). Proximal policy optimization algorithms. arXiv:1707.06347.
+\item Shao et al.\ (2024). DeepSeekMath (GRPO). arXiv:2402.03300.
+\item Williams (1992). Simple statistical gradient-following algorithms for connectionist RL (REINFORCE). Machine
+Learning.
+\item Data and recipe: Rakhat M., \emph{LLM fine-tuning: Kazakh questions to SQL}, dataset RakhatM/kazakh-text-to-sql
+(Apache-2.0).
+\end{itemize}

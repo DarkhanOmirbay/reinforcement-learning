@@ -1,0 +1,200 @@
+\par
+% ================================================================ PART 0
+\part*{Part B\\[6pt] Math recap: everything you need before starting}
+
+This part is pure school mathematics, refreshed and aimed at what the rest of the guide uses. Each topic has a short
+explanation, a worked example (with the running example's numbers where possible) and a few questions to check
+yourself; answers are at the end of the part. If a topic feels familiar, skip it.
+
+\section*{R1. Fractions, decimals and percent}
+\addcontentsline{toc}{section}{R1. Fractions, decimals and percent}
+
+A probability can be written three ways: $\frac13\approx0.333\approx33.3\%$. To turn a decimal into a percent multiply
+by 100: $0.3315=33.15\%$. A \emph{ratio} compares two numbers by division: $\frac{0.4373}{0.3315}=1.319$ means ``1.319
+times as large'', i.e.\ 31.9\% larger. To \emph{normalize} a list means to divide every entry by the total so the list
+sums to 1: $(2,6)\rightarrow(\frac28,\frac68)=(0.25,0.75)$.
+
+\textbf{Check:} (a) write $0.0028$ as a percent; (b) normalize $(1,1,2)$.
+
+\section*{R2. Powers and the number $e$}
+\addcontentsline{toc}{section}{R2. Powers and the number e}
+
+\paragraph{Rules.} $a^m\cdot a^n=a^{m+n}$, $\;(a^m)^n=a^{mn}$, $\;a^0=1$, $\;a^{-n}=\frac1{a^n}$,
+$\;a^{1/2}=\sqrt a$. Examples: $2^{-1}=0.5$, $4^{0.5}=2$, $0.95^{13}=0.5133$ (a number below 1 shrinks when raised to a
+power: that is why long sentences have tiny probabilities).
+
+\paragraph{The number $e$.} $e=2.71828\ldots$ is the limit of $(1+\frac1n)^n$: for $n=1,2,10,100,1000$ this gives
+$2,\;2.25,\;2.594,\;2.705,\;2.717$. The function $\exp(z)=e^z$ is always positive, equals 1 at $z=0$, and grows very
+fast: $e^{1}=2.718$, $e^{2}=7.389$, $e^{10}=22026$; for negative $z$ it shrinks towards 0: $e^{-1}=0.368$. This is why
+softmax uses it: it turns any score, even a negative one, into a positive weight, and it magnifies differences.
+
+\textbf{Check:} (a) $e^{0}$; (b) $e^{1.5}\cdot e^{0.5}$ (use the rule, then the table above).
+
+\section*{R3. Functions and inverse functions}
+\addcontentsline{toc}{section}{R3. Functions and inverse functions}
+
+A function takes an input and returns an output, $f(x)=x^2$. Its \emph{inverse} $f^{-1}$ undoes it: if $f(x)=y$ then
+$f^{-1}(y)=x$. The pairs we use:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+function & inverse & check\\
+\midrule
+$\exp(z)$ & $\ln(y)$ & $\ln(e^{1.5})=1.5$\\
+sigmoid $\sigma(z)=\frac1{1+e^{-z}}$ & logit $\ln\frac{p}{1-p}$ & $\ln\frac{0.3315}{0.6685}=-0.701$ and $\sigma(-0.701)=0.3315$\\
+\bottomrule
+\end{tabular}
+\end{center}
+A function is \emph{increasing} if a larger input always gives a larger output; $\exp$, $\ln$ and $\sigma$ all are.
+That is why ``maximize a probability'' and ``maximize its logarithm'' give the same answer.
+
+\section*{R4. Logarithms}
+\addcontentsline{toc}{section}{R4. Logarithms}
+
+\paragraph{Definition.} $\ln y$ is the power you must raise $e$ to in order to get $y$: $\ln y=z\iff e^z=y$. It is only
+defined for $y>0$. Key values: $\ln1=0$ (because $e^0=1$), $\ln e=1$, and $\ln y<0$ whenever $0<y<1$. All
+log-probabilities are therefore negative or zero.
+
+\paragraph{The three rules} (all follow from the power rules in R2):
+\begin{equation*}
+\ln(ab)=\ln a+\ln b,\qquad \ln\frac ab=\ln a-\ln b,\qquad \ln(a^n)=n\ln a .
+\end{equation*}
+\begin{example}[The rules on our numbers]
+$\ln(0.5133\cdot0.3315)=\ln0.1702=-1.771$, and indeed $\ln0.5133+\ln0.3315=-0.667+(-1.104)=-1.771$.\\
+$\ln\frac{0.4373}{0.3315}=\ln1.319=0.277$, and indeed $\ln0.4373-\ln0.3315=-0.827-(-1.104)=0.277$.\\
+$\ln(0.95^{13})=13\ln0.95=13\cdot(-0.0513)=-0.667$.
+\end{example}
+
+\paragraph{Other bases.} $\log_{10}1000=3$ because $10^3=1000$. Any base converts to $\ln$: $\log_{10}y=\ln y/\ln10$
+($\ln10=2.303$). In machine learning ``$\log$'' almost always means $\ln$, and the unit of $\ln$-probabilities is the
+\emph{nat}.
+
+\textbf{Check:} (a) $\ln(e^{3})$; (b) is $\ln0.9$ positive or negative? (c) simplify $\ln\frac{p_\theta}{p_{\text{ref}}}$
+when $p_\theta=p_{\text{ref}}$.
+
+\section*{R5. Sum and product notation}
+\addcontentsline{toc}{section}{R5. Sum and product notation}
+
+$\sum_{t=1}^{3}t^2=1+4+9=14$: the index $t$ runs from the lower to the upper limit and the terms are added.
+$\prod_{t=1}^{3}t=1\cdot2\cdot3=6$: the same with multiplication. Two facts used constantly:
+\begin{equation*}
+\sum_t c\,a_t=c\sum_ta_t,\qquad \ln\prod_ta_t=\sum_t\ln a_t .
+\end{equation*}
+The second one turns the probability of a sentence (a product over tokens) into a log-probability (a sum over tokens).
+
+\textbf{Check:} write $\ln(0.9\cdot0.8\cdot0.5)$ as a sum and evaluate it.
+
+\section*{R6. Vectors}
+\addcontentsline{toc}{section}{R6. Vectors}
+
+A vector is a list of numbers. Two vectors of the running example are the logits and the probabilities:
+\[z=(1.0,\;1.5,\;0.0),\qquad p=(0.3315,\;0.5465,\;0.1220).\]
+\begin{itemize}
+\item \emph{Adding} and \emph{scaling} work entry by entry:
+\[(1.0,\;1.5,\;0)-5\cdot(-0.05,\;0.05,\;0)=(1.0+0.25,\;1.5-0.25,\;0)=(1.25,\;1.25,\;0).\]
+(This is exactly the first DPO step of Part IV.)
+\item The \emph{one-hot} vector $e_w$ has a 1 at position $w$ and 0 elsewhere: $e_{\texttt{>=}}=(1,0,0)$.
+\item The \emph{dot product} multiplies entries pairwise and adds:
+$p\cdot r=0.3315\cdot1+0.5465\cdot0+0.1220\cdot0=0.3315$. An expectation is a dot product of probabilities and values.
+\end{itemize}
+
+\textbf{Check:} compute $p-e_{\texttt{>=}}$ (this is the SFT gradient in Part II).
+
+\section*{R7. Matrices and why low rank saves numbers}
+\addcontentsline{toc}{section}{R7. Matrices and why low rank saves numbers}
+
+A matrix is a table of numbers with a \emph{shape} (rows $\times$ columns). A neural network layer multiplies its input
+vector by a weight matrix: row $i$ of the result is the dot product of row $i$ of the matrix with the input,
+\[
+\begin{pmatrix}1&2\\3&4\end{pmatrix}\begin{pmatrix}1\\1\end{pmatrix}=\begin{pmatrix}1+2\\3+4\end{pmatrix}
+=\begin{pmatrix}3\\7\end{pmatrix}.
+\]
+A $(d\times r)$ matrix times an $(r\times k)$ matrix gives a $(d\times k)$ matrix. When $r$ is small this product has
+\emph{low rank}: it is described by far fewer numbers than a full $(d\times k)$ matrix.
+\[
+\underbrace{\begin{pmatrix}1\\2\end{pmatrix}}_{B\;(2\times1)}\underbrace{\begin{pmatrix}3&4\end{pmatrix}}_{A\;(1\times2)}
+=\begin{pmatrix}3&4\\6&8\end{pmatrix}:\quad 4\text{ entries from }2+2\text{ numbers.}
+\]
+For a $1024\times1024$ layer and $r=16$: $16\cdot(1024+1024)=32{,}768$ numbers instead of $1{,}048{,}576$. That is the
+whole idea of LoRA (Part V).
+
+\textbf{Check:} what shape do you get from $(1024\times16)$ times $(16\times1024)$?
+
+\section*{R8. Derivatives, the chain rule and gradients}
+\addcontentsline{toc}{section}{R8. Derivatives, the chain rule and gradients}
+
+\paragraph{Derivative = slope.} $f'(x)$ tells how fast $f$ changes when $x$ changes a little:
+$f(x+h)\approx f(x)+h\,f'(x)$ for small $h$. Where $f$ has a minimum or maximum, the slope is 0.
+
+\paragraph{Rules we use.}
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+function & derivative\\
+\midrule
+$x^n$ & $n\,x^{n-1}$\\
+$e^x$ & $e^x$\\
+$\ln x$ & $1/x$\\
+$\sigma(x)$ & $\sigma(x)\,\sigma(-x)$\\
+$c\cdot f(x)$, $f+g$ & $c\cdot f'(x)$, $f'+g'$\\
+\emph{chain rule}: $f(g(x))$ & $f'(g(x))\cdot g'(x)$ (outer slope times inner slope)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{example}[Chain rule twice]
+(1) $L(w)=(w-3)^2$: outer $u^2\to2u$, inner $w-3\to1$, so $L'(w)=2(w-3)$.
+(2) $\frac{d}{dz}\ln\sigma(z)=\frac{1}{\sigma(z)}\cdot\sigma(z)\sigma(-z)=\sigma(-z)$. At $z=0$ this is $0.5$; a
+numerical check, $\frac{\ln\sigma(0.001)-\ln\sigma(-0.001)}{0.002}=0.500$, agrees. This derivative is the heart of the
+DPO gradient.
+\end{example}
+
+\paragraph{Partial derivatives and the gradient.} With several inputs, $\frac{\partial f}{\partial z_k}$ is the slope
+in direction $z_k$ while the others stay fixed. For $f(z_1,z_2)=z_1^2+3z_2$: $\frac{\partial f}{\partial z_1}=2z_1$,
+$\frac{\partial f}{\partial z_2}=3$. The \emph{gradient} $\nabla f$ collects all of them in a vector; it points in the
+direction of steepest increase, so gradient \emph{descent} steps against it.
+
+\begin{example}[Checking a gradient by nudging]
+Part II shows that $\frac{\partial\ln p_{\texttt{>=}}}{\partial z_k}=\ind[k=\texttt{>=}]-p_k$, i.e.\
+$(0.6685,\,-0.5465,\,-0.1220)$ at our logits. Nudge each logit by $0.01$ and recompute softmax: $\ln p_{\texttt{>=}}$
+changes by $+0.00667$, $-0.00548$ and $-0.00122$; the formula predicts $0.01\times$ the gradient $=+0.00669$,
+$-0.00547$, $-0.00122$. The formula is right.
+\end{example}
+
+\textbf{Check:} (a) derivative of $3x^2$; (b) derivative of $\ln(2x)$ by the chain rule.
+
+\section*{R9. Maximizing with a constraint (Lagrange multipliers)}
+\addcontentsline{toc}{section}{R9. Maximizing with a constraint}
+
+To maximize $f$ while keeping $g=0$ (for example ``probabilities sum to 1''), add the constraint with an unknown
+multiplier $\lambda$ and set all slopes to zero: $\frac{\partial}{\partial x}\big(f-\lambda g\big)=0$. Example:
+maximize $xy$ with $x+y=2$. Slopes of $xy-\lambda(x+y-2)$: $y-\lambda=0$ and $x-\lambda=0$, so $x=y$, and the
+constraint gives $x=y=1$ (product 1; try $0.9\cdot1.1=0.99$, smaller). Part III finds the optimal RLHF policy exactly
+this way.
+
+\section*{R10. Probability, combinations and the binomial}
+\addcontentsline{toc}{section}{R10. Probability, combinations and the binomial}
+
+\paragraph{Basics.} A distribution assigns probabilities that sum to 1. For independent events the probability of
+both is the product of their probabilities, $P(A\text{ and }B)=P(A)\,P(B)$. The expectation is the probability-weighted average (a dot product, R6).
+
+\paragraph{Counting.} ``$n$ choose $k$'', $\binom nk=\frac{n!}{k!\,(n-k)!}$, is the number of ways to choose $k$ items
+out of $n$ ($n!=1\cdot2\cdots n$). $\binom42=\frac{24}{2\cdot2}=6$.
+
+\paragraph{The binomial distribution.} The probability of exactly $k$ successes in $n$ independent tries with success
+probability $q$ is $\binom nk q^k(1-q)^{n-k}$. Four fair coins: $P(\text{exactly 2 heads})=6\cdot\frac1{16}=0.375$.
+The sign test in Part V uses this with $n=111$ and $q=\frac12$.
+
+\paragraph{p-value, in words.} Assume nothing changed (the ``null hypothesis''). The p-value is the probability of
+seeing a result at least as extreme as the one observed under that assumption. A small value (below 0.05 by
+convention) means ``unlikely to be chance''. It is \emph{not} the probability that the method works.
+
+\textbf{Check:} (a) $\binom52$; (b) the probability of 3 heads in 3 fair coin tosses.
+
+\section*{Answers to the checks}
+\addcontentsline{toc}{section}{Answers to the checks}
+\small
+R1: (a) 0.28\%; (b) $(0.25,0.25,0.5)$. R2: (a) 1; (b) $e^{2}=7.389$. R4: (a) 3; (b) negative ($-0.105$); (c) $\ln1=0$.
+R5: $\ln0.9+\ln0.8+\ln0.5=-0.105-0.223-0.693=-1.022$. R6: $(-0.6685,\;0.5465,\;0.1220)$. R7: $1024\times1024$.
+R8: (a) $6x$; (b) $\frac{1}{2x}\cdot2=\frac1x$. R10: (a) 10; (b) $\frac18=0.125$.
+\normalsize

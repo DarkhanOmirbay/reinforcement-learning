@@ -1,0 +1,71 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------------------------------------------------------------- packages
+\usepackage[margin=2.2cm,headheight=14pt]{geometry}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,longtable,tabularx,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,backgrounds}
+\usepackage[most]{tcolorbox}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{fancyhdr}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+
+% ---------------------------------------------------------------- colours and boxes
+\definecolor{ink}{HTML}{1F2933}
+\definecolor{accent}{HTML}{2A78D6}
+\definecolor{warm}{HTML}{EB6834}
+\definecolor{good}{HTML}{1BAF7A}
+\definecolor{soft}{HTML}{F3F6FA}
+\definecolor{required}{HTML}{DCEBFB}
+\color{ink}
+
+\newtcolorbox{keyidea}[1][Key idea]{enhanced,breakable,colback=accent!6,colframe=accent!80!black,
+  fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt,left=6pt,right=6pt}
+\newtcolorbox{cause}[1][Cause $\rightarrow$ effect]{enhanced,breakable,colback=good!7,colframe=good!70!black,
+  fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt,left=6pt,right=6pt}
+\newtcolorbox{pitfall}[1][Pitfall]{enhanced,breakable,colback=warm!7,colframe=warm!85!black,
+  fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt,left=6pt,right=6pt}
+\newtcolorbox{lecture}[1][Where this was in the lectures]{enhanced,breakable,colback=soft,colframe=ink!45,
+  fonttitle=\bfseries\small,title={#1},boxrule=0.4pt,arc=2pt,left=6pt,right=6pt,fontupper=\small}
+
+\titleformat{\section}{\Large\bfseries\color{accent!70!black}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+\titleformat{\part}[display]{\centering\Huge\bfseries\color{accent!70!black}}{\partname~\thepart}{0.4em}{}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small RLHF and DPO from zero}
+\fancyhead[R]{\small Assignment 2}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+
+% ---------------------------------------------------------------- macros
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\argmin}{\operatorname*{arg\,min}}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\done}{d}
+\newcommand{\targ}{\text{targ}}
+\usepackage{graphicx}
+\graphicspath{{../outputs/}}
+\newtcolorbox{example}[1][Running example]{enhanced,breakable,colback=warm!5,colframe=warm!70!black,
+  fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt,left=6pt,right=6pt}
+\newcommand{\pref}{\pi_{\text{ref}}}
+\newcommand{\pt}{\pi_\theta}
+\newcommand{\yw}{y_w}
+\newcommand{\yl}{y_l}
+\newcommand{\KL}{\mathrm{KL}}
+\newcommand{\ind}{\mathbb{1}}
+\newtcolorbox{reading}[1][How to read this formula]{enhanced,breakable,colback=accent!4,colframe=accent!55!black,
+  fonttitle=\bfseries\small,title={#1},boxrule=0.5pt,arc=2pt,left=6pt,right=6pt,fontupper=\small}

@@ -1,0 +1,20 @@
+{
+ "base": {
+  "test_hero": 0.04975124378109453,
+  "test_unseen": 0.1125,
+  "test_independent": 0.0625,
+  "test_unseen_independent": 0.075
+ },
+ "sft": {
+  "test_hero": 0.5074626865671642,
+  "test_unseen": 0.405,
+  "test_independent": 0.4625,
+  "test_unseen_independent": 0.3
+ },
+ "dpo": {
+  "test_hero": 0.5323383084577115,
+  "test_unseen": 0.4475,
+  "test_independent": 0.4875,
+  "test_unseen_independent": 0.3125
+ }
+}

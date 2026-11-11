@@ -1,0 +1,110 @@
+\par
+% ================================================================ PART I
+\part{Basic tools}
+
+\section{Probability in ten minutes}
+
+\paragraph{Probability.} A number between 0 and 1. A list of probabilities over all possible outcomes sums to 1:
+$p(\texttt{>=})+p(\texttt{>})+p(\texttt{=})=1$.
+
+\paragraph{Conditional probability.} $p(b\mid a)$ is the probability of $b$ once $a$ is known. A language model only
+ever answers conditional questions: ``which token comes next, \emph{given} everything so far''.
+
+\paragraph{The chain rule: a sentence is a product.} The probability of a whole answer is the product of the
+probabilities of its tokens, each given the earlier ones:
+\begin{equation}
+\pi(y\mid x)=\prod_{t=1}^{T}\pi(y_t\mid x,y_{<t}).
+\end{equation}
+\begin{reading}
+$\prod_{t=1}^{T}$: multiply over the positions $t=1,2,\dots,T$ of the answer ($T$ tokens).
+$\pi(y_t\mid x,y_{<t})$: the probability of the $t$-th token, given the prompt $x$ and all tokens before it.
+So: P(whole answer) $=$ P(token 1) $\times$ P(token 2 given token 1) $\times\cdots$. In logs the product becomes a sum
+(recap R4, R5).
+\end{reading}
+
+\paragraph{Expectation.} The average value of something when outcomes are drawn with their probabilities:
+$\mathbb E[r]=\sum_y \pi(y)\,r(y)$. For a fair die, $\mathbb E=\frac16(1+2+\dots+6)=3.5$.
+
+\begin{example}
+We will find below (Section~\ref{sec:softmax}) that the fine-tuned model puts probability $0.3315$ on \texttt{>=},
+$0.5465$ on \texttt{>} and $0.1220$ on \texttt{=}. The reward is 1 for the correct sign and 0 otherwise, so the
+expected reward is
+\[
+\mathbb E[r]=0.3315\cdot1+0.5465\cdot0+0.1220\cdot0=0.3315 .
+\]
+If we sample an answer, it is right one time in three. RL wants to raise this number.
+\end{example}
+
+\section{Logarithms and exponentials}
+
+\paragraph{The rules.} $\exp$ and $\ln$ undo each other: $\ln(e^z)=z$. The two rules we use all the time:
+\begin{equation}
+\ln(ab)=\ln a+\ln b,\qquad \ln\frac ab=\ln a-\ln b .
+\end{equation}
+\paragraph{Why models use logs.} A 20-token answer has probability like $0.9^{20}=0.12$, and longer answers get
+astronomically small numbers that computers round to zero. With logs the product becomes a sum of moderate numbers:
+$\ln(0.9^{20})=20\ln0.9=20\cdot(-0.105)=-2.1$. A log-probability is always $\le 0$; closer to 0 means more likely. Its
+unit is the \emph{nat}.
+
+\begin{example}
+Useful values: $\ln 0.3315=-1.104$, $\ln 0.5465=-0.604$, $\ln 0.1220=-2.104$, $\ln 0.5=-0.693$, $\ln 0.95=-0.0513$;
+$e^{0.5}=1.649$, $e^{1}=2.718$, $e^{1.5}=4.482$, $e^{2}=7.389$, $e^{10}=22026$.
+\end{example}
+
+\section{Softmax: from scores to probabilities}
+\label{sec:softmax}
+
+A network outputs one real number per possible token, the \emph{logit} $z_k$. Softmax turns logits into probabilities:
+\begin{equation}
+p_k=\frac{e^{z_k}}{\sum_j e^{z_j}} .
+\end{equation}
+Exponentials make every number positive; dividing by the sum makes them add up to 1; a larger logit gives a larger
+probability. Adding the same constant to every logit changes nothing.
+
+\begin{example}[Running example: softmax of the fine-tuned model]
+Logits $z=(1.0,\;1.5,\;0.0)$ for (\texttt{>=}, \texttt{>}, \texttt{=}).
+\[
+e^{1.0}=2.718,\quad e^{1.5}=4.482,\quad e^{0}=1.000,\qquad \text{sum}=8.200,
+\]
+\[
+p(\texttt{>=})=\frac{2.718}{8.200}=0.3315,\quad p(\texttt{>})=\frac{4.482}{8.200}=0.5465,\quad
+p(\texttt{=})=\frac{1}{8.200}=0.1220 .
+\]
+In the real model the same formula runs over 151{,}936 tokens.
+\end{example}
+
+\section{The sigmoid: a two-option softmax}
+
+\begin{equation}
+\sigma(z)=\frac{1}{1+e^{-z}} .
+\end{equation}
+$\sigma(0)=0.5$, $\sigma(2)=0.881$, $\sigma(-2)=0.119$, and always $\sigma(-z)=1-\sigma(z)$. It is the softmax of two
+options with logits $z$ and $0$. It turns a \emph{difference of scores} into a \emph{probability that the first option
+wins}, which is exactly how preferences will be modelled. Its derivative is $\sigma'(z)=\sigma(z)\,\sigma(-z)$, and
+$\frac{d}{dz}\ln\sigma(z)=\sigma(-z)$.
+
+\section{Learning: gradient descent}
+
+Learning means changing the parameters $\theta$ to make a \emph{loss} $L(\theta)$ (a number measuring how bad the
+model is) smaller. The gradient $\nabla_\theta L$ points uphill, so we step the other way:
+\begin{equation}
+\theta \leftarrow \theta-\eta\,\nabla_\theta L .
+\end{equation}
+
+\begin{example}[Gradient descent on one number]
+Loss $L(w)=(w-3)^2$, start at $w=0$, learning rate $\eta=0.25$. The slope is $L'(w)=2(w-3)$.
+\begin{center}\small
+\begin{tabular}{@{}cccc@{}}
+\toprule
+step & $w$ & $L(w)$ & slope $2(w-3)$\\
+\midrule
+0 & 0.000 & 9.000 & $-6.000$\\
+1 & 1.500 & 2.250 & $-3.000$\\
+2 & 2.250 & 0.563 & $-1.500$\\
+3 & 2.625 & 0.141 & $-0.750$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each step: $w_{\text{new}}=w-0.25\cdot\text{slope}$, e.g.\ $0-0.25\cdot(-6)=1.5$. The loss falls towards 0 at $w=3$.
+Training a language model is the same recipe with 10 million numbers instead of one.
+\end{example}

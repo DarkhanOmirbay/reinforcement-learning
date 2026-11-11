@@ -1,0 +1,191 @@
+\par
+% ================================================================ PART IV
+\part{DPO: RLHF without a reward model}
+
+\section{The trick: every policy hides a reward}
+
+\paragraph{Step 1: solve Eq.~\eqref{eq:optimal} for the reward.} Take logs of
+$\pi^*=\pref\,e^{r/\beta}/Z$ and rearrange:
+\begin{equation}
+r(x,y)=\beta\ln\frac{\pi^*(y\mid x)}{\pref(y\mid x)}+\beta\ln Z(x).
+\label{eq:reward}
+\end{equation}
+The reward is $\beta$ times the log of ``how much more likely the optimal policy makes $y$ than the reference does'',
+plus a term that depends on the prompt only.
+
+\begin{example}[Checking Eq.~\eqref{eq:reward} with numbers, $\beta=1$]
+From the optimal-policy table: $\pi^*=(0.5741,0.3482,0.0777)$, $\pref=(0.3315,0.5465,0.1220)$, $\ln Z=\ln1.5696=0.4508$.
+\[
+\beta\ln\frac{\pi^*}{\pref}=\big(\ln\tfrac{0.5741}{0.3315},\;\ln\tfrac{0.3482}{0.5465},\;\ln\tfrac{0.0777}{0.1220}\big)
+=(0.549,\;-0.451,\;-0.451),
+\]
+\[
+r-\beta\ln Z=(1-0.451,\;0-0.451,\;0-0.451)=(0.549,\;-0.451,\;-0.451).\quad\checkmark
+\]
+\end{example}
+
+\paragraph{Step 2: put it into Bradley--Terry.} Only the \emph{difference} of rewards enters
+$P(\yw\succ\yl)=\sigma(r(x,\yw)-r(x,\yl))$, and the unknown $\beta\ln Z(x)$ is the same for both answers to the same
+prompt, so it cancels:
+\begin{equation}
+r(x,\yw)-r(x,\yl)=\beta\ln\frac{\pi^*(\yw\mid x)}{\pref(\yw\mid x)}-\beta\ln\frac{\pi^*(\yl\mid x)}{\pref(\yl\mid x)} .
+\end{equation}
+
+\paragraph{Step 3: let the trainable model play the optimal policy.} Replace $\pi^*$ by $\pt$ and fit $\theta$ by
+maximum likelihood on the preference pairs. This is the DPO loss (Rafailov et al., 2023):
+\begin{equation}
+\boxed{\;L_{\text{DPO}}(\theta)=-\,\mathbb E_{(x,\yw,\yl)}\Big[\ln\sigma\Big(\beta\ln\frac{\pt(\yw\mid x)}{\pref(\yw\mid x)}
+-\beta\ln\frac{\pt(\yl\mid x)}{\pref(\yl\mid x)}\Big)\Big]\;}
+\end{equation}
+\begin{reading}
+Piece by piece, from the inside out:
+\begin{itemize}[leftmargin=1.2em]
+\item $\frac{\pt(\yw\mid x)}{\pref(\yw\mid x)}$: how many times more likely the trained model makes the good answer than
+the frozen SFT model does (exactly 1 at the start).
+\item $\beta\ln(\dots)$: the implicit reward of the good answer (0 at the start); the same expression for $\yl$ is the
+implicit reward of the bad answer.
+\item their difference: the margin $u$, ``how much more the good answer gained than the bad one''.
+\item $\sigma(u)$: the Bradley--Terry probability that the model prefers the good answer.
+\item $-\ln$: the loss is small when that probability is close to 1 ($0.693$ at the start, falling as the margin grows).
+\item $\mathbb E_{(x,\yw,\yl)}$: average over all preference pairs.
+\end{itemize}
+In one sentence: \emph{make the good answer gain more probability, relative to the SFT model, than the bad one.}
+\end{reading}
+\begin{keyidea}[What DPO buys]
+No reward model, no value network, no sampling during training: just a classification-like loss on fixed pairs, with
+two forward passes per answer (policy and reference). The quantity
+$\hat r_\theta(x,y)=\beta\ln\frac{\pt(y\mid x)}{\pref(y\mid x)}$ is the \emph{implicit reward}: ``your language model is
+secretly a reward model''.
+\end{keyidea}
+
+\section{DPO on the running example}
+
+\paragraph{The margin.} $u=\hat r_\theta(x,\yw)-\hat r_\theta(x,\yl)$, the loss is $-\ln\sigma(u)$. Because the 13
+shared prefix tokens have the same probability under $\pt$ and $\pref$ in our toy model, they cancel inside each ratio,
+and only the sign token remains: $\hat r(\yw)=\beta\ln\frac{p_\theta(\texttt{>=})}{p_{\text{ref}}(\texttt{>=})}$ and
+$\hat r(\yl)=\beta\ln\frac{p_\theta(\texttt{>})}{p_{\text{ref}}(\texttt{>})}$.
+
+\paragraph{The gradient, opened up.} With $w=$ \texttt{>=} and $l=$ \texttt{>}:
+\[
+\frac{\partial L}{\partial u}=-\sigma(-u),\qquad
+\frac{\partial u}{\partial z_k}=\beta\Big[(\ind[k=w]-p_k)-(\ind[k=l]-p_k)\Big]=\beta\big(\ind[k=w]-\ind[k=l]\big),
+\]
+\begin{equation}
+\frac{\partial L_{\text{DPO}}}{\partial z}=-\beta\,\sigma(-u)\,(e_w-e_l).
+\end{equation}
+The $p_k$ terms cancel: DPO pushes the chosen logit up and the rejected logit down by the same amount, and leaves the
+third token alone.
+
+\begin{example}[Step 0: why every DPO run starts at 0.693]
+At the start $\pt=\pref$, so both ratios are 1, both implicit rewards are $\beta\ln1=0$, the margin is $u=0$ and
+\[
+L=-\ln\sigma(0)=-\ln0.5=\ln2=0.6931 .
+\]
+The gradient is $-0.1\cdot\sigma(0)\cdot(1,-1,0)=(-0.05,\;+0.05,\;0)$. The real assignment run printed exactly this
+starting loss (Section~\ref{sec:lora} explains why the policy starts equal to the reference).
+\end{example}
+
+\begin{example}[Six DPO steps, $\beta=0.1$, learning rate $\eta=5$ on the logits]
+Each step: compute $p$ by softmax, $\hat r_w=0.1\ln\frac{p(\texttt{>=})}{0.3315}$, $\hat r_l=0.1\ln\frac{p(\texttt{>})}
+{0.5465}$, $u=\hat r_w-\hat r_l$, loss $-\ln\sigma(u)$, then $z\leftarrow z-5\cdot(-0.1\,\sigma(-u))(1,-1,0)$.
+\begin{center}\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+step & logits $z$ & $p(\texttt{>=},\texttt{>},\texttt{=})$ & $\hat r_w$ & $\hat r_l$ & margin $u$ & loss\\
+\midrule
+0 & (1.000, 1.500, 0) & (0.332, 0.547, 0.122) & 0.000 & 0.000 & 0.000 & 0.693\\
+1 & (1.250, 1.250, 0) & (0.437, 0.437, 0.125) & 0.028 & $-0.022$ & 0.050 & 0.669\\
+2 & (1.494, 1.006, 0) & (0.544, 0.334, 0.122) & 0.050 & $-0.049$ & 0.099 & 0.645\\
+3 & (1.731, 0.769, 0) & (0.642, 0.245, 0.114) & 0.066 & $-0.080$ & 0.146 & 0.623\\
+4 & (1.963, 0.537, 0) & (0.724, 0.174, 0.102) & 0.078 & $-0.115$ & 0.193 & 0.602\\
+5 & (2.189, 0.311, 0) & (0.791, 0.121, 0.089) & 0.087 & $-0.151$ & 0.238 & 0.581\\
+6 & (2.410, 0.090, 0) & (0.842, 0.083, 0.076) & 0.093 & $-0.189$ & 0.282 & 0.562\\
+\bottomrule
+\end{tabular}
+\end{center}
+Step 1 in detail: $z=(1.0+0.25,\;1.5-0.25,\;0)$; $e^{1.25}=3.490$, sum $=3.490+3.490+1=7.980$, so $p=(0.4373,0.4373,
+0.1253)$; $\hat r_w=0.1\ln(0.4373/0.3315)=0.1\cdot0.277=0.0277$; $\hat r_l=0.1\ln(0.4373/0.5465)=0.1\cdot(-0.223)=
+-0.0223$; $u=0.0500$; $\sigma(0.05)=0.5125$; loss $=-\ln0.5125=0.6685$.
+
+Read the table: from step 2 on, greedy decoding picks \texttt{>=}, so the generated query becomes correct. The
+margin grows, the loss falls slowly (it only reaches 0 at an infinite margin), and the KL to the reference after step 6
+is $0.59$ nats, held in check by $\beta$.
+\end{example}
+
+\section{The DPO gradient is a weighted policy gradient}
+
+For real models, with $\hat r_w,\hat r_l$ the implicit rewards,
+\begin{equation}
+\nabla_\theta L_{\text{DPO}}=-\beta\,\mathbb E\Big[\underbrace{\sigma(\hat r_l-\hat r_w)}_{\text{weight}}
+\big(\nabla_\theta\ln\pt(\yw\mid x)-\nabla_\theta\ln\pt(\yl\mid x)\big)\Big].
+\end{equation}
+\begin{reading}
+$\nabla_\theta L$: the direction to change the parameters. $\sigma(\hat r_l-\hat r_w)$: a weight between 0 and 1, large
+when the model still scores the bad answer higher. $\nabla\ln\pt(\yw)-\nabla\ln\pt(\yl)$: push the good answer up and
+the bad one down. $-\beta$: gradient descent goes against $\nabla L$, so the minus sign means the update moves
+\emph{along} ``good up, bad down''; $\beta$ scales the step.
+\end{reading}
+Compare with REINFORCE: it raises the log-probability of the good answer and lowers that of the bad one, like a policy
+gradient with advantage $+1$ and $-1$. The weight is large when the model ranks the pair the wrong way (in our example
+it starts at $\sigma(0)=0.5$ and falls to $\sigma(-0.282)=0.430$ by step 6): DPO works hardest on the pairs it still
+gets wrong.
+
+\section{RPO: anchoring the correct answer}
+
+\paragraph{The problem.} DPO only constrains the \emph{gap} between chosen and rejected. In a real network, the
+parameters are shared by all tokens and all answers, and the cheapest way to widen a gap is often to push \emph{both}
+log-probabilities down, the rejected one faster. The model then becomes less sure of the correct answers too. In the
+course this lowered greedy accuracy.
+
+\paragraph{The fix.} RPO (Pang et al., 2024) adds the SFT loss of the chosen answer:
+\begin{equation}
+L=L_{\text{DPO}}+\alpha\cdot\text{NLL}(\yw),\qquad \text{NLL}(\yw)=-\frac1{|\yw|}\sum_t\ln\pt(y_{w,t}\mid x,y_{w,<t}),
+\qquad\alpha=1 .
+\end{equation}
+\begin{reading}
+$L_{\text{DPO}}$: the DPO loss above. $\text{NLL}(\yw)$: the SFT loss of the good answer, averaged over its $|\yw|$
+tokens ($|\yw|$ means ``the number of tokens of $\yw$''). $\alpha$: how much weight this anchor gets (1 = as much as the
+DPO loss).
+\end{reading}
+
+\begin{example}[Three DPO + RPO steps, $\beta=0.1$, $\alpha=1$, $\eta=1$]
+The gradient is the DPO part plus the cross-entropy part $p-e_w$.
+\begin{center}\small
+\footnotesize
+\begin{tabular}{@{}c@{\hspace{5pt}}c@{\hspace{5pt}}c@{\hspace{5pt}}c@{\hspace{5pt}}c@{\hspace{5pt}}c@{\hspace{5pt}}c@{\hspace{5pt}}c@{}}
+\toprule
+step & logits $z$ & $p(\texttt{>=},\texttt{>},\texttt{=})$ & margin & DPO & NLL & total & gradient\\
+\midrule
+0 & (1.000, 1.500, 0.000) & (0.332, 0.547, 0.122) & 0.000 & 0.693 & 1.104 & 1.797 & $(-0.719,\,0.597,\,0.122)$\\
+1 & (1.719, 0.904, $-0.122$) & (0.625, 0.276, 0.099) & 0.132 & 0.630 & 0.471 & 1.100 & $(-0.422,\,0.323,\,0.099)$\\
+2 & (2.141, 0.580, $-0.221$) & (0.767, 0.161, 0.072) & 0.206 & 0.595 & 0.266 & 0.861 & $(-0.278,\,0.206,\,0.072)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Step 0 gradient: DPO part $(-0.05,0.05,0)$ + NLL part $(0.3315-1,\,0.5465,\,0.1220)=(-0.6685,0.5465,0.1220)$ =
+$(-0.7185,0.5965,0.1220)$. The NLL term pulls the correct token up directly; the DPO term still separates it from the
+specific mistake.
+\end{example}
+
+\section{What the real training curves mean}
+
+In the assignment, on 82 held-out pairs:
+\begin{center}\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+step & loss (DPO + NLL) & preference accuracy & margin & reward chosen & reward rejected\\
+\midrule
+0 & $0.693+$NLL & 0.50 & 0 & 0 & 0\\
+25 & 0.822 & 0.72 & 0.33 & $-0.14$ & $-0.46$\\
+50 & 0.780 & 0.82 & 0.40 & $-0.09$ & $-0.48$\\
+75 & 0.772 & 0.82 & 0.48 & $-0.12$ & $-0.60$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+\item \emph{Reward chosen/rejected} are the implicit rewards $\hat r=\beta\ln(\pt/\pref)$ averaged over pairs. Dividing by
+$\beta=0.1$ gives log-ratios in nats: at step 75 the gold answers lost 1.2 nats in total and the mistakes 6.0 nats.
+That is exactly the ``both go down, the rejected faster'' pattern that RPO keeps under control.
+\item \emph{Margin} $=$ chosen $-$ rejected $=-0.12-(-0.60)=0.48$.
+\item \emph{Preference accuracy} is the share of pairs with a positive margin: 82\% of unseen pairs are ranked correctly.
+\end{itemize}

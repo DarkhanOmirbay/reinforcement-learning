@@ -1,0 +1,113 @@
+% ================================================================ title
+\begin{titlepage}
+\centering
+\vspace*{2.4cm}
+{\Huge\bfseries RLHF and DPO from zero\par}
+\vspace{0.4cm}
+{\LARGE Teaching a language model to write correct SQL,\\ with every formula worked out on one example\par}
+\vspace{0.8cm}
+{\large A study guide for Assignment 2 (Deep RL for an LLM task)\par}
+\vspace{0.3cm}
+{\large Algorithms and Methods of Reinforcement Learning\par}
+\vspace{1.2cm}
+\begin{tcolorbox}[colback=soft,colframe=ink!40,width=\textwidth,arc=3pt,boxrule=0.5pt]
+\small\centering
+\textbf{The example that runs through the whole guide}\\[4pt]
+Question (in Kazakh): \emph{``Which administrative-centre cities have a population of at least 300 thousand?''}\\[4pt]
+{\footnotesize\texttt{chosen \ \ : SELECT name FROM cities WHERE is\_admin\_center = 1 AND population >= 300000}\\
+\texttt{rejected : SELECT name FROM cities WHERE is\_admin\_center = 1 AND population > \ 300000}}\\[4pt]
+The two answers differ in one token. Every formula in this guide is computed on that one token.
+\end{tcolorbox}
+\vfill
+{\large Prepared for Darkhan Omirbay\par}
+{\large November 2026\par}
+\vspace{0.5cm}
+\begin{minipage}{0.85\textwidth}\small\centering
+Companion to \texttt{DEFENSE.md} and the notebook \texttt{assignment2\_sft\_dpo.ipynb}. The task: Qwen3-0.6B learns
+to turn Kazakh questions into SQL with supervised fine-tuning (SFT) and then Direct Preference Optimization (DPO), the
+offline form of RLHF. Results: execution accuracy 8.7\% (zero-shot) $\rightarrow$ 42.7\% (SFT) $\rightarrow$ 46.0\%
+(DPO + RPO).
+\end{minipage}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ================================================================ how to read
+\section*{How to read this guide}
+\addcontentsline{toc}{section}{How to read this guide}
+
+The guide assumes nothing beyond school algebra. Every symbol is explained the first time it appears (and collected in
+Section~\ref{sec:symbols}). Every formula is followed by the same small example, computed digit by digit, so that you
+can check each step with a calculator.
+
+\begin{example}[The running example, in numbers]
+At the place where the comparison sign must be written, imagine the model chooses between only three tokens:
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+token & \texttt{>=} (correct) & \texttt{>} (wrong) & \texttt{=} (wrong)\\
+\midrule
+score (``logit'') of the fine-tuned model & 1.0 & 1.5 & 0.0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The model slightly prefers the wrong sign \texttt{>}. That is exactly the kind of mistake DPO fixed in the assignment.
+We will turn these three scores into probabilities, compute every loss, and train them step by step.
+\end{example}
+
+The road through the guide:
+\begin{enumerate}
+\item \textbf{Part A, the ideas in plain words}: NLP, large language models and RLHF, almost without formulas.
+\item \textbf{Part B, math recap}: fractions, powers, logarithms, sums, vectors, matrices, derivatives, probability; with
+exercises.
+\item \textbf{Part I, basic tools}: probability, logarithms, softmax, sigmoid, gradient descent.
+\item \textbf{Part II, the language model as an RL agent}: tokens, policies, rewards; SFT.
+\item \textbf{Part III, RLHF}: preferences, the Bradley--Terry model, KL divergence, the RLHF objective and its exact
+solution.
+\item \textbf{Part IV, DPO}: the derivation, the gradient, RPO, all on the running example.
+\item \textbf{Part V, the assignment}: LoRA and QLoRA, the data, the results, the statistics, defence questions.
+\end{enumerate}
+Every large formula is followed by a blue box \emph{``How to read this formula''} that takes it apart piece by piece in
+plain words.
+
+% ================================================================ symbols
+\section{Symbol dictionary}
+\label{sec:symbols}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Symbol & Meaning & Tiny example\\
+\midrule
+$x$ & the prompt: database schema + question & ``Which cities\dots''\\
+$y$ & an answer (a sequence of tokens) & \texttt{SELECT name \dots}\\
+$y_t$, $y_{<t}$ & the $t$-th token; all tokens before it & $y_3=$ \texttt{FROM}\\
+$y_w$, $y_l$ & the preferred (``winner'') and the worse (``loser'') answer of a pair & \texttt{>=} vs \texttt{>}\\
+$\theta$ & all trainable numbers of the model (``parameters'') & 10.1 million LoRA numbers\\
+$\pi_\theta(y\mid x)$ & the policy: probability that the model with parameters $\theta$ answers $y$ to $x$; the bar
+$\mid$ reads ``given'' & $0.17$\\
+$\pref$ & the reference policy: the frozen SFT model & --\\
+$\sum_i a_i$ & sum: $a_1+a_2+\dots$ & $\sum_{i=1}^{3} i = 6$\\
+$\prod_i a_i$ & product: $a_1\cdot a_2\cdots$ & $\prod_{i=1}^{3} i = 6$\\
+$e$, $\exp(z)$ & Euler's number $2.718\ldots$; $\exp(z)=e^z$ & $e^1=2.718$, $e^2=7.389$\\
+$\ln$ or $\log$ & natural logarithm, the inverse of $\exp$ & $\ln 2.718 = 1$, $\ln 0.5 = -0.693$\\
+$\sigma(z)$ & sigmoid: $1/(1+e^{-z})$, squashes any number into $(0,1)$ & $\sigma(0)=0.5$\\
+$\mathbb E[\,\cdot\,]$ & expectation: the probability-weighted average & $\mathbb E[\text{die}] = 3.5$\\
+$y\sim\pi$ & ``$y$ is sampled from $\pi$'' & --\\
+$\nabla_\theta L$ & gradient: the vector of slopes of $L$ with respect to each parameter & --\\
+$\partial L/\partial z$ & partial derivative: the slope with respect to one variable & --\\
+$\eta$ & learning rate: the step size of gradient descent & $0.5$\\
+$\beta$ & DPO/RLHF temperature: strength of the ``stay close to the reference'' leash & $0.1$\\
+$\alpha$ & weight of the RPO term (and, in LoRA, a scaling constant) & $1$\\
+$\KL(p\,\|\,q)$ & Kullback--Leibler divergence: how different distribution $p$ is from $q$ & $\ge 0$\\
+$\ind[\text{condition}]$ & indicator: 1 if the condition is true, else 0 & $\ind[3>2]=1$\\
+$y_w\succ y_l$ & ``$y_w$ is preferred to $y_l$'' & --\\
+$\propto$ & ``proportional to'' (equal up to a constant factor) & $2,4 \propto 1,2$\\
+$\arg\max_a f(a)$ & the $a$ that makes $f(a)$ largest & --\\
+$Z(x)$ & a normalizing constant that makes probabilities sum to 1 & --\\
+$\mathbb R^{d\times r}$ & a table (matrix) of real numbers with $d$ rows and $r$ columns & --\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
