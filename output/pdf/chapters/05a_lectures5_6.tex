@@ -1,0 +1,224 @@
+\chapter{Lectures 5--6: Monte Carlo, TD and eligibility traces}
+\label{ch:td}
+\source{\file{week3/Lecture 5-6.pdf}, all 24 PDF pages: pp. 2--11 (MC), 12--16 (TD and traces), 17--23 (SARSA and Q-learning), p. 24 (project task). \bookref{\S5.1, printed pp. 114--116 (PDF pp. 128--130); \S\S5.2--5.4, printed pp. 119--120 and 125 (PDF pp. 133--134 and 139); \S6.1, pp. 143--145 (PDF pp. 157--159); \S\S6.4--6.5, pp. 154--159 (PDF pp. 168--173); \S\S7.1--7.3, pp. 168--169, 172--173, 177--178 (PDF pp. 182--183, 186--187, 191--192)}.}
+
+\section{Learning objectives and the central comparison}
+You should be able to calculate first-visit and every-visit returns; update MC and TD estimates on the same episode; distinguish a target from an error; use eligibility traces across consecutive transitions; and compare SARSA with Q-learning. Prerequisites are discounted returns, incremental averages, expected values and terminal continuation from earlier chapters.
+
+Imagine estimating the payoff of a journey. You can wait until the journey ends and use the actual total. Or, after one move, you can combine the reward already observed with your current prediction for the remainder. These are the central choices behind MC and TD.
+
+\begin{definition}{Bootstrapping}
+Bootstrapping means using an existing value estimate as part of an update target. TD uses an estimated successor value; full-return Monte Carlo uses observed future rewards instead. Dynamic programming also bootstraps, even though it uses an exact model expectation.
+\end{definition}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lXXX}
+\toprule & Dynamic programming & Monte Carlo & TD(0)\\\midrule
+Needs transition model? & Yes for full backup & No & No\\
+Averages outcomes? & Exactly using model & Through sampled returns & Through sampled transitions\\
+Bootstraps? & Yes & No for full-return MC & Yes\\
+Waits for termination? & No sampled episode needed & Yes for complete episodic return & No\\
+Prediction target & $\E_\pi[R+\gamma V(S')\mid s]$ & $G_t$ & $R_{t+1}+\gamma V(S_{t+1})$\\\bottomrule
+\end{tabularx}
+\end{center}
+All three can evaluate the same fixed policy. Their estimates need not agree after a finite number of updates, but they do not define three different true values for that policy.
+
+\section{Monte Carlo prediction}
+\begin{definition}{Monte Carlo value estimation}
+Monte Carlo prediction estimates a policy's value by averaging complete returns following visits to a state (or state-action pair) in episodes generated under that policy. It needs no transition model and does not bootstrap from other value estimates.
+\end{definition}
+For $n$ selected visits to state $s$, with complete observed returns $g_1,\ldots,g_n$,
+\[
+V(s)=\frac1n\sum_{i=1}^n g_i.
+\]
+When a new return arrives, increment $N(s)$ and use
+\[
+V(s)\leftarrow V(s)+\frac{1}{N(s)}[G_t-V(s)].
+\]
+This is the same incremental-average derivation as the bandit chapter, with an episode return replacing a single reward. A constant-alpha alternative is
+\[
+V(s)\leftarrow V(s)+\alpha[G_t-V(s)].
+\]
+It is a recency-weighted estimate, not the exact arithmetic mean unless alpha has the appropriate count-dependent value.
+
+\begin{example}{MC prediction on the shared MDP, original practice}
+Under the reference uniform policy, suppose two complete observed episodes happen to be go--cash, then go--risk. With $\gamma=0.9$, their returns at $A$ are $3.6,-1.8$, and at $B$ are $4,-2$.
+
+From initial zeros, sample-average MC after episode 1 gives $V(A)=3.6,V(B)=4$. After episode 2, $N(A)=N(B)=2$:
+\[
+V(A)=3.6+\tfrac12(-1.8-3.6)=3.6-2.7=0.9,
+\]
+\[
+V(B)=4+\tfrac12(-2-4)=4-3=1.
+\]
+The estimate at $A$ is not yet its true uniform-policy value $1.45$: these two sampled episodes contain no safe action at $A$. A finite sample can be unrepresentative.
+
+With constant $\alpha=0.5$ instead, episode 1 gives $V(A)=1.8,V(B)=2$. Episode 2 gives $V(A)=1.8+0.5(-1.8-1.8)=0$ and $V(B)=2+0.5(-2-2)=0$. The same data produce a different estimator because the weights differ.
+\end{example}
+
+\section{First visit, every visit and the actual lecture example}
+\begin{definition}{First-visit versus every-visit MC}
+First-visit MC uses the return after the earliest occurrence of each state in each episode. Every-visit MC uses returns after every occurrence. For action values, replace ``state'' by ``state-action pair.'' Both average only their selected returns across episodes.
+\end{definition}
+The lecture's p. 8 has two episodes. It does not specify gamma there, so the following calculation explicitly assumes $\gamma=1$. The rewards and state sequences themselves are from the slide:
+\begin{align*}
+\text{Episode 1: }&A\xrightarrow{3}A\xrightarrow{2}B\xrightarrow{-4}A\xrightarrow{4}B\xrightarrow{-3}T,\\
+\text{Episode 2: }&B\xrightarrow{-2}A\xrightarrow{3}B\xrightarrow{-3}T.
+\end{align*}
+Work backward in episode 1: the final $B$ return is $-3$; preceding $A$ return is $4-3=1$; preceding $B$ return is $-4+1=-3$; preceding $A$ return is $2-3=-1$; initial $A$ return is $3-1=2$. Thus its time-ordered returns are $[2,-1,-3,1,-3]$. Episode 2 gives final $B:-3$, $A:3-3=0$, and initial $B:-2+0=-2$.
+
+For first visits, take $A:2$ and $B:-3$ from episode 1, and $B:-2$ and $A:0$ from episode 2:
+\[
+V_{\mathrm{first}}(A)=(2+0)/2=1,\qquad
+V_{\mathrm{first}}(B)=(-3-2)/2=-2.5.
+\]
+For every visit, collect $A:[2,-1,1,0]$ and $B:[-3,-3,-2,-3]$:
+\[
+V_{\mathrm{every}}(A)=(2-1+1+0)/4=0.5,
+\quad V_{\mathrm{every}}(B)=(-3-3-2-3)/4=-2.75.
+\]
+The denominators count returns included, not necessarily episodes. Different finite-sample estimates do not imply different underlying target values.
+
+\begin{warning}{Backward return calculation is not backward first-visit selection}
+It is efficient to calculate returns backward using $G\leftarrow r+\gamma G$. But the first encounter during a backward scan is the \emph{last} occurrence in chronological order. To implement first-visit MC, first compute every $G_t$, then scan forward with a visited set; alternatively update at $t$ only if $s_t$ does not appear in the prefix before $t$. This distinction matters in the supplied project code.
+\end{warning}
+The return expansion on lecture p. 3 has final exponent $T-1$ despite starting at time $t$. The correct final exponent is $T-t-1$. For an episode ending at $T=5$ and a visit at $t=3$, $G_3=R_4+\gamma R_5$, not $R_4+\gamma^4R_5$.
+
+\section{Monte Carlo control and adequate exploration}
+For control, maintain $Q(s,a)$, generate episodes with the current exploratory policy, average selected state-action returns, and improve the policy toward actions with higher estimates. State values alone cannot select actions without a model; Q-values directly compare first actions.
+
+\begin{example}{One MC control improvement, original practice}
+Initialize the shared MDP's Q table to zero. One go--cash episode gives returns $G(A,\mathrm{go})=3.6$ and $G(B,\mathrm{cash})=4$. Their first sample-average updates give those values; unvisited actions remain zero. An epsilon-greedy improvement with $\varepsilon=0.2$ over two actions assigns $0.9$ to go at $A$ and $0.1$ to safe, and $0.9$ to cash at $B$ and $0.1$ to risk. The unobserved safe action is not truly worth zero; it still needs observations.
+\end{example}
+\emph{Exploring starts} give every relevant state-action pair positive probability of beginning an episode. \emph{Epsilon-soft} behavior assigns at least $\varepsilon/|\mathcal A(s)|$ to every action at a visited state. This does not alone prove that every state is reachable and visited infinitely often.
+
+\emph{GLIE} means greedy in the limit with infinite exploration: every relevant pair continues to be sampled infinitely often while the behavior becomes greedy. An epsilon schedule with a positive floor is not greedy in the limit. Decreasing epsilon by itself also does not prove infinite visitation; reachability, schedule and episode structure matter. These distinctions qualify informal convergence claims in the slides and notes.
+
+\section{TD(0): learn after one transition}
+\begin{definition}{TD(0) state-value prediction}
+TD(0) evaluates a policy using the reward and next-state estimate from each sampled transition. Its target and signed error are
+\[
+y_t=R_{t+1}+\gamma(1-d_t)V(S_{t+1}),\qquad
+\delta_t=y_t-V(S_t),
+\]
+and its update is $V(S_t)\leftarrow V(S_t)+\alpha\delta_t$.
+\end{definition}
+The policy generates the sampled action, even though no action appears in the state-value update. $d_t=1$ means true termination; the reward is still included. TD(0) predicts state values; it is not the Q-learning control algorithm.
+
+\begin{example}{MC and TD on the identical shared-MDP episode}
+Initialize $V(A)=V(B)=0$, $\alpha=0.5$, $\gamma=0.9$, and observe $A\xrightarrow{\mathrm{go},0}B\xrightarrow{\mathrm{cash},4}T$.
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule TD transition & Old $V$ & Target & Error & Increment & New $V$\\\midrule
+$A\to B$ &0&$0+0.9(0)=0$&0&0&0\\
+$B\to T$ &0&4&4&2&2\\\bottomrule
+\end{tabular}\end{center}
+After the episode, constant-alpha MC would instead use complete returns: at $A$, target $3.6$, error $3.6$, increment $1.8$, new value $1.8$; at $B$, target $4$, increment $2$, new value $2$.
+
+On a second identical episode, TD at $A$ now uses target $0.9(2)=1.8$ and changes to $0+0.5(1.8)=0.9$; TD at $B$ changes to $2+0.5(4-2)=3$. MC had access to the final reward immediately when processing the completed first episode. One-step online TD needs later visits to propagate that information back.
+\end{example}
+MC full-return targets avoid dependence on inaccurate successor values but can vary strongly across long noisy trajectories. TD targets often have lower variance but can be biased by current value errors. This is a useful tendency, not a guarantee that TD always outperforms MC or produces larger values. A low prediction error on one transition is not proof the whole value function is accurate.
+
+\section{More than one step: n-step and lambda returns}
+For $n<T-t$, an $n$-step return uses $n$ observed rewards, then bootstraps:
+\[
+G_t^{(n)}=\sum_{k=0}^{n-1}\gamma^kR_{t+k+1}+\gamma^n V(S_{t+n}).
+\]
+If the episode terminates within those $n$ steps, stop the sum at termination and use zero continuation. Longer returns use more observed evidence and postpone dependence on an estimate.
+
+\begin{example}{One-step, two-step and full returns, original practice}
+In a separate three-transition chain $C\to D\to E\to T$, observed rewards are $1,2,3$. Set $\gamma=0.9$ and hold estimates $V(D)=4,V(E)=5$ fixed for this calculation.
+\begin{align*}
+G_0^{(1)}&=1+0.9(4)=4.6,\\
+G_0^{(2)}&=1+0.9(2)+0.9^2(5)=1+1.8+4.05=6.85,\\
+G_0&=1+0.9(2)+0.9^2(3)=1+1.8+2.43=5.23.
+\end{align*}
+A longer backup is not automatically numerically larger or smaller; the values depend on both observations and current predictions.
+\end{example}
+
+The forward-view lambda return averages different backup lengths. Let $h=T-t$ be the remaining number of transitions. With fixed value estimates for the forward-view comparison,
+\[
+G_t^\lambda=(1-\lambda)\sum_{n=1}^{h-1}\lambda^{n-1}G_t^{(n)}
++\lambda^{h-1}G_t,\qquad0\leq\lambda\leq1.
+\]
+The book calls this $L_t$; the guide writes $G_t^\lambda$. The last term contains all the remaining weight after termination. Lambda $0$ gives the one-step target; lambda $1$ gives the complete episodic return (with the usual endpoint interpretation when $h=1$).
+
+For the three-step example and $\lambda=0.5$, weights are $0.5,0.25,0.25$, summing to one. Thus
+\[
+G_0^{0.5}=0.5(4.6)+0.25(6.85)+0.25(5.23)
+=2.3+1.7125+1.3075=5.32.
+\]
+If the old value at $C$ is $2$ and alpha is $0.1$, the forward-view update would be $2+0.1(5.32-2)=2.332$. Gamma discounts reward timing; lambda chooses how strongly different backup lengths contribute; alpha sets update size.
+
+\section{Backward TD(lambda): eligibility traces}
+\begin{definition}{Eligibility trace}
+An eligibility trace records how recently and how often a state has been visited, so the current TD error can update earlier states as well as the current one. For accumulating traces,
+\[
+e_t(s)=\gamma\lambda e_{t-1}(s)+\ind\{s=S_t\},\qquad
+V(s)\leftarrow V(s)+\alpha\delta_t e_t(s)\quad\text{for all }s.
+\]
+Initialize all traces to zero at each episode start. Compute the TD error from the pre-update values.
+\end{definition}
+The indicator is $1$ when $s$ is the current state and $0$ otherwise. A recent state carries more eligibility than one visited long ago. Lecture p. 16 implements an equivalent order: add one to the current trace, update all values, then decay every trace by $\gamma\lambda$ for the next transition. Do not decay twice by combining these conventions.
+
+\begin{example}{Two consecutive trace updates in the shared MDP}
+Reset all values and traces to zero; use $\gamma=0.9$, $\lambda=0.8$, $\alpha=0.5$, and the go--cash episode. On $A\to B$ with reward $0$, $\delta_0=0+0.9(0)-0=0$, and $e_0(A)=1,e_0(B)=0$. The value changes are zero.
+
+On $B\to T$ with reward $4$, first decay old traces and add the new visit:
+\[
+e_1(A)=0.9(0.8)(1)=0.72,\qquad e_1(B)=0+1=1.
+\]
+The error is $4+0-0=4$. Both values update:
+\[
+V(A)=0+0.5(4)(0.72)=1.44,\qquad
+V(B)=0+0.5(4)(1)=2.
+\]
+The terminal reward reaches the earlier state during the same episode. Traces are reset before the next episode so credit does not leak across unrelated episodes.
+\end{example}
+If the same state is visited twice in a row and $\gamma\lambda=0.72$, its accumulating trace is $1$ then $0.72(1)+1=1.72$. Replacing traces instead reset the currently visited state to $1$. The lecture also names a Dutch trace: in its post-update-decay convention, the current trace changes as $e\leftarrow(1-\alpha)e+1$. If the stored decayed trace is $0.72$ and alpha is $0.1$, this gives $0.9(0.72)+1=1.648$. These are distinct trace rules, not interchangeable labels.
+
+\begin{warning}{Two corrections to trace formulas}
+Lecture p. 15 omits gamma in the continuation inside its value update. The consistent error, also shown on p. 16, is $\delta=R+\gamma V(S')-V(S)$. The forward-view notation on p. 15 is incomplete; the explicitly defined $n$-step and lambda returns above replace it. Ordinary online accumulating-trace TD(lambda) is not exactly the fixed-value forward-view algorithm at arbitrary finite step sizes; exact equivalences require the appropriate offline or true-online formulation. Merely changing a trace line to ``Dutch'' does not by itself implement all true-online corrections.
+\end{warning}
+
+\section{SARSA, Q-learning and on/off-policy control}
+\begin{definition}{On-policy and off-policy}
+An on-policy method learns about the policy that generates its behavior. An off-policy method learns about a target policy that may differ from the behavior policy generating its data. The distinction concerns behavior versus learning target, not whether random actions occur.
+\end{definition}
+SARSA uses the actual next behavior action:
+\[
+\delta_t^{\mathrm{SARSA}}=R_{t+1}+\gamma(1-d_t)Q(S_{t+1},A_{t+1})-Q(S_t,A_t).
+\]
+Q-learning uses a greedy continuation:
+\[
+\delta_t^{Q}=R_{t+1}+\gamma(1-d_t)\max_{a'}Q(S_{t+1},a')-Q(S_t,A_t).
+\]
+Both then use $Q(S_t,A_t)\leftarrow Q(S_t,A_t)+\alpha\delta_t$. SARSA's name is the sequence State--Action--Reward--State--Action. At a true terminal next state there is no next decision, and both targets reduce to the observed reward.
+
+\begin{example}{Quantify the effect of exploration risk, original practice}
+Assume a nonterminal transition gives $r=-1$, old $Q(s,a)=2$, next Q-values $(4,-2)$, $\gamma=0.9$ and $\alpha=0.1$. Epsilon-greedy behavior with $\varepsilon=0.2$ over two actions assigns probabilities $(0.9,0.1)$. On this transition it happens to choose the second action.
+
+SARSA target: $-1+0.9(-2)=-2.8$. Error: $-2.8-2=-4.8$. Update: $0.1(-4.8)=-0.48$. New value: $1.52$.
+
+Q-learning target: $-1+0.9(4)=2.6$. Error: $2.6-2=0.6$. Update: $0.06$. New value: $2.06$.
+
+Averaged over the behavior's next action, the SARSA continuation would be $0.9(4)+0.1(-2)=3.4$, so its expected one-step target here is $-1+0.9(3.4)=2.06$. This is an expectation used for comparison, not the sampled SARSA target $-2.8$ on the observed step.
+\end{example}
+In a cliff-like task, the exploratory behavior can accidentally select dangerous actions near the edge. SARSA includes this behavior in its target and can favor a safer route during exploration. Q-learning learns a greedy target policy while its behavior may still make exploratory mistakes. The lecture's table describing SARSA as merely ``near optimal'' and Q-learning as always ``optimal'' is too absolute: both need appropriate assumptions for convergence, and finite-run online performance is a separate question.
+
+\practiceheading
+\begin{enumerate}
+\item An episode is $A\xrightarrow{1}B\xrightarrow{2}A\xrightarrow{3}T$. With $\gamma=0.5$, compute first- and every-visit estimates for $A$ from this one episode.
+\item With $V(s)=2,V(s')=5,r=-1,\gamma=0.9,\alpha=0.2$, calculate a TD(0) update. What changes if $s'$ is terminal?
+\item With gamma $0.9$, lambda $0.5$ and previous traces $e(A)=1,e(B)=0.2$, compute new accumulating traces when the current state is $B$. If $\delta=2,\alpha=0.1$, give both value increments.
+\item Does epsilon $\max(0.01,0.99^n)$ make a policy greedy in the limit?
+\end{enumerate}
+\solutionsheading
+\begin{enumerate}
+\item Backward returns: last $A$ has $3$; $B$ has $2+0.5(3)=3.5$; first $A$ has $1+0.5(3.5)=2.75$. First-visit $V(A)=2.75$; every-visit $V(A)=(2.75+3)/2=2.875$.
+\item Target $-1+0.9(5)=3.5$, error $1.5$, increment $0.3$, new value $2.3$. At termination, target $-1$, error $-3$, increment $-0.6$, new value $1.4$.
+\item $e_t(A)=0.45(1)=0.45$; $e_t(B)=0.45(0.2)+1=1.09$. Increments are $0.1(2)(0.45)=0.09$ and $0.1(2)(1.09)=0.218$.
+\item No. Its limiting exploration probability is $0.01$, so nongreedy actions retain positive probability when there is a unique greedy action.
+\end{enumerate}
+\begin{recap}
+MC target: complete return $G_t$. TD(0) target: $R_{t+1}+\gamma V(S_{t+1})$. TD error: target minus current prediction. Accumulating traces: $e_t=\gamma\lambda e_{t-1}+\ind\{s=S_t\}$, update all values by $\alpha\delta_t e_t$. SARSA uses the next sampled action; Q-learning uses the maximum next action value. Terminal continuation is zero in every case.
+\end{recap}

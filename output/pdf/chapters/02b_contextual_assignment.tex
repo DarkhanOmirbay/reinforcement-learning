@@ -1,0 +1,274 @@
+\Needspace{13\baselineskip}
+\section{HW1: when the best arm depends on the user and the time}
+\label{sec:contextual}
+\source{\file{week2/HW1.pdf}, all eight PDF pages: task specification pp. 1--3, optional extensions p. 4, numerical scaffold pp. 4--6, illustrative plots pp. 7--8. \file{week2/practical_task_2.ipynb}, all cells 0--25 (zero-based); \file{week2/report_practical_task_2.md}.}
+
+This assignment extends the preceding bandit chapter in two directions. A content platform observes features of the current visitor before recommending one of ten items. Different visitors may prefer different items. Preferences also change over time, so an estimate based on old clicks may become misleading. You should be able to distinguish these two difficulties, calculate a contextual prediction and uncertainty score, explain the code's matrix updates, and interpret the experiment without overstating its evidence.
+
+\begin{definition}{Contextual and non-stationary bandits}
+A contextual bandit observes a feature vector $x_t$ before choosing $A_t$, and the expected immediate reward depends on both $x_t$ and the chosen arm. Non-stationarity means that this reward relationship also changes with time. In the assignment,
+\[
+P(R_t=1\mid A_t=a,x_t)=f_a(x_t,t).
+\]
+\end{definition}
+The context describes the decision situation; here the action does not control the next visitor's features. This differs from navigation, where an action changes the next physical state. A contextual bandit still receives only the chosen item's reward, not the rewards that the other nine items would have produced. The algorithm knows $x_t$, its own estimates and earlier observations. The simulator knows the hidden functions $f_a$; the algorithm does not.
+
+\subsection{Task 1: construct the changing reward generator}
+The main task requires $20{,}000$ decisions with a sudden change at $t=10{,}000$. The later clarification illustrates a separate $10{,}000$-step simulation with a change at $5{,}000$; it does not override the main requirement. The notebook follows the main setting. It uses $K=10$ arms, five raw features, and contexts sampled uniformly from $[-1,1]^5$. The handout's illustrative generator uses $[0,1]^5$ and explicitly allows scaling.
+
+Each arm has six hidden parameters, because an intercept is included:
+\begin{align}
+\theta_a(t)&=(\theta_{a0}(t),\theta_{a1}(t),\ldots,\theta_{a5}(t))^T,\\
+z_a(x,t)&=\theta_{a0}(t)+\sum_{i=1}^{5}\theta_{ai}(t)x_i,\\
+f_a(x,t)&=\sigma(z_a)=\frac{1}{1+e^{-z_a}},\qquad
+R_t\sim\operatorname{Bernoulli}(f_{A_t}(x_t,t)).
+\end{align}
+The superscript $T$ means transpose: it changes a row of entries into a column, or conversely. The index $a$ identifies an arm; $i$ identifies a feature. The intercept $\theta_{a0}$ supplies a baseline score even if all features are zero. The sigmoid $\sigma$ maps any real score to a valid probability between zero and one. A Bernoulli reward equals $1$ with probability $p$ and $0$ with probability $1-p$, so $\E[R]=1p+0(1-p)=p$.
+
+\begin{example}{The notebook's actual seed-1 context}
+Cell 5 prints the context
+\[
+x\approx(-0.985816,\ 0.291442,\ 0.439819,\ 0.671138,\ -0.436244).
+\]
+Re-instantiating the notebook's environment with its specified seed $1$ gives, for Python arm $5$ (the sixth arm),
+\[
+\theta_5\approx(2.117839,-1.112021,-0.377605,2.042772,0.646703,0.663063).
+\]
+These are reconstructed simulator parameters for the saved example, not new assignment constants. Multiplying each slope by its feature gives
+\begin{align*}
+z_5&\approx 2.117839+1.096248-0.110050\\
+&\hspace{12mm}+0.898449+0.434027-0.289258\\
+&=4.147255,\\
+p_5&=\frac{1}{1+e^{-4.147255}}\approx0.984438.
+\end{align*}
+Thus the expected binary reward is $0.984438$, matching the saved rounded probability $0.984$. One observed reward is still either $0$ or $1$; a high probability does not guarantee a click. The other saved probabilities are approximately
+\[
+(0.371,0.251,0.426,0.446,0.262,0.984,0.664,0.754,0.540,0.816).
+\]
+An oracle that knew these numbers would choose arm $5$ for this context. A learning agent cannot inspect them when choosing.
+\end{example}
+
+Initially, every parameter is drawn from a standard normal distribution, with mean zero and standard deviation one. In sudden-shift mode the entire parameter matrix is independently redrawn at step $10{,}000$. In drift mode the update is
+\[
+\theta_a(t+1)=\theta_a(t)+\eta_{a,t},\qquad
+\eta_{a,t}\sim\mathcal N(0,0.01^2 I_6).
+\]
+$I_6$ is the $6\times6$ identity matrix: ones on its diagonal and zeros elsewhere. Here $0.01$ is the standard deviation of each parameter perturbation, not a learning rate.
+
+\begin{example}{A drift step, original practice}
+Suppose an intercept is $0.20$ and its sampled perturbation is $-0.006$. Its next value is $0.20-0.006=0.194$. A slope of $0.70$ with perturbation $0.012$ becomes $0.712$. These are possible sampled changes under the stated noise model; the mean change is zero, but an individual change is not usually zero. A sudden reset instead discards the old parameter and draws a new one, so it need not remain close to $0.20$ or $0.70$.
+\end{example}
+
+\subsection{Prerequisite: the small amount of linear algebra needed}
+The learner augments the observed features with a constant:
+\[
+\phi(x)=(1,x_1,x_2,x_3,x_4,x_5)^T.
+\]
+A dot product $\phi^T\theta=\sum_{i=0}^{5}\phi_i\theta_i$ multiplies corresponding entries and adds them. An outer product $\phi\phi^T$ makes a matrix whose entry $(i,j)$ is $\phi_i\phi_j$. For a two-entry illustration $u=(1,2)^T$,
+\[
+u^Tu=1^2+2^2=5,
+\qquad uu^T=\begin{pmatrix}1&2\\2&4\end{pmatrix}.
+\]
+The first result is one number; the second is a matrix. This difference explains why the code uses \file{np.outer} when updating the design matrix.
+
+\subsection{Task 2: learn a linear reward model for each arm}
+The notebook fits a linear prediction $\widehat m_a(x)=\phi(x)^T\widehat\theta_a$ directly to the observed zero/one rewards. It does not fit the simulator's sigmoid function. For arm $a$, let $D_a$ have one row $\phi(x)^T$ per observation of that arm, and let $r_a$ contain the corresponding observed rewards. Ridge regression minimizes
+\[
+L(\theta)=\|D_a\theta-r_a\|^2+\lambda\|\theta\|^2,
+\qquad \lambda>0.
+\]
+The squared norm adds squared entries: prediction errors are penalized, and the second term discourages very large coefficients. The parameter $\lambda$ controls this regularization, which stabilizes fitting when little data is available. The notebook sets $\lambda=1$ and also regularizes the intercept.
+
+To obtain the fitted coefficients, expand the squared error and set its gradient (the vector of derivatives) to zero:
+\begin{align*}
+\nabla_\theta L
+&=2D_a^TD_a\theta-2D_a^Tr_a+2\lambda\theta=0,\\
+(D_a^TD_a+\lambda I)\widehat\theta_a&=D_a^Tr_a.
+\end{align*}
+Writing $A_a=D_a^TD_a+\lambda I$ and $b_a=D_a^Tr_a$ gives
+\[
+A_a\widehat\theta_a=b_a,\qquad \widehat\theta_a=A_a^{-1}b_a.
+\]
+The inverse notation expresses the solution; numerically, solving the linear system directly is usually preferable to forming an inverse. Positive $\lambda$ makes $A_a$ invertible. Each new row contributes one outer product and one reward-weighted feature vector:
+\[
+A_a\leftarrow A_a+\phi\phi^T,
+\qquad b_a\leftarrow b_a+r\phi.
+\]
+Only the selected arm is updated. These operations summarize all its data, so the algorithm need not store every earlier example. With no observations, $A_a=\lambda I_6$ and $b_a=0$.
+
+\begin{example}{Two consecutive ridge updates, original practice}
+Use the notebook's actual dimensions and initialization, but explicitly assume the simple context $x=(1,0,0,0,0)$ and observed rewards $1$, then $0$, on the same arm. Thus $\phi=(1,1,0,0,0,0)^T$ and $\lambda=1$. The last four coordinates stay zero in $b$ and retain identity entries in $A$, so only the leading $2\times2$ block needs arithmetic.
+
+Initially $A=I$, $b=0$, $\widehat\theta=0$, and the prediction is $0$. After reward $1$,
+\begin{align*}
+A&=\begin{pmatrix}1&0\\0&1\end{pmatrix}
+ +\begin{pmatrix}1&1\\1&1\end{pmatrix}
+ =\begin{pmatrix}2&1\\1&2\end{pmatrix},\\
+b&=\begin{pmatrix}0\\0\end{pmatrix}
+ +1\begin{pmatrix}1\\1\end{pmatrix}
+ =\begin{pmatrix}1\\1\end{pmatrix},\\
+A^{-1}&=\frac{1}{2\cdot2-1\cdot1}
+ \begin{pmatrix}2&-1\\-1&2\end{pmatrix},\\
+\widehat\theta&=\frac13\begin{pmatrix}1\\1\end{pmatrix},
+\qquad \widehat m(x)=\frac13+\frac13=\frac23.
+\end{align*}
+The prediction is below the observed $1$ because regularization still influences the fitted coefficients. For the second reward, the old prediction is $2/3$, the observation is $0$, and the prediction error is $-2/3$. Updating the sufficient statistics gives
+\begin{align*}
+A&=\begin{pmatrix}2&1\\1&2\end{pmatrix}
+ +\begin{pmatrix}1&1\\1&1\end{pmatrix}
+ =\begin{pmatrix}3&2\\2&3\end{pmatrix},\qquad b=\begin{pmatrix}1\\1\end{pmatrix},\\
+\widehat\theta&=\frac{1}{9-4}
+ \begin{pmatrix}3&-2\\-2&3\end{pmatrix}\begin{pmatrix}1\\1\end{pmatrix}
+ =\frac15\begin{pmatrix}1\\1\end{pmatrix},\\
+\widehat m(x)&=\frac25=0.4.
+\end{align*}
+The prediction changes by $0.4-2/3=-4/15\approx-0.2667$. The code performs this change through $A,b$ and a new solve; it does not use a fixed scalar TD learning rate. As a check on the loss after both observations, the fitted prediction $0.4$ has residual sum $(-0.6)^2+(0.4)^2=0.52$, coefficient penalty $0.2^2+0.2^2=0.08$, and total loss $0.60$. Zero coefficients would give loss $1$, so the fitted solution improves the objective.
+\end{example}
+
+\begin{warning}{A linear prediction is not automatically a probability}
+The true mean is a sigmoid of a linear score, whereas the learner predicts with a linear score itself. Consequently its predictions can be negative or greater than one. This is model misspecification: the fitted family does not exactly contain the simulator's true reward function. Calling the learner ``linear'' does not make it logistic regression.
+\end{warning}
+
+\subsection{Three ways to use those estimates for exploration}
+Contextual epsilon-greedy predicts each arm's mean at the current $x$. With probability $1-\epsilon$ it chooses the largest prediction; with probability $\epsilon$ it samples uniformly from all $K=10$ arms. The notebook resolves exploitation ties by the lowest index. For $\epsilon=0.1$ and one preferred arm,
+\[
+P(\hbox{preferred arm})=0.9+\frac{0.1}{10}=0.91,
+\qquad P(\hbox{each other arm})=0.01.
+\]
+The probabilities sum to $0.91+9(0.01)=1$. The preferred arm is based on estimates, so it need not be the true best arm for that user.
+
+\begin{definition}{LinUCB score}
+LinUCB selects an arm maximizing
+\[
+U_a(x)=\phi^T\widehat\theta_a
+       +\alpha_{\rm UCB}\sqrt{\phi^TA_a^{-1}\phi}.
+\]
+The first term is its fitted mean reward. The second is an uncertainty bonus for that arm at the present context. The notebook's \file{alpha} is $\alpha_{\rm UCB}$, an exploration coefficient, not the learning rate in Q-learning.
+\end{definition}
+The quadratic expression $\phi^TA_a^{-1}\phi$ measures uncertainty in the particular direction described by $\phi$. The model may have much data overall but little information about some feature combinations. The notebook sets $\alpha_{\rm UCB}=1$.
+
+\begin{example}{Compare LinUCB scores, original practice}
+Continue the ridge example. For an untried arm, $A=I$, so
+\[
+\phi^TA^{-1}\phi=1^2+1^2=2,\qquad U=0+\sqrt2\approx1.4142.
+\]
+After the first reward $1$ on the selected arm,
+\[
+A^{-1}\phi=\tfrac13(1,1)^T,
+\quad \phi^TA^{-1}\phi=\tfrac23,
+\quad U=\tfrac23+\sqrt{\tfrac23}\approx1.4832.
+\]
+It therefore narrowly beats an untried arm at the same context. After its second observation, reward $0$,
+\[
+\phi^TA^{-1}\phi=\tfrac25,
+\qquad U=0.4+\sqrt{0.4}\approx1.0325.
+\]
+Now an untried arm's $1.4142$ is larger, encouraging a different choice. Notice that the surprising zero reward lowered the fitted mean; it did not enlarge the uncertainty term.
+\end{example}
+
+\begin{definition}{Linear Thompson sampling in this notebook}
+For each arm, draw one plausible coefficient vector, predict with it, and choose the highest sampled prediction:
+\[
+\widetilde\theta_a\sim\mathcal N(\widehat\theta_a,v^2A_a^{-1}),
+\qquad A_t=\argmax_a\phi(x_t)^T\widetilde\theta_a.
+\]
+The notebook uses $v=1$. The covariance matrix specifies uncertainty and dependence among the sampled coefficients. A larger $v$ spreads the draws more widely.
+\end{definition}
+Under a matching linear-Gaussian observation model and Gaussian prior this has a Bayesian regression interpretation. The actual rewards here are Bernoulli with a sigmoid mean, so this Gaussian distribution is a working approximation, not the exact posterior for the simulator. Thompson sampling explores because uncertain arms can occasionally receive high sampled values. It does not simply choose the largest posterior mean.
+
+\begin{example}{A Thompson decision, original practice}
+A linear combination of a multivariate normal vector is normal. Thus the sampled score at this fixed context has mean $m_a=\phi^T\widehat\theta_a$ and variance $v^2\phi^TA_a^{-1}\phi$. We can illustrate the same decision using
+\[
+\widetilde m_a=m_a+v\sqrt{\phi^TA_a^{-1}\phi}\,Z_a,
+\qquad Z_a\sim\mathcal N(0,1).
+\]
+After the two ridge observations, arm 0 has mean $0.4$ and variance $0.4$; an untried arm 1 has mean $0$ and variance $2$. Suppose illustrative standardized draws are $Z_0=-0.5$ and $Z_1=0.8$. Then
+\begin{align*}
+\widetilde m_0&=0.4+\sqrt{0.4}(-0.5)
+\approx0.4-0.3162=0.0838,\\
+\widetilde m_1&=0+\sqrt2(0.8)\approx1.1314.
+\end{align*}
+If the other eight sampled scores are below $1.1314$, arm 1 is selected even though its fitted mean $0$ is below arm 0's $0.4$. Scores above one are possible in this Gaussian working model. The actual code samples whole coefficient vectors; the projected-score calculation explains the same marginal randomness for this one context.
+\end{example}
+
+\subsection{Task 3: what the experiment actually measures}
+The runner repeats context arrival $\to$ choice $\to$ reward $\to$ update for $20{,}000$ rounds. It uses five independently seeded trials for the main comparison. The environment applies its parameter reset inside \file{step}, before drawing that round's reward. There is no terminal state: ending the loop at $20{,}000$ is the evaluation horizon, not an episodic transition with zero continuation value.
+
+If $r_{j,t}$ denotes trial $j$'s observed binary reward, the plotted mean reward at a given step is $\bar r_t=\frac15\sum_{j=1}^5r_{j,t}$ and cumulative reward is $C_n=\sum_{t=0}^{n-1}\bar r_t$. For example, trial rewards $(1,0,1,1,0)$ give $\bar r_t=3/5=0.6$; if the next step's mean is $0.8$, the two-step cumulative mean reward is $0.6+0.8=1.4$. These original arithmetic examples explain the aggregation, not additional notebook measurements.
+
+The following are saved notebook outputs, not a new full rerun:
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Method & Overall & Before shift & First 100 after & Recovery\\
+\midrule
+Linear $\epsilon$-greedy & 0.742 & 0.835 & 0.418 & 6553\\
+LinUCB & 0.807 & 0.870 & 0.450 & 4043\\
+Linear Thompson & 0.744 & 0.821 & 0.454 & 5594\\
+\bottomrule
+\end{tabular}
+\end{center}
+Reward columns are mean rewards per round; recovery is a number of rounds. Specifically, recovery is the first starting index after the change whose following 200-step average reaches $90\%$ of that method's entire pre-shift average. For LinUCB, the rounded threshold is $0.9(0.870)=0.783$, and the recorded first qualifying window starts $4043$ rounds after the shift. The computation looks forward over 200 observations; it is not an online change detector or a guarantee that performance stays recovered afterward.
+
+The saved results favor LinUCB in overall reward and this recovery measure. Thompson sampling's immediate post-shift average $0.454$ is slightly higher than LinUCB's $0.450$, so the report's claim that LinUCB wins ``every metric'' is too strong. Each method also has a different recovery threshold because its pre-shift average differs.
+
+\subsection{Task 4: adaptation and parameter comparisons}
+In the drift experiment, parameters receive Gaussian perturbations of standard deviation $0.01$ every round. Three trials with different seeds from the main experiment produce means $0.870$ for linear epsilon-greedy, $0.916$ for LinUCB and $0.878$ for linear Thompson sampling. These are higher, not lower, than the sudden-shift means; the notebook's final prose says the opposite. Because the seed sets and changing underlying reward functions differ, the raw means do not by themselves prove that gradual change is always easier. A changing generator can also change the reward achievable by an oracle.
+
+The exploration sweeps use one trial per setting:
+\begin{center}
+\begin{tabular}{crcr}
+\toprule
+$\epsilon$ & Mean reward & $\alpha_{\rm UCB}$ & Mean reward\\
+\midrule
+0.01 & 0.801 & 0.25 & 0.767\\
+0.10 & 0.772 & 1.00 & 0.812\\
+0.30 & 0.710 & 2.00 & 0.842\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here smaller epsilon and larger LinUCB exploration weight performed better in the tested ranges. Increasing epsilon spends more choices on uniformly random items. Increasing the LinUCB coefficient enlarges its context-dependent bonus instead. These are different interventions, so opposite empirical trends are possible. Single-trial results do not establish a general best hyperparameter.
+
+\begin{warning}{Correct the report's explanation of uncertainty}
+The report says inaccurate predictions after a shift make LinUCB's uncertainty widen. This implementation has no such mechanism. Its update $A\leftarrow A+\phi\phi^T$ contains neither reward nor prediction error. For a fixed test context, adding observations reduces or preserves the uncertainty computed from $A^{-1}$. Old observations remain in both $A$ and $b$: there is no sliding window, forgetting factor, reset or change detector. Means can gradually change as new rewards enter $b$, but obsolete data can slow adaptation.
+\end{warning}
+The two-update example already demonstrates this correction: uncertainty decreased from $\sqrt2$ to $\sqrt{2/3}$ to $\sqrt{2/5}$ despite a surprising second reward. A new visitor can have a different uncertainty because its features differ; that is distinct from increasing uncertainty at the same context in response to an error.
+
+\subsection{Task 5: deliverables, missing experiments and an evaluation bug}
+The supplied notebook contains code for the generator and all three algorithms, cumulative and moving-average plots, before/after analysis, the drift comparison, and epsilon/LinUCB sweeps. The report discusses advertising, content feeds and seasonal recommendations. In each example, context changes which item is attractive and non-stationarity changes that relationship over time. These are plausible applications, not additional experimental evidence.
+
+The following exact limitations remain in the supplied work:
+\begin{itemize}
+\item HW1 p. 3 asks for more complex context features and regularization/exploration comparisons. There is no executed context-dimensionality or feature-complexity comparison, no $\lambda$ sweep, and no Thompson prior-strength or $v$ sweep. These empirical subparts are incomplete; no missing numerical results are invented here.
+\item Only one nonzero drift standard deviation, $0.01$, is tested. Continuous drift is compared with a sudden reset, but there is no sweep of several gradual drift rates.
+\item Delayed rewards and many-arm/sparse-feature scalability on p. 4 are optional extensions and are not implemented. A delayed-feedback solution would retain pending $(a,x)$ pairs and update only when the associated reward arrives; no measured scalability result is supplied.
+\item The notebook does not run a random baseline for this contextual experiment. Its conclusion that all methods outperform random is not demonstrated by its recorded comparison.
+\end{itemize}
+To finish the missing empirical comparisons, hold the generator, horizon and evaluation protocol fixed, vary one feature design or hyperparameter at a time, and average independent trials. Adding polynomial or interaction features changes the learner's representation; changing the true generator at the same time would also change the task. The assignment supplies no specific values for these missing sweeps, so a numerical answer requires new, explicitly chosen experiments.
+
+\begin{warning}{The evaluation plot uses the wrong generator}
+Cell 24 constructs an evaluation environment with \file{shift_step=0}, but never calls its \file{step} method. Therefore its hidden parameters remain the initial draw. The separate training environments do call \file{step} and reset their parameters at round zero. The blue ``true'' bars and fitted-model bars consequently refer to different hidden parameters. This was checked by instantiating the original class: with seed 999, its first parameter is $0.765649$ before the step and $0.634318$ after the step-triggered reset. The plot cannot establish calibration or correct ranking against the training generator.
+\end{warning}
+A valid comparison should evaluate the fitted models against the actual final parameter matrix of their training environment, on fresh test contexts. The claim that linear predictions can leave $[0,1]$ remains mathematically valid, but it cannot explain away this mismatched-reference bug. In addition, the moving-average plots assign index zero to the first 500-step window. A trailing-window plot should place that point at index 499, so its shift marker is aligned with the measurements. The numerical tables above do not depend on that plotting offset.
+
+\subsection{Handwritten practice for the contextual assignment}
+\textit{New practice questions; attempt them before looking below.}
+\begin{enumerate}
+\item A user's arm score is $z=\ln 3$. Calculate the click probability and expected Bernoulli reward. What changes if the score becomes $-\ln3$?
+\item With ten arms and $\epsilon=0.3$, give the probability of the single greedy arm and of each other arm when exploration samples all arms.
+\item Starting from $A=I_2,b=0$, observe $u=(1,0)^T$ and reward $1$. Compute the updated $A,b$, fitted prediction at $u$, and LinUCB score with coefficient $1$.
+\item Explain why an unexpected zero reward does not automatically enlarge the implemented LinUCB bonus. Name three required empirical analyses absent from the supplied notebook.
+\end{enumerate}
+
+\subsection*{Worked solutions}
+\begin{enumerate}
+\item $e^{-\ln3}=1/3$, so $p=1/(1+1/3)=3/4=0.75$ and $\E[R]=1(0.75)+0(0.25)=0.75$. For $-\ln3$, $p=1/(1+3)=0.25$.
+\item Greedy probability $0.7+0.3/10=0.73$; each other arm $0.03$. Check: $0.73+9(0.03)=1$.
+\item $A=\operatorname{diag}(2,1)$, $b=(1,0)^T$, $\widehat\theta=(1/2,0)^T$. Prediction $u^T\widehat\theta=0.5$; uncertainty $\sqrt{u^TA^{-1}u}=\sqrt{0.5}$. Score $0.5+0.7071=1.2071$. This two-dimensional exercise isolates the same matrix arithmetic used in six dimensions.
+\item The matrix update uses features alone, not prediction errors, and all earlier data is retained. Missing comparisons include feature complexity/dimensionality, ridge $\lambda$, and Thompson prior strength/$v$.
+\end{enumerate}
+
+\begin{recap}
+A contextual bandit conditions reward on an observed feature vector; non-stationarity changes that relationship over time. For a sigmoid generator, $p=1/(1+e^{-\theta_a^T\phi})$ and $R\sim\operatorname{Bernoulli}(p)$. Linear learners maintain $A_a=\lambda I+\sum\phi\phi^T$, $b_a=\sum r\phi$ and $\widehat\theta_a=A_a^{-1}b_a$. LinUCB selects the largest fitted mean plus $\alpha_{\rm UCB}\sqrt{\phi^TA_a^{-1}\phi}$. Linear Thompson sampling draws $\widetilde\theta_a\sim\mathcal N(\widehat\theta_a,v^2A_a^{-1})$ and maximizes the sampled prediction. These all-history implementations have no explicit forgetting mechanism. Keep empirical findings, missing experiments and invalid evaluation plots separate from mathematical definitions.
+\end{recap}

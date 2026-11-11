@@ -1,0 +1,139 @@
+\chapter{Lecture 7: deep and double Q-learning}
+\label{ch:dqn}
+\source{\file{week4/Lecture 7.pdf}, all 35 PDF pages: pp. 2--8 (tabular Q-learning), 9--25 (DQN), 26--30 (vision/code), 31--34 (Double Q and Double DQN). \bookref{Chapter 9, \S\S9.1--9.2, printed pp. 225--226 and 229--231 (PDF pp. 239--240 and 243--245)}, for function approximation and gradients. The local draft is not a complete modern DQN reference; DQN-specific material is grounded in the lecture and project code.}
+
+\section{Learning objectives and why a table becomes impractical}
+You should be able to explain a network's Q outputs, calculate DQN and Double DQN targets, compute a loss, distinguish a parameter update from a tabular update, and explain replay and target networks. The prerequisites are Q-learning, sampling, bootstrapping, vectors and the simple gradient idea introduced below.
+
+A small grid can store one number per state-action pair. A camera image or continuous observation has far too many possible values for a useful exhaustive table. A function approximator uses shared parameters to generalize from observed states to similar unobserved ones. This saves storage and can reuse experience, but updating a shared parameter can change predictions at many states, including ones absent from the minibatch.
+
+\begin{definition}{Deep Q-network}
+A deep Q-network is a neural function approximator $Q(s,a;\theta)$, with trainable weights and biases $\theta$, used in Q-learning. For a finite action set, a common architecture takes one state vector and outputs one scalar Q estimate for every action.
+\end{definition}
+These outputs estimate discounted returns. They are not action probabilities and need not sum to one or lie in $[0,1]$. The agent may select an epsilon-greedy action from them. Training behavior can remain stochastic even though the network's output for a fixed input is deterministic.
+
+Lecture pp. 18--19 illustrates LunarLander with an 8-dimensional observation and four discrete actions. The observation describes position, velocity, angle, angular velocity and two contact flags. These are the lecture's interface, not a claim about every environment version or configuration. Its reward diagram is contextual motivation; the local rescue project uses a different reward function.
+
+\section{Minimal neural-network and gradient prerequisites}
+A fully connected layer computes $z=Wx+b$: multiply input features by weights, add their contributions, then add a bias. A ReLU hidden activation is $\operatorname{ReLU}(z)=\max(0,z)$, applied componentwise. With input $(2,-1)$, weights $(0.5,1)$ and bias $0.3$, a neuron gets $z=0.5(2)+1(-1)+0.3=0.3$ and outputs $0.3$. A second neuron with preactivation $-2$ outputs zero. The final Q layer commonly has no probability-normalizing activation, allowing negative returns.
+
+For an input of dimension $d$, hidden layer of $h$ units and $m$ action outputs, a one-hidden-layer network has $(d+1)h+(h+1)m$ parameters, including biases. With $d=8,h=16,m=4$, that is $9(16)+17(4)=144+68=212$. The rescue network's larger count is calculated in its assignment section.
+
+A derivative tells how a small change in a parameter changes the output. A gradient is the vector of these derivatives. Gradient descent changes parameters in the direction that locally decreases a chosen loss. Backpropagation computes these derivatives through the layers; it does not determine the RL target by itself.
+
+\section{DQN targets, losses and parameter updates}
+Let $\theta$ denote online-network parameters and $\theta^-$ the target-network parameters. A replay sample contains $(s_i,a_i,r_i,s'_i,d_i)$, with true-terminal flag $d_i$. Standard DQN uses
+\begin{align}
+y_i&=r_i+\gamma(1-d_i)\max_{a'}Q(s'_i,a';\theta^-),\\
+\delta_i&=y_i-Q(s_i,a_i;\theta),\\
+L(\theta)&=\frac{1}{2B}\sum_{i=1}^{B}\delta_i^2.
+\end{align}
+Here $B$ is the minibatch size, not the state $B$ in the earlier practice MDP. The target is treated as constant during differentiation: no gradient passes through $y_i$. With ordinary gradient descent and step size $\eta$,
+\[
+\theta\leftarrow\theta-\eta\nabla_\theta L
+=\theta+\frac{\eta}{B}\sum_{i=1}^{B}
+\delta_i\nabla_\theta Q(s_i,a_i;\theta).
+\]
+This sign follows because $\partial[\frac12(y-Q)^2]/\partial\theta=-(y-Q)\nabla_\theta Q$. If loss is defined without the $1/2$, its gradient has an extra factor of two. Adam, used in the project, adapts parameter steps using gradient history; it is not the literal scalar table update $Q\leftarrow Q+\alpha\delta$.
+
+\begin{example}{A DQN target and a minibatch loss, original practice}
+Assume a nonterminal transition gives $r=1$, $\gamma=0.9$, next target-network outputs $[2,4]$, and current selected-action prediction $Q(s,a;\theta)=3$. Then
+\[
+y=1+0.9\max(2,4)=4.6,\quad\delta=4.6-3=1.6,
+\quad\tfrac12\delta^2=0.5(2.56)=1.28.
+\]
+If this transition instead terminates with reward $1$, its target is $1$, error $-2$ and half-squared loss $2$. The next-network outputs become irrelevant.
+
+For a separate batch with errors $2$ and $-1$, $B=2$ and $L=(4+1)/(2\cdot2)=1.25$. The conventional mean squared error without the half is $(4+1)/2=2.5$. State which convention you use before differentiating.
+\end{example}
+
+\begin{example}{One parameter update you can do by hand}
+Use a single scalar parameter $\theta$ and predictor $Q(x;\theta)=\theta x$, with $x=2$, $\theta=1$, fixed target $y=5$, and $\eta=0.1$. Prediction is $2$, error is $5-2=3$, and $\partial Q/\partial\theta=x=2$. For half-squared loss,
+\[
+\theta_{\mathrm{new}}=1+0.1(3)(2)=1.6,
+\quad Q_{\mathrm{new}}(2)=1.6(2)=3.2.
+\]
+The old loss was $0.5(3^2)=4.5$; the new loss is $0.5(5-3.2)^2=1.62$. The parameter increased by $0.6$, while the prediction increased by $1.2$. At another input $x=1$, the prediction also changes, from $1$ to $1.6$, demonstrating parameter sharing.
+\end{example}
+
+\section{Replay and a target network solve different problems}
+\begin{definition}{Experience replay}
+A replay buffer stores past transition records and supplies sampled minibatches for learning. Uniform replay reuses data and reduces the immediate temporal correlation of training samples compared with updating only on consecutive transitions.
+\end{definition}
+For a tiny buffer containing transitions numbered $1,2,3,4$, a sampled batch $(1,4)$ can mix experiences separated in time. This does not guarantee statistical independence: transitions may share states, policies or episode context. The buffer must include termination information to distinguish a continuing next state from the end of an episode. It must also have enough records for the chosen sampling convention; sampling with replacement differs from sampling without replacement.
+
+\begin{definition}{Target network}
+A target network has the same architecture as the online Q network but supplies temporarily fixed continuation estimates. A hard update copies $\theta^-\leftarrow\theta$ every $C$ specified training or environment steps; the chosen clock must be stated.
+\end{definition}
+If target weights are $(1,2)$ while online weights change to $(1.2,1.7)$, targets remain based on $(1,2)$ until the scheduled copy. After copying they use $(1.2,1.7)$. The target network slows changes in the target; it does not make targets equal to ground truth or guarantee stable convergence.
+
+A correct training cycle is: observe state; choose an epsilon-greedy action from the online network; interact; store the transition; after sufficient replay warmup sample a minibatch; calculate online selected-action predictions; form terminal-masked targets without gradients; minimize loss; periodically copy the online network to the target network. At episode end reset the environment, not the learned weights or replay memory.
+
+\begin{warning}{Lecture corrections: action selection and dimensions}
+On p. 14, action selection should use $\argmax_a Q(s,a)$ on the exploitation branch, not $\max_aQ(s,a)$, which is a number. The target network does not separately choose an epsilon-greedy action to execute in the environment. On p. 16, the displayed gradient expression incorrectly adds a parameter-gradient vector to a scalar Q output; the vector update belongs to $\theta$, as derived above. For a minibatch, the MSE averages the per-sample squared errors; with batch size one, it equals that single squared error.
+\end{warning}
+The p. 4 claims that a corrected mistake will essentially never recur and Q-learning is nearly ideal are not mathematical guarantees. Exploration, stochastic transitions, estimation error, nonstationarity and function approximation can all cause failures to recur.
+
+\section{Vision networks and the lecture's code screenshots}
+A convolutional layer learns local filters shared across image positions. This can exploit spatial structure in pixels. Multiple frames or a state estimator may be needed if a single image omits velocity. The lecture's vision example is an architectural illustration, not a complete tested training program.
+
+For a no-padding convolution with input width $n$, filter width $k$ and stride $s$, output width is $\lfloor(n-k)/s\rfloor+1$. The p. 26 intended architecture uses filters/strides $(8,4),(4,2),(3,1)$ with output channels $32,64,64$. Assuming $84\times84$ inputs,
+\[
+84\longrightarrow\lfloor(84-8)/4\rfloor+1=20
+\longrightarrow\lfloor(20-4)/2\rfloor+1=9
+\longrightarrow(9-3)+1=7.
+\]
+The final feature count is $64(7)(7)=3136$, explaining the shown $3136\to512\to|\mathcal A|$ fully connected layers. Without the input-size and padding assumptions, the hard-coded $3136$ is unjustified.
+
+The tabular code on p. 8 uses learning rate $0.1$, discount $0.9$, epsilon $0.1$ and a $4\times4\times4$ array indexed by a coordinate pair and action. It has no terminal argument; its continuation is safe only if terminal rows remain exactly zero. The terminal-masked update from Chapter~\ref{ch:intro} is the reliable general form.
+
+The screenshots on pp. 26--27 are not runnable as a correct DQN implementation. The CNN text contains duplicated class/layer openings. The agent's target method has no return; its learning method uses a next-state selected-action estimate instead of the reward-plus-discounted maximum target, omits terminal masking and target detachment, and lacks replay warmup protection. Its listed settings (buffer $100000$, batch $32$, gamma $0.9$, Adam rate $2.5\times10^{-5}$ and epsilon floor $0.1$) describe that screenshot only. The rescue assignment below is a different implementation with different verified settings.
+
+\section{Why maximization can overestimate}
+When estimates contain noise, selecting their maximum tends to select positive errors. This is different from deliberate UCB optimism: no carefully calibrated exploration bonus is being added.
+
+\begin{example}{An exact four-case calculation, original practice}
+Two actions both have true value zero. Each estimated value independently equals $-1$ or $+1$, with equal probability. The four equally likely pairs are $(-1,-1),(-1,1),(1,-1),(1,1)$. Their maxima are $-1,1,1,1$. Each individual estimate has mean $0$, yet the mean maximum is $(-1+1+1+1)/4=0.5$. Maximization has introduced positive bias into the continuation estimate.
+\end{example}
+This example explains a mechanism, not a claim that every estimated maximum is above the truth. Networks may also underestimate, and correlated estimators limit how much a double method can remove bias.
+
+\section{Double Q-learning and Double DQN}
+Tabular Double Q-learning keeps two estimates $Q^A,Q^B$. When updating $Q^A$, use $Q^A$ to select the next action and $Q^B$ to evaluate it:
+\begin{align}
+a^*&\in\argmax_{a'}Q^A(s',a'),\\
+y^A&=r+\gamma(1-d)Q^B(s',a^*),\\
+Q^A(s,a)&\leftarrow Q^A(s,a)+\alpha[y^A-Q^A(s,a)].
+\end{align}
+On another update the roles can be swapped. A behavior policy may use the sum or average of the two estimates. This is not the same mechanism as periodically copying DQN weights.
+
+\begin{example}{Separate selection from evaluation, original practice}
+Let $Q^A(s',\cdot)=[5,4]$ and $Q^B(s',\cdot)=[3,6]$. Let $r=1$, $\gamma=0.9$, nonterminal $s'$, old $Q^A(s,a)=2$, and $\alpha=0.2$. Table A selects action 1 because $5>4$. Table B evaluates that action as $3$, so $y^A=1+0.9(3)=3.7$. The error is $3.7-2=1.7$, increment $0.34$, and new $Q^A(s,a)=2.34$. Taking $\max Q^B=6$ instead would fail to separate selection and evaluation in the intended way.
+\end{example}
+Double DQN reuses DQN's online and target networks:
+\begin{align}
+a^*&\in\argmax_{a'}Q(s',a';\theta),\\
+y^{\mathrm{DDQN}}&=r+\gamma(1-d)Q(s',a^*;\theta^-).
+\end{align}
+The online network selects the action; the target network evaluates it. The network still learns by minimizing a loss toward this target. The lecture's shorthand $Q\leftarrow y$ on pp. 33--34 is not the parameter-optimization step.
+
+If the online outputs are $[5,4]$ and target outputs are $[3,6]$ in the preceding numerical setting, standard DQN gives $y=1+0.9(6)=6.4$, while Double DQN gives $y=1+0.9(3)=3.7$. At termination both give $y=r=1$. This comparison uses assumed network outputs and is not a result from the rescue experiments, which implement standard DQN.
+
+\source{Additional formula verification: van Hasselt, Guez and Silver, \textit{Deep Reinforcement Learning with Double Q-learning}, arXiv:1509.06461v3, ``Background: Deep Q Networks,'' ``Double Q-learning,'' and ``Double DQN,'' equations (1)--(4) and the Double DQN target. \href{https://arxiv.org/html/1509.06461v3}{Accessible primary-source version}. Its distinction between action selection and evaluation confirms the corrected lecture formulas.}
+
+\practiceheading
+\begin{enumerate}
+\item A replay sample has reward $-2$, gamma $0.8$, next target outputs $[1,5,3]$ and current prediction $1$. Calculate DQN target, error and half-squared loss; repeat for a terminal sample.
+\item For the same nonterminal sample, online next outputs are $[7,4,6]$. Calculate the Double DQN target.
+\item A linear Q predictor has $x=3,\theta=2,y=8$. With half-squared loss and step size $0.01$, calculate the parameter update and new prediction.
+\item Does a target network's presence make standard DQN a Double DQN algorithm?
+\end{enumerate}
+\solutionsheading
+\begin{enumerate}
+\item Nonterminal $y=-2+0.8(5)=2$, $\delta=2-1=1$, loss $0.5$. Terminal $y=-2$, $\delta=-3$, loss $4.5$.
+\item Online selects action 1. Target evaluates it as $1$. Thus $y^{\mathrm{DDQN}}=-2+0.8(1)=-1.2$.
+\item Old prediction $2(3)=6$; error $8-6=2$; gradient of Q is $3$. New parameter $2+0.01(2)(3)=2.06$; new prediction $2.06(3)=6.18$.
+\item No. Standard DQN selects and evaluates the maximizing next action with the target network. Double DQN uses online selection and target evaluation.
+\end{enumerate}
+\begin{recap}
+DQN approximates Q with network parameters. It samples replay, forms $y=r+\gamma(1-d)\max Q_{\theta^-}(s',\cdot)$ and minimizes a detached-target loss. The online network chooses environment actions; the target network supplies stable continuation estimates. Double DQN replaces the maximum by target evaluation of the online network's argmax action. Neither method guarantees good finite-run performance merely because its loss decreases.
+\end{recap}

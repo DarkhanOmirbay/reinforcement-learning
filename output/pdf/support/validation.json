@@ -1,0 +1,29 @@
+{
+  "RL_Study_Guide.pdf": {
+    "pages": 78,
+    "sha256": "7655dbd1b1b74b665a316a8b67d3eb420bbdd830466f39222643babf2c482aca",
+    "native_editor_compilation": "success",
+    "export_engine": "Tectonic 0.15.0",
+    "all_pages_rendered_and_visually_checked": true
+  },
+  "RL_Quiz_Cheat_Sheet.pdf": {
+    "pages": 39,
+    "sha256": "3476c5b5a7ba925168ed775d134efdb64affb8fcd55ea7bcd7112b96afcb9abb",
+    "native_editor_compilation": "success",
+    "export_engine": "Tectonic 0.15.0",
+    "all_pages_rendered_and_visually_checked": true
+  },
+  "checks": {
+    "original_inputs_modified": false,
+    "quiz_answered_questions": 44,
+    "quiz_blank_questions": 44,
+    "matched_question_wording": true,
+    "guide_internal_links_resolved": 76,
+    "out_of_page_glyphs": 0,
+    "unresolved_references": 0,
+    "overfull_box_warnings": 0,
+    "verify_examples": "passed",
+    "verify_project": "passed",
+    "training_rerun": false
+  }
+}

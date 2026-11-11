@@ -1,0 +1,177 @@
+\section{Project 1, Part 1: implementing and checking the maze algorithms}
+\label{sec:project1-maze}
+\source{\file{week3/Lecture 5-6.pdf}, slide/PDF page 24; \file{project 1/desc.txt}; \file{project 1/project1_part1.ipynb}, cells 0--21 (zero-based cell numbering); \file{project 1/report_part1.md}.}
+
+The practical task asks for Monte Carlo, TD(0), TD($\lambda$), and SARSA in a grid world containing walls as well as danger zones, together with visualizations and printed value calculations. The description identifies this as half of Project 1. The notebook's remark that the second half is ``pending'' describes its writing time; the later DQN assignment is now accessible and is covered in the next course unit.
+
+After working through this section, you should be able to connect each loop in the notebook to a mathematical update, distinguish evaluating a random policy from learning a navigation policy, calculate a short trajectory by hand, and assess the conclusions supported by a saved experiment. The reported numbers below are stored notebook outputs. The independent Bellman calculation and explicitly labeled practice examples are new guide calculations; the original notebook has not been changed or retrained.
+
+\subsection{Task 1: specify the implemented environment}
+The notebook uses a $10\times10$ grid, 21 wall cells, and therefore $100-21=79$ non-wall states. Coordinates are zero-based $(\text{row},\text{column})$: the start is $(5,0)$ and the goal is $(5,6)$. These correspond to row 6, column 1 and row 6, column 7 when counting from one. There are four actions: up, down, left, and right. The following rules are implementation choices because the slide does not supply the reward scale or discount factor:
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}Xrl@{}}
+\toprule Event & Reward & Result\\\midrule
+Ordinary valid movement & $-1$ & Enter the neighboring cell\\
+Wall or boundary attempt & $-3$ & Stay in the same cell\\
+Enter the goal & $+10$ & End the episode\\
+Already at the goal & $0$ & Remain terminal\\\bottomrule
+\end{tabularx}
+\end{center}
+The discount is $\gamma=0.9$. Notice that the goal reward is $+10$, \emph{not} $-1+10$: the code returns one of these cases. Walls block movement; they are not traversable states with an extra cost. The function \file{env_step} returns $(s',r,\texttt{done})$, meaning the next state, realized reward, and whether the goal has been reached.
+
+\begin{warning}{One requested environment feature is missing}
+Slide 24 mentions danger zones as well as walls. The notebook defines walls, ordinary cells, and a goal, but no separate danger-cell set or danger-specific reward. Its reward $-3$ penalizes blocked attempts; it does not implement entering a danger zone. Thus the four algorithms are present, but this environment requirement is incomplete. The wall coordinates are also a manual transcription of the slide. The analysis here concerns the explicit notebook environment; it does not silently add omitted danger zones or invent their reward.
+\end{warning}
+
+The visualization in cells 6--7 draws walls as black cells and marks start and goal. Breadth-first search, a shortest-path search on the unweighted movement graph, returns 18 steps from start to goal. It uses the environment's legal transitions and counts movements; it does not learn a policy from rewards. With these deterministic rewards, taking an unnecessary move delays the goal reward and adds a penalty, so a collision-free shortest route is also an optimal discounted-return route.
+
+\begin{example}{An 18-step route has 18 rewards: original calculation}
+Use the notebook's verified 18-transition route. It contains 17 ordinary moves and one final move into the goal. The undiscounted sum is
+\[
+17(-1)+10=-7.
+\]
+The discounted return is different:
+\begin{align*}
+G_0&=-1-0.9-0.9^2-\cdots-0.9^{16}+10(0.9^{17})\\
+&=-\frac{1-0.9^{17}}{1-0.9}+10(0.9^{17}).
+\end{align*}
+Since $0.9^{17}=0.166771817$, the discounted penalties sum to $-8.33228183$, while the discounted final reward is $1.66771817$. Thus $G_0=-6.66456366$. A negative return does not mean the route is poor: all alternatives must be assessed using the same reward system. Do not count 18 ordinary penalties and then add another terminal transition.
+\end{example}
+
+\subsection{Task 2: compare three prediction methods fairly}
+The prediction section evaluates a \emph{fixed uniformly random policy}, $\pi(a\mid s)=1/4$. It asks, ``What discounted return follows from random actions here?'' It does not ask the agent to improve those actions. All three routines initialize $V(s)=0$, start each episode at $(5,0)$, run 3,000 episodes, and stop each rollout after at most 150 transitions or when the goal is reached. A NumPy generator is initialized with seed 0. Because the routines use that generator sequentially, they receive different sampled trajectories, not identical experience.
+
+\textbf{MC prediction, cell 9.} The code saves each $(s,r)$ in an episode list, traverses it backward, and computes $G\leftarrow r+\gamma G$. For each selected occurrence, \file{returns_sum} accumulates observed returns and \file{returns_cnt} counts them; their ratio becomes $V(s)$. This is an average of selected sampled returns, with effective step size $1/N(s)$ rather than a fixed $\alpha$.
+
+\begin{warning}{Backward return calculation does not automatically implement first visit}
+The code traverses the episode backward and updates a state only if it is not yet in a \file{visited} set. The first occurrence encountered backward is the \emph{last} occurrence forward. Thus this implementation selects last visits, despite descriptions suggesting first-visit MC. To implement first-visit MC correctly, one can first calculate all returns backward, then scan states forward and update only each state's earliest occurrence. For every-visit MC, update all occurrences with their corresponding returns.
+\end{warning}
+
+\begin{example}{Recognizing the indexing error: original practice}
+Consider three legal transitions:
+\[
+(5,0)\xrightarrow[-1]{\rm right}(5,1)
+\xrightarrow[-1]{\rm left}(5,0)
+\xrightarrow[-1]{\rm right}(5,1).
+\]
+For this illustration only, end the sample at three steps and set its remaining return to zero. Starting at the end gives $G_2=-1$, then $G_1=-1+0.9(-1)=-1.9$, then $G_0=-1+0.9(-1.9)=-2.71$. The first-visit return for $(5,0)$ is $-2.71$. The reverse-visited implementation instead takes $-1$ from its last occurrence. These are different samples of return; renaming a variable cannot make them equivalent.
+\end{example}
+
+\textbf{TD(0) prediction, cell 9.} The notebook sets $\alpha=0.1$ and, immediately after each transition, executes
+\[
+V(s)\leftarrow V(s)+0.1\underbrace{[r+0.9V(s')-V(s)]}_{\delta}.
+\]
+The target uses one observed reward and the current estimate at the next state. The goal estimate stays zero because the code never updates it as a departing state. This makes the implicit terminal backup correct for this implementation. Explicit terminal masking would make that convention more apparent.
+
+\begin{example}{Two consecutive updates from the start: original practice}
+Assume current estimates $V(5,0)=-10$ and $V(5,1)=-8$; these are invented estimates for practice, not saved outputs. A left action from $(5,0)$ hits the boundary. The next state is still $(5,0)$ and $r=-3$:
+\[
+\text{target}=-3+0.9(-10)=-12,\quad
+\delta=-12-(-10)=-2.
+\]
+The update amount is $0.1(-2)=-0.2$, so $V(5,0)=-10.2$. Next, move right into $(5,1)$, receiving $-1$. The target is $-1+0.9(-8)=-8.2$, the error is $-8.2-(-10.2)=2$, and the update is $+0.2$. The resulting start estimate is $-10$. The learning rate controls how far the prediction moves toward each target; $\gamma$ determines the target's continuation contribution.
+\end{example}
+
+\textbf{TD($\lambda$) prediction, cell 9.} The notebook uses $\alpha=0.1$, $\lambda=0.8$, and accumulating eligibility traces $E(s)$. Each trace is zero at episode start. At a transition it computes $\delta=r+0.9V(s')-V(s)$, increments the current state's trace by one, updates every state with a nonzero trace using $0.1\delta E(s)$, then multiplies traces by $\gamma\lambda=0.72$. Here \file{E} is an eligibility table, not an expectation operator. Resetting traces prevents an episode's credit assignments from leaking into the next episode.
+
+\begin{example}{MC, TD(0), and traces on the same two moves: original practice}
+Take the legal final route $(5,8)\to(5,7)\to(5,6)$, with rewards $-1,+10$. Assume all estimates initially zero.
+
+MC waits until the episode ends. Its returns are $G(5,7)=10$ and $G(5,8)=-1+0.9(10)=8$. If this is the first return observed for each state, the sample means become $10$ and $8$. If $(5,8)$ previously had returns $6$ and $10$, its old mean was $8$ and the new mean is $(6+10+8)/3=8$.
+
+TD(0) first uses target $-1+0.9(0)=-1$, error $-1$, and update $-0.1$ at $(5,8)$. At the final transition, the target is $10$, the error is $10$, and $V(5,7)$ becomes $1$. The final values are therefore $-0.1$ and $1$. On the next repetition, the first target is $-1+0.9(1)=-0.1$, causing no change at $(5,8)$; the terminal update changes $V(5,7)$ to $1+0.1(10-1)=1.9$. Later visits transmit that larger estimate backward. One-step TD does not instantly revise every earlier state in a completed trajectory.
+
+With accumulating TD($\lambda$), the first update also makes $V(5,8)=-0.1$, but its trace then decays to $0.72$. At the terminal transition, $\delta=10$ and the new state's trace is 1. Thus
+\[
+V(5,7)=0+0.1(10)(1)=1,\qquad
+V(5,8)=-0.1+0.1(10)(0.72)=0.62.
+\]
+The trace gives the earlier state some immediate credit for the final reward. Terminal continuation is zero, but the received reward $10$ remains in the calculation.
+\end{example}
+
+\subsection{Task 3: interpret the stored prediction results}
+Cells 9--11 print the following values, draw three heat maps, and plot $V(\text{start})$ over episodes:
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}\toprule
+State & MC implementation & TD(0) & TD($\lambda$)\\\midrule
+Start $(5,0)$ & $-12.77$ & $-14.63$ & $-14.38$\\
+Near goal $(5,5)$ & $-5.85$ & $0.84$ & $0.54$\\
+$(1,1)$ & $-11.23$ & $-13.16$ & $-13.05$\\
+$(0,9)$ & $-10.78$ & $-15.87$ & $-15.86$\\\bottomrule
+\end{tabular}
+\end{center}
+These are estimates after a finite run, not reference answers for the true value function. A larger estimate is not automatically more accurate. The report attributes MC's negative near-goal estimate to inherently slower reward propagation and claims that TD converges to higher values. The same policy in the same MDP has one value function; correct convergent prediction methods should agree under their applicable assumptions.
+
+There is also a stopping-condition mismatch. MC sets the remaining return to zero at a 150-step cutoff, even if the goal was not reached. TD continues to bootstrap on the cutoff transition. If the cutoff is only a data-collection limit, zeroing a nonterminal tail changes the MC target. If 150 steps is the actual task horizon, remaining time must enter the state and continuation at that horizon should be zero for all methods. In a largely negative-reward task, discarding a negative tail can even make a return \emph{less} negative. It is therefore incorrect to assert that timeouts necessarily make MC pessimistic.
+
+\begin{example}{Independent exact-value check of the notebook model}
+For a new audit calculation, retain the notebook's map, rewards, random policy, and $\gamma=0.9$, but define the goal as the only true terminal state. There is no artificial 150-step task horizon. Form $r_\pi(s)=\tfrac14\sum_a r(s,a)$ and a transition matrix $P_\pi$ that averages the four actions, with no continuation from the terminal goal. The Bellman expectation equations are
+\[
+v=r_\pi+0.9P_\pi v,\qquad
+(I-0.9P_\pi)v=r_\pi.
+\]
+For example, from the start the left attempt pays $-3$, while up, down, and right each pay $-1$, so $r_\pi(5,0)=(-3-1-1-1)/4=-1.5$. Each action contributes probability $1/4$ to its resulting state, including the blocked action's self-transition. Solving the full finite linear system programmatically gives:
+\begin{center}
+\begin{tabular}{@{}lr@{}}\toprule State & Exact-model value, rounded\\\midrule
+$(5,0)$ & $-14.868167$\\
+$(5,5)$ & $-3.417155$\\
+$(1,1)$ & $-13.457298$\\
+$(0,9)$ & $-15.867111$\\\bottomrule
+\end{tabular}
+\end{center}
+These numbers were independently calculated for the guide, not printed in the assignment. They show that the positive stored TD estimates next to the goal are not exact values. Constant step sizes, finite and unequal visitation, different random samples, and the MC indexing/cutoff issues all matter. The audit does not isolate the contribution of each factor, so it does not replace one unsupported causal claim with another.
+\end{example}
+
+\subsection{Task 4: learn a policy with SARSA}
+Cells 12--16 implement SARSA with initially zero $Q(s,a)$, 3,000 episodes, a 200-step cap, $\alpha=0.1$, $\gamma=0.9$, and seed 0. Exploration is
+\[
+\varepsilon_e=\max(0.05,0.999^e),
+\]
+where $e$ is the zero-based episode index. Exploration samples all four actions; exploitation chooses uniformly among actions tied for maximum estimated value. After observing $(s,a,r,s')$, the code samples $a'$ from the \emph{same current behavior policy}, then updates
+\[
+Q(s,a)\leftarrow Q(s,a)+0.1[r+0.9Q(s',a')-Q(s,a)].
+\]
+It even samples an action at the terminal goal, but all goal action values stay zero, so the terminal target is still correct. In contrast, the function that draws the final greedy path uses first-index tie breaking through \file{np.argmax}. Evaluation and exploratory training are consequently different policies.
+
+\begin{example}{A SARSA update using the project's hyperparameters}
+For original practice, assume $Q(s,a)=2$, observed ordinary reward $r=-1$, and sampled next-action estimate $Q(s',a')=4$. Then target $=-1+0.9(4)=2.6$, error $=2.6-2=0.6$, update amount $=0.1(0.6)=0.06$, and new value $=2.06$. If another next action has value 7, SARSA still uses the sampled value 4. A Q-learning backup would instead use $-1+0.9(7)=5.3$; that is a different target, not an alternative spelling of SARSA.
+\end{example}
+
+The saved last-100-episode mean length is 19.2, while the final greedy route takes exactly 18 steps. The training policy still occasionally explores, so these numbers need not match. The stored greedy route follows
+\begin{align*}
+&(5,0),(5,1),(4,1),(3,1),(2,1),(2,2),(1,2),\\
+&(1,3),(1,4),(1,5),(1,6),(1,7),(1,8),(2,8),\\
+&(3,8),(4,8),(5,8),(5,7),(5,6).
+\end{align*}
+The notebook plots episode length and overlays this route on the maze. Matching the independently computed shortest path is evidence of successful final greedy behavior in this run; it is not a proof of almost-sure convergence for the chosen constant step size and exploration floor.
+
+\subsection{Task 5: examine the supplementary MC control experiment}
+Cells 17--21 add MC control beyond the four-method comparison. It uses 50,000 episodes, a 100-step cap, random non-goal starting states, and $\varepsilon_e=\max(0.01,0.9998^e)$. It estimates $Q(s,a)$ with return sums and counts, then chooses actions with the same epsilon-greedy helper. Its backward visited-set logic again selects \emph{last} state-action visits. Random starting states and nonzero action probabilities encourage coverage, but the fixed epsilon floor does not approach zero.
+
+\begin{warning}{Exploration, GLIE, and experiment comparability}
+GLIE means greedy in the limit with infinite exploration. An epsilon floor of $0.01$ is not greedy in the limit; calling this schedule GLIE is incorrect. SARSA's $0.05$ floor has the same limitation. Also, MC control and SARSA use different starting distributions, caps, training budgets, and exploration schedules. Their learning curves therefore do not constitute a controlled experiment isolating bootstrapping or return variance.
+\end{warning}
+
+The stored MC result counts 23,501 out of 50,000 episodes with length below 100; its final-500 mean length is 54.3. The printed success count uses \file{length < 100}, so a success exactly on transition 100 would be excluded. Its final greedy route reaches $(2,2)$ and returns to $(2,1)$, creating a loop. The plotted rolling average uses a 500-episode window, and the route plot visualizes this failed greedy attempt.
+
+The proper conclusion is that this implementation and configuration did not produce a successful final greedy policy. High variance in full returns can make MC learning difficult, but the indexing error, changing policies, timeout convention, and experimental differences prevent attributing this specific outcome solely to variance. The main prediction methods also cannot be judged by navigation success: their assigned policy is deliberately random.
+
+\subsection{Paper practice and project defense}
+The following are original practice questions. Attempt them before the solutions.
+\begin{enumerate}
+\item At a terminal move, $r=10$, old $Q(s,a)=6$, and $\alpha=0.1$. Give the target, error, update, and new value.
+\item With four actions and one greedy action, calculate each action probability at $\varepsilon=0.05$ using this notebook's exploration convention. What if two actions tie for the maximum?
+\item Why can a random-policy value be negative next to a goal paying $+10$? What would an optimal value answer instead?
+\item Identify two differences that must be corrected before interpreting this notebook as a controlled MC-versus-TD comparison.
+\end{enumerate}
+\subsection*{Worked solutions}
+\begin{enumerate}
+\item Target $=10+0=10$; error $=10-6=4$; update $=0.1(4)=0.4$; new $Q=6.4$. There is no future continuation after termination.
+\item A unique greedy action has probability $0.95+0.05/4=0.9625$; each other action has $0.0125$. With two tied greedy actions and uniform tie breaking, each has $0.95/2+0.05/4=0.4875$; the others remain at $0.0125$.
+\item The random policy chooses the goal-directed action only one quarter of the time and may subsequently accumulate many penalties. An optimal value assumes optimal future decisions. For a state adjacent to the goal with an unobstructed direct action, that immediate terminal action returns $10$.
+\item Examples include fixing last-visit versus first-visit bookkeeping, using a common timeout interpretation, matching initial-state distributions and episode limits, and comparing across multiple independent seeds with equivalent experience budgets. Merely giving all methods the same number of episodes does not equalize numbers of transitions or state coverage.
+\end{enumerate}
+
+\begin{recap}
+Prediction estimates a fixed policy; control improves action choices. MC uses observed returns, TD(0) uses $r+\gamma V(s')$, TD($\lambda$) distributes TD error through eligibility traces, and SARSA uses $r+\gamma Q(s',a')$ for the action actually selected by the behavior policy. First visit means earliest in forward time. A nonzero epsilon floor is epsilon-soft but not GLIE. True termination removes continuation; an artificial sampling cutoff requires a separately stated assumption. Higher estimated values and shorter curves alone do not prove a better algorithm.
+\end{recap}

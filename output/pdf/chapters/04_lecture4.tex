@@ -1,0 +1,210 @@
+\chapter{Lecture 4: dynamic programming and the delivery solution}
+\label{ch:dp}
+\source{\file{week3/Lecture 4.pdf}, all 22 PDF pages; pp. 4--10 (prediction and evaluation), 11--16 (transitions and value iteration), 17--21 (grid calculation). \file{assignment1/MDP_MAB_One_Week_Homework_No_AI.pdf}, Parts 3--6, pp. 3--4; notebook cells 11--25. \bookref{\S\S4.1--4.4, printed pp. 90--100 (PDF pp. 104--114)}. Policy iteration is also named in the syllabus and expanded here from the textbook.}
+
+\section{Learning objectives and the meaning of a backup}
+You should be able to evaluate a fixed policy, improve it, perform value-iteration sweeps, calculate a convergence quantity and solve the delivery assignment in both deterministic and stochastic settings. The prerequisite is the one-step decomposition of expected return.
+
+\begin{definition}{Dynamic programming in an MDP}
+Dynamic programming computes values and policies from a known transition/reward model by repeatedly reusing successor-state values. A full expected backup sums over all modeled outcomes instead of sampling one transition.
+\end{definition}
+The subproblem ``what happens after reaching $s'$?'' can occur from many predecessor states. Storing $V(s')$ avoids separately enumerating every complete future trajectory. In a cyclic MDP, this is not just a one-pass recursion: mutually dependent values generally require simultaneous equations or iteration.
+
+\section{Policy evaluation: keep the policy fixed}
+For a supplied policy $\pi$, synchronous iterative evaluation uses
+\[
+V_{k+1}(s)=\sum_a\pi(a\mid s)\sum_{s',r}p(s',r\mid s,a)
+[r+\gamma V_k(s')].
+\]
+The index $k$ counts computational sweeps, not environmental time $t$. In a synchronous sweep, every right-hand side uses the old array $V_k$. In-place updates immediately reuse newly computed values and can produce different intermediate numbers while converging to the same solution under standard conditions.
+
+\begin{example}{Evaluate the shared uniform policy, original practice}
+Start with $V_0(A)=V_0(B)=V(T)=0$. First sweep:
+\[
+V_1(B)=0.5(4)+0.5(-2)=1,\qquad
+V_1(A)=0.5(2)+0.5[0+0.9(0)]=1.
+\]
+Second sweep uses $V_1(B)=1$:
+\[
+V_2(B)=1,\qquad V_2(A)=1+0.45(1)=1.45.
+\]
+The third sweep repeats $(1.45,1)$, so the values have stabilized. If updating $B$ before $A$ in place, the first sweep already obtains $(1.45,1)$. Specifying update order is therefore essential when comparing manual calculations with code.
+\end{example}
+No reward is sampled and no learning rate is required for these exact replacement backups. The environment model is known; the values are the current unknowns being solved for.
+
+\section{Policy improvement and policy iteration}
+Compute the one-step lookahead value of each candidate action under the current policy's continuation:
+\[
+q^\pi(s,a)=\sum_{s',r}p(s',r\mid s,a)[r+\gamma V^\pi(s')],
+\qquad \pi'(s)\in\argmax_a q^\pi(s,a).
+\]
+Why does this help? A maximum is at least as large as the average under the old policy, so the newly selected first action has expected return at least $V^\pi(s)$ if followed by the old policy. Applying the same improvement at successor states cannot lower those continuation values. Repeating the argument along the trajectory yields $V^{\pi'}\geq V^\pi$ under the usual discounted assumptions.
+
+\begin{example}{Two rounds of improvement in the shared MDP}
+The uniform policy has $(V(A),V(B))=(1.45,1)$. Its lookahead values at $A$ are safe $=2$ and go $=0.9(1)=0.9$; at $B$ they are cash $=4$ and risk $=-2$. The improved policy chooses safe and cash. Evaluate that policy: $(2,4)$.
+
+Now improve again. At $A$, go has value $0.9(4)=3.6>2$, so the policy changes to go; $B$ remains cash. Evaluation gives $(3.6,4)$. A further improvement changes nothing. This illustrates why one improvement need not already be optimal.
+\end{example}
+\begin{definition}{Policy iteration}
+Policy iteration alternates evaluation of the current policy with greedy policy improvement until the policy is stable. Consistent tie handling, for example retaining the current action when it is tied for best, avoids cycling among equally good policies.
+\end{definition}
+The local textbook explicitly notes a tie-cycling issue in its p. 97 pseudocode. A student implementation should handle it instead of assuming every new action label is a strict improvement.
+
+\section{Value iteration and convergence delta}
+Value iteration uses the Bellman optimality backup directly:
+\begin{equation}
+V_{k+1}(s)=\max_a\sum_{s'}P(s'\mid s,a)
+[R(s,a,s')+\gamma V_k(s')].\label{eq:vi}
+\end{equation}
+This performs one optimality backup per state rather than fully evaluating each intermediate policy. Extract a policy by taking $\argmax$ over the same action backups after the values have settled.
+
+In a deterministic environment, each action has a unique next state $f(s,a)$, so the probability sum reduces to
+\[
+V_{k+1}(s)=\max_a[R(s,a,f(s,a))+\gamma V_k(f(s,a))].
+\]
+There is still a comparison over actions. A stochastic model cannot replace the sum by one arbitrary $s'$.
+
+\begin{example}{Value iteration in the shared MDP}
+From zeros, first sweep: $V_1(B)=\max(4,-2)=4$ and $V_1(A)=\max(2,0)=2$. Second sweep: $V_2(A)=\max(2,0.9(4))=3.6$, $V_2(B)=4$. Third sweep is unchanged. Unlike fixed-policy evaluation, the maximum selects the best action at each backup.
+\end{example}
+
+\begin{definition}{Sweep change $\Delta$}
+For synchronous sweeps, $\Delta_k=\max_s|V_{k+1}(s)-V_k(s)|$ is the largest absolute change during that sweep. A common stopping rule is $\Delta_k<\eta$ for a small positive tolerance $\eta$.
+\end{definition}
+The shared example has sweep changes $4$, $1.6$, then $0$. Absolute value discards sign because a large negative change also signals lack of convergence. Uppercase $\Delta$ is neither the signed TD error $\delta$ nor a learning rate. The delivery notebook uses a lowercase variable for this convergence calculation and a separate \file{DELTA} dictionary for coordinate displacements; names alone do not determine meaning.
+
+For finite MDPs with bounded rewards and $\gamma<1$, the Bellman optimality operator $\mathcal T$ contracts maximum-norm error:
+\[
+\|\mathcal TV-\mathcal TW\|_\infty\leq\gamma\|V-W\|_\infty,
+\qquad\|V\|_\infty=\max_s|V(s)|.
+\]
+To see why, each action's expected continuation difference is at most $\gamma\max_{s'}|V(s')-W(s')|$ because its probabilities sum to one. Taking a maximum over actions cannot enlarge that bound. Repeated sweeps therefore shrink differences toward the unique fixed point.
+
+If the latest difference is $\Delta_k$, subsequent differences are at most $\gamma\Delta_k,\gamma^2\Delta_k,\ldots$. Summing these bounds gives
+\[
+\|V_{k+1}-V^*\|_\infty\leq\frac{\gamma}{1-\gamma}\Delta_k.
+\]
+For $\gamma=0.9$ and $\Delta_k<10^{-6}$, this bound is less than $9\times10^{-6}$ for the returned iterate. The tolerance is not automatically the exact value error. With $\gamma=1$, the contraction argument no longer applies; special terminating-task conditions are needed.
+
+\section{Reproduce the lecture's actual grid backup}
+Lecture 4 pp. 18--21 supplies intermediate values in a $4\times4$ grid:
+\[
+\begin{bmatrix}
+-9&-8&-6&-5\\-7&-4&-5&-4\\-6&-3&-4&-1\\-5&-2&-1&0
+\end{bmatrix}.
+\]
+Using the slide's one-based state numbering, state $S_6$ is row 2, column 2. It can move up to $S_2$ (value $-8$), down to $S_{10}$ ($-3$), right to $S_7$ ($-5$), or left to $S_5$ ($-7$). The slide specifies deterministic transitions, reward $-1$ and $\gamma=0.99$.
+\begin{align*}
+q_{\mathrm{up}}&=-1+0.99(-8)=-1-7.92=-8.92,\\
+q_{\mathrm{down}}&=-1+0.99(-3)=-1-2.97=-3.97,\\
+q_{\mathrm{right}}&=-1+0.99(-5)=-1-4.95=-5.95,\\
+q_{\mathrm{left}}&=-1+0.99(-7)=-1-6.93=-7.93.
+\end{align*}
+Thus $V_{\mathrm{new}}(S_6)=-3.97$ and the greedy action is down. The entry changes by $-3.97-(-4)=0.03$, with absolute change $0.03$. This single state's change is only one candidate in the maximum defining $\Delta$.
+
+The slide calls this an intermediate/11th iteration, but does not supply enough earlier values and complete boundary conventions to reconstruct that entire iteration history. The calculation above reproduces the locally specified backup without inventing that history. The prose on p. 6 reverses the verbal backup direction: successor values inform the \emph{current} state's new value.
+
+\section{Delivery homework Part 3: solve the deterministic model}
+Use the complete transition table from Chapter~\ref{ch:mdp}, zero initial values, synchronous sweeps and $\gamma=0.9$. Keep $V(S_4)=0$ fixed.
+\begin{center}
+\begin{tabular}{lrrrrrr}
+\toprule Sweep & $S_0$&$S_1$&$S_2$&$S_3$&$S_4$&$\Delta$\\\midrule
+$V_0$&0&0&0&0&0&--\\
+$V_1$&$-1$&$-1$&10&$-1$&0&10\\
+$V_2$&8&8&10&8&0&9\\
+$V_3$&8&8&10&8&0&0\\\bottomrule
+\end{tabular}
+\end{center}
+At the first sweep, the best action from a spoke gives $-1+0.9(0)=-1$; invalid moves give $-3$. From the center, goal entry gives $10+0.9(0)=10$. At the second sweep, a spoke gets $-1+0.9(10)=8$. Its invalid action would give $-3+0.9(-1)=-3.9$, using the \emph{old} spoke value.
+
+At the final values, compare all action types: a spoke's inward action gives $8$, while any invalid move gives $-3+0.9(8)=4.2$. At $S_2$, up gives $10$, while any other direction gives $-1+0.9(8)=6.2$. Hence
+\[
+V^*=(8,8,10,8,0),\quad
+\pi^*(S_0)=\uparrow,\ \pi^*(S_1)=\rightarrow,
+\ \pi^*(S_2)=\uparrow,\ \pi^*(S_3)=\leftarrow.
+\]
+The third sweep has $\Delta=0<10^{-6}$, satisfying the assignment's stopping rule. This is a solver stopping condition, not an episode termination event. The notebook prints values and actions and visualizes these arrows.
+
+\section{Delivery homework Part 4: stochastic motors}
+The assignment specifies intended movement probability $0.8$ and wrong movement probability $0.2$, requiring the student to define how failure is distributed. The notebook chooses perpendicular slips: $0.1$ to each side and zero probability of moving backward. These sum to $0.8+0.1+0.1=1$. This is a declared model choice, not the only valid interpretation of the handout.
+
+For example, intending up at $S_0$ reaches $S_2$ with probability $0.8$ and stays at $S_0$ through either invalid sideways slip with total probability $0.2$. The respective rewards are $-1,-3$. Intending up at $S_2$ reaches $S_4$ with probability $0.8$ and reaches $S_1,S_3$ with $0.1$ each.
+
+By symmetry let $x$ be the common spoke value and $y$ the center value, assuming the inward/up policy. Its Bellman equations are
+\begin{align*}
+x&=0.8[-1+0.9y]+0.2[-3+0.9x]
+=-1.4+0.72y+0.18x,\\
+y&=0.8(10)+0.1[-1+0.9x]+0.1[-1+0.9x]
+=7.8+0.18x.
+\end{align*}
+Now solve, retaining the self-loop value:
+\begin{align*}
+0.82x&=-1.4+0.72(7.8+0.18x)\\
+&=-1.4+5.616+0.1296x=4.216+0.1296x,\\
+0.6904x&=4.216,\quad x=6.1066048667,\\
+y&=7.8+0.18(6.1066048667)=8.8991888760.
+\end{align*}
+To verify optimality rather than assume it, compare other actions. At a spoke, intending an invalid side direction has $0.1$ chance of moving inward and $0.9$ chance of invalid motion, giving
+\[
+0.1[-1+0.9y]+0.9[-3+0.9x]\approx2.9473<6.1066.
+\]
+The outward direction always stays at the spoke and gives $-3+0.9x\approx2.4959$. At the center, intending left or right yields $0.1(10)+0.9[-1+0.9x]\approx5.0464$; intending down yields $-1+0.9x\approx4.4959$. Both are below $8.8992$, so the assumed policy is indeed optimal.
+
+The notebook's final values round to $(6.1066,6.1066,8.8992,6.1066,0)$, with unchanged arrows. Uncertainty lowers values here but need not change the maximizing action. In other environments, changed probabilities can reorder action expectations even when the reward rule is unchanged.
+
+\section{Delivery homework Parts 5 and 6}
+\subsection{Part 5: required comparison and explanation}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lXX}
+\toprule Property & Basic bandit & Navigation MDP\\\midrule
+States & One repeated decision situation & Robot location (and other relevant information)\\
+Actions & Choose a route/arm & Choose a movement at a location\\
+Transitions & No controlled next situation & $P(s'\mid s,a)$ changes future location\\
+Future consequences & Information for later choices & Reward plus access to future states/rewards\\
+Objective & Cumulative immediate payouts over rounds & Expected cumulative discounted trajectory reward\\
+Example & Five independent route payoffs & Cross-shaped delivery map\\\bottomrule
+\end{tabularx}\end{center}
+A contextual bandit allows observations to influence current payoff predictions, but the usual model still omits action-controlled future contexts. Navigation needs these transitions: moving into the center creates the opportunity for a later $+10$, so optimizing only immediate movement reward misses the task's structure.
+
+\subsection{Part 6: the chosen reliability experiment}
+The notebook chooses Option C, comparing intended-motion probability $p\in\{1,0.9,0.8,0.6\}$, with the remaining mass split equally between perpendicular directions. Gamma stays $0.9$, and all rewards and geometry remain fixed. The equations generalize to
+\begin{align*}
+x&=p(-1+0.9y)+(1-p)(-3+0.9x),\\
+y&=10p+(1-p)(-1+0.9x).
+\end{align*}
+From the second equation, $y=11p-1+0.9(1-p)x$. Substitution into the first gives
+\[
+x=\frac{-3+2p+0.9p(11p-1)}{1-0.9(1-p)-0.81p(1-p)}.
+\]
+At $p=0.6$, the numerator is $-3+1.2+0.54(5.6)=1.224$; the denominator is $1-0.36-0.1944=0.4456$. Therefore $x=1.224/0.4456=2.746858$, and $y=5.6+0.36(2.746858)=6.588869$.
+\begin{center}
+\begin{tabular}{rrrl}\toprule $p$ & Spoke value & Center value & Greedy policy\\\midrule
+1.0&8.000&10.000&inward, then up\\
+0.9&7.178&9.546&same\\
+0.8&6.107&8.899&same\\
+0.6&2.747&6.589&same\\\bottomrule\end{tabular}
+\end{center}
+These agree with saved notebook outputs and its required comparison figure. More frequent mistakes create extra movement penalties and delay terminal reward. The observation that values fall monotonically applies to this experiment, not every possible reward structure.
+
+Options A and B are \emph{alternatives}, not missing required work. For completeness, under the explicitly deterministic baseline their requested calculations can be done directly. Option A's $\gamma=0.5,0.8,0.9,0.99$ gives center value $10$ and spoke values $-1+10\gamma=4,7,8,8.9$. Option B's terminal reward $g=5,20,100$ with $\gamma=0.9$ gives center values $5,20,100$ and spoke values $-1+0.9g=3.5,17,89$. These are guide-derived calculations, not additional stored experiments.
+
+\subsection{Code and defense points}
+The notebook's transition dictionaries contain the exact model. Its value-iteration routine computes action scores by looping through all modeled outcomes and uses a separate new-value array, making sweeps synchronous. It extracts actions through the same expected lookahead expression; ties follow up/down/left/right order. Probability assertions check row sums. When multiple stochastic outcomes lead to the same next state, their probabilities are added and rewards can be combined as conditional means for expectation backups.
+
+There is no sampled training trajectory in value iteration. The algorithm uses neither epsilon nor alpha. Explain on paper why terminal value is zero, why $\Delta$ is a maximum absolute change, why probabilities must sum to one, and why action selection compares expected \emph{return}, not only reward. All mandatory parts of this homework are present in the notebook; the guide corrects its bandit ranking prose and clarifies modeling choices.
+
+\practiceheading
+\begin{enumerate}
+\item In the shared MDP, perform the first two value-iteration sweeps with $\gamma=0.4$ instead of $0.9$. Which action is optimal at $A$?
+\item Old values are $(2,-1,0)$ and new values $(2.1,-1.3,0)$. Find $\Delta$.
+\item In the stochastic delivery model at $S_0$, evaluate the intended-up backup using old values $V(S_0)=5,V(S_2)=8$.
+\end{enumerate}
+\solutionsheading
+\begin{enumerate}
+\item First sweep $(V_1(A),V_1(B))=(2,4)$. Second sweep $V_2(A)=\max(2,0.4(4))=2$, $V_2(B)=4$. Safe is optimal: discounting has changed the preference.
+\item $\Delta=\max(|0.1|,|-0.3|,0)=0.3$.
+\item $0.8[-1+0.9(8)]+0.2[-3+0.9(5)]=0.8(6.2)+0.2(1.5)=4.96+0.30=5.26$. This is a backup from supplied old estimates, not the converged value.
+\end{enumerate}
+\begin{recap}
+Policy evaluation averages over a fixed policy. Policy improvement chooses the best lookahead action. Policy iteration alternates them. Value iteration uses a maximum on every sweep. $\Delta=\max_s|V_{\mathrm{new}}(s)-V_{\mathrm{old}}(s)|$ is a solver-change measure; it is distinct from a transition's TD error. Deterministic models collapse the probability sum, but never remove the action comparison in control.
+\end{recap}

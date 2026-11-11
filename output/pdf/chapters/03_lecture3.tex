@@ -1,0 +1,141 @@
+\chapter{Lecture 3: formulate and interpret an MDP}
+\label{ch:mdp}
+\source{\file{week2/Lecture 3.pdf}, all 52 PDF pages; pp. 2--15 (MDPs, return, policies and values), 16--21 (models), 22--34 (Bellman relationships and optimality), 35--51 (learning loop). \file{assignment1/MDP_MAB_One_Week_Homework_No_AI.pdf}, pp. 1--5; \file{assignment1/assignment1.ipynb}, cells 0--25. Textbook: \S\S3.5--3.8, printed pp. 62--78 (PDF pp. 76--92).}
+
+\section{Learning objectives and prerequisites}
+You should be able to translate a verbal task into states, actions, transitions, rewards and a discount; explain how a policy induces values; distinguish a realized return from its expectation; and identify the information needed by model-based and model-free methods. Chapter~\ref{ch:intro}'s conditional probability, return and Bellman derivation are the prerequisites. This chapter applies them rather than assuming that repeating a formula means understanding it.
+
+\section{What information belongs in the state?}
+Lecture 3 p. 3 uses tic-tac-toe. The board configuration describes occupied squares; whose turn it is must also be known, either explicitly or through a consistent decision-time convention. Legal actions are the \emph{empty} squares, not always all nine squares. The lecture gives $+10$ for winning, $-10$ for losing and $0$ for intermediate moves; it does not specify a separate draw reward. A model must state that convention rather than infer an unprovided number.
+
+If the opponent is part of the environment, its behavior affects transition probabilities. A fixed opponent strategy can be part of a stationary model. An opponent that changes strategies can make the learner's effective environment nonstationary. ``The state is the board'' is only sufficient relative to these rules and assumptions.
+
+A \emph{trajectory} is the ordered interaction record $(s_0,a_0,r_1,s_1,a_1,r_2,\ldots,s_T)$. A model supplies probabilities of transitions, not merely a list of past trajectories. An estimate learned from trajectories need not be exact.
+
+\begin{example}{Why location cannot be discarded, assignment values}
+In the delivery homework, action up at $S_0$ goes to $S_2$ and yields $-1$. The same action at $S_2$ reaches goal $S_4$ and yields $+10$. One stateless number $Q(\mathrm{up})$ would mix these different consequences. A state-dependent quantity $Q(s,\mathrm{up})$ can distinguish them.
+\end{example}
+
+\section{Model-based, model-free, prediction and control}
+\begin{definition}{A model and planning}
+A model predicts next states and rewards, either through a full distribution or by generating simulated transitions. Planning uses such a model to compute or improve decisions. Dynamic programming with a supplied transition table is model-based planning.
+\end{definition}
+\begin{definition}{Model-free learning}
+A model-free method learns values or policies from experience without using an explicit learned or supplied transition/reward model for its updates. It may still know action constraints and receive structured observations.
+\end{definition}
+Lecture 3's chess discussion on p. 19 is illustrative: model-based learning does not require hand-programming optimal strategies. A model can describe legal moves and consequences while the agent still has to discover a good policy. Likewise, model-free does not mean knowing nothing about the task interface.
+
+\emph{Prediction} evaluates a given policy. \emph{Control} improves or finds a policy. A value-based method derives action choices from values; a policy-based method directly parameterizes action probabilities or choices. Actor--critic methods combine these roles. A value table is not a policy table: values need not be positive or sum to one, whereas stochastic-policy rows must be nonnegative and normalized.
+
+\begin{example}{Two policies on the shared MDP}
+Policy $\pi$ chooses actions uniformly and has $V^\pi(A)=1.45,V^\pi(B)=1$. Policy $\mu$ chooses safe at $A$ and cash at $B$, giving $V^\mu(A)=2,V^\mu(B)=4$. It improves both states. But policy $\nu$ choosing go at $A$ and risk at $B$ gives $V^\nu(B)=-2$ and $V^\nu(A)=0+0.9(-2)=-1.8$. Taking a zero-reward first action is neither automatically good nor bad; the policy followed afterward determines its long-term value.
+\end{example}
+The formal comparison $\mu\succeq\pi$ means $V^\mu(s)\geq V^\pi(s)$ for \emph{every} state considered. An improvement in one observed episode does not establish this ordering. Optimal policies need not be unique; multiple actions can have equal optimal values.
+
+\section{From a path calculation to an expectation}
+The lecture works backward from a terminal state. This is valid for an observed path, but a path return and a state value are different quantities. For the shared MDP, under the uniform policy from $A$, the possible full outcomes are:
+\begin{center}
+\begin{tabular}{lrr}
+\toprule Path & Probability & Return at $A$\\\midrule
+safe then terminal &$0.5$&$2$\\
+go then cash &$0.5(0.5)=0.25$&$0+0.9(4)=3.6$\\
+go then risk &$0.5(0.5)=0.25$&$0+0.9(-2)=-1.8$\\\bottomrule
+\end{tabular}
+\end{center}
+The probabilities sum to one. The expected return is
+\[
+V^\pi(A)=0.5(2)+0.25(3.6)+0.25(-1.8)=1+0.9-0.45=1.45.
+\]
+This agrees with the Bellman calculation in Chapter~\ref{ch:intro}. One method sums complete path returns; the other groups the same possibilities by the first transition. That grouping is what the Bellman recursion accomplishes.
+
+\begin{warning}{Numbers on schematic lecture diagrams}
+On p. 13, the displayed action probabilities $0.7,0.3$ and Q-values $2.4,1.9$ imply $V=0.7(2.4)+0.3(1.9)=1.68+0.57=2.25$, not the displayed $3.2$. On pp. 31--32, the shown deterministic Policy Z selects actions $(a_2,a_2,a_1,a_1,a_2)$; the shown Q rows imply selected values $(3.3,3.4,3.6,3.0,3.2)$, not the displayed state-value list. Treat those figures as schematic relationships, not internally consistent numerical solutions. The identity $V^\pi(s)=\sum_a\pi(a\mid s)Q^\pi(s,a)$ is the check.
+\end{warning}
+
+Lecture p. 26 calls an outgoing reward $R_t$; in this guide it is $R_{t+1}$. Thus its $G_t=R_t+\gamma G_{t+1}$ maps to our $G_t=R_{t+1}+\gamma G_{t+1}$. Neither convention is wrong if consistently defined. The p. 29 claim about computing return before an episode ends needs qualification: a one-step bootstrap gives an \emph{estimate} of expected return. It does not reveal future realized random rewards.
+
+\section{Identify the algorithm from its target}
+The updates shown on lecture pp. 48 and 50 use $Q(S',A')$ for a sampled next action. When $A'$ is chosen by the current behavior policy, this is the SARSA form:
+\[
+Q(s,a)\leftarrow Q(s,a)+\alpha[r+\gamma Q(s',a')-Q(s,a)].
+\]
+It is different from Q-learning's $\max_{a'}Q(s',a')$. Full treatment appears in the TD chapter, but identifying the distinction now prevents memorizing the wrong update.
+
+\begin{example}{Same transition, different continuation assumptions}
+Suppose $Q(s,a)=1$, reward $r=0$, $\gamma=0.9$, $\alpha=0.5$, and next-state estimates are $Q(s',L)=4,Q(s',R)=0$. The behavior policy actually chooses $R$.
+
+SARSA's target is $0+0.9(0)=0$, error $0-1=-1$, and new value $1+0.5(-1)=0.5$. Q-learning's target is $0+0.9\max(4,0)=3.6$, error $2.6$, and new value $1+0.5(2.6)=2.3$. They process the same immediate experience but evaluate different future behavior. This is an original practice calculation.
+\end{example}
+The lecture's p. 45 suggestion to increase an action's probability after any positive reward is only informal motivation. A positive reward can still be worse than expected or precede a poor future. A valid policy-learning rule must specify the objective, normalization and the comparison signal. Policy-gradient algorithms are named in the syllabus, but no detailed policy-gradient lecture is supplied; this guide does not invent one.
+
+\section{Delivery homework: bandit tasks and evidence}
+The homework bridges Lectures 2--4. This section covers Part 1 and the MDP definition in Part 2; the next chapter solves Parts 3--6 after introducing dynamic programming.
+
+\subsection{Part 1.1: three algorithms using the actual simulator}
+The five route means are $[1.0,1.5,2.2,0.8,1.8]$ and observed rewards have distribution $\mathcal N(\mu_a,1)$. Assignment route 3 is optimal; Python index 2 refers to that same route. There are $2000$ pulls per run. The assignment requires at least $20$ independent trials; the notebook uses $200$.
+
+Random selection chooses every route with probability $1/5$. Its expected reward is
+\[
+(1.0+1.5+2.2+0.8+1.8)/5=7.3/5=1.46,
+\]
+and its optimal-action probability is $1/5=20\%$. The expected cumulative reward across $2000$ pulls is $2000(1.46)=2920$.
+
+The epsilon-greedy implementation samples all five arms during exploration and uses the first maximum during exploitation. With $\varepsilon=0.1$, a uniquely preferred arm is selected with probability $0.9+0.1/5=0.92$. If it has correctly identified route 3, the expected reward is
+\[
+0.92(2.2)+0.02(1.0+1.5+0.8+1.8)=2.024+0.102=2.126.
+\]
+This is an idealized post-identification expectation, not a claim that the learner knows the best route from the start. UCB uses $c=2$, a one-based global decision counter and forced initial pulls of each arm. After observing reward $r$, each selected arm increments $N$ then updates $Q\leftarrow Q+(r-Q)/N$. Only that arm's estimate changes.
+
+\subsection{Part 1.2 and all four analysis questions}
+The notebook's three required plots show mean reward by round, cumulative mean reward, and per-round optimal-action percentage. Averaging across the trial dimension gives a curve; averaging across both trial and time dimensions gives one overall number. Stored overall summaries are:
+\begin{center}
+\begin{tabular}{lrr}\toprule Method & Mean reward & Optimal actions\\\midrule
+Random &1.462&20.0\%\\
+Epsilon-greedy $0.1$&2.093&86.0\%\\
+UCB $c=2$&2.145&91.0\%\\\bottomrule\end{tabular}
+\end{center}
+\begin{enumerate}[label=\textbf{Q\arabic*:},start=4]
+\item \textbf{Which learns fastest?} The saved plots show UCB rising to a high optimal-action rate sooner for this configuration. There is no formal first-hitting-time comparison, so this is a visual experimental conclusion, not a theorem that UCB always wins.
+\item \textbf{What is the exploration trade-off?} Testing uncertain routes costs some immediate reward but can correct a mistaken ranking, improving many later decisions.
+\item \textbf{What happens for epsilon $0.01$ and $0.3$?} The saved final-$500$ summaries are $(2.111,80.6\%)$, $(2.127,91.9\%)$, and $(1.984,76.3\%)$ for epsilon $0.01,0.1,0.3$, respectively. The middle setting is best in these recorded runs. Very low exploration leaves some runs stuck; high exploration spends more time away from the best route. Do not mix these late-window results with the preceding all-time table.
+\item \textbf{Why can greedy fail?} A bad initial sample from the best arm can make another arm look better. With no continued exploration, the error may never be corrected.
+\end{enumerate}
+\begin{warning}{A conclusion in the notebook contradicts its results}
+Cells 10 and 25 say epsilon $0.01$ wins. The saved late-window numbers above show epsilon $0.1$ has both higher reward and higher optimal-action percentage. The companion defense notes flag this discrepancy. They are study notes, not an actual quiz paper.
+\end{warning}
+
+\section{Delivery homework Part 2: the complete MDP}
+The actual diagram is a cross: $S_2$ at the center, $S_4$ above, $S_0$ below, $S_1$ left, $S_3$ right. Start at $S_0$, goal at $S_4$, and $\gamma=0.9$. Actions are up, down, left and right. Normal moves cost $-1$, goal entry gives $+10$, and invalid moves cost $-3$.
+
+The handout does not specify where an invalid move leaves the robot. The notebook makes it a self-loop. It also makes the goal absorbing with zero future reward. Those are explicit modeling choices used in all homework calculations below.
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule State & up & down & left & right\\\midrule
+$S_0$&$(S_2,-1)$&$(S_0,-3)$&$(S_0,-3)$&$(S_0,-3)$\\
+$S_1$&$(S_1,-3)$&$(S_1,-3)$&$(S_1,-3)$&$(S_2,-1)$\\
+$S_2$&$(S_4,10)$&$(S_0,-1)$&$(S_1,-1)$&$(S_3,-1)$\\
+$S_3$&$(S_3,-3)$&$(S_3,-3)$&$(S_2,-1)$&$(S_3,-3)$\\
+$S_4$&$(S_4,0)$&$(S_4,0)$&$(S_4,0)$&$(S_4,0)$\\\bottomrule
+\end{tabular}
+\end{center}
+Each entry lists $(s',r)$ and has probability one in the deterministic model. Other next states have probability zero. Thus every transition row sums to one. $V(S_4)=0$ because the $+10$ was already received on entry; another $+10$ at every absorbing step would define a different task.
+
+For the path $S_0\to S_2\to S_4$, the rewards are $-1,10$, so $G_0=-1+0.9(10)=8$ and $G_1=10$. These values describe that path. The next chapter verifies that it is optimal by comparing all relevant action backups.
+
+\practiceheading
+\begin{enumerate}
+\item A state has action values $5$ and $-1$, selected with probabilities $0.25,0.75$. Find its policy value and its greedy value.
+\item In the delivery MDP, what is the return of one invalid move at $S_0$, then up, then up to goal, with gamma $0.9$?
+\item Why does the goal have value zero despite an entry reward of $10$?
+\item Is a policy matrix with row $(0.8,0.4)$ valid? Could that row instead be a Q-table row?
+\end{enumerate}
+\solutionsheading
+\begin{enumerate}
+\item $V^\pi=0.25(5)+0.75(-1)=1.25-0.75=0.5$. Greedy selection over those action values gives $5$.
+\item $G_0=-3+0.9(-1)+0.9^2(10)=-3-0.9+8.1=4.2$. The unnecessary invalid move lowers return relative to $8$.
+\item Value measures rewards \emph{after} arriving in the state. There are none after termination; entry reward belongs to the preceding transition.
+\item Not a probability row: $0.8+0.4=1.2$. It can be a Q row because Q entries are expected returns and need not sum to one.
+\end{enumerate}
+\begin{recap}
+An MDP includes state-dependent dynamics and future consequences. A trajectory is a sample; a model specifies distributions. Prediction evaluates a policy; control improves it. $V^\pi(s)$ averages $Q^\pi(s,a)$ over $\pi(a\mid s)$. A sampled-next-action target is SARSA-style; a max-next-action target is Q-learning. Return recursion does not make unknown future rewards observable.
+\end{recap}

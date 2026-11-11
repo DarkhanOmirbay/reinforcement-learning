@@ -1,0 +1,97 @@
+\appendix
+\chapter{Notation glossary and formula selection}
+\label{app:glossary}
+\small
+\begin{longtable}{p{0.18\linewidth}p{0.75\linewidth}}
+\toprule Symbol & Meaning and context\\\midrule\endfirsthead
+\toprule Symbol & Meaning and context\\\midrule\endhead
+$s,s'$ & Current state and possible next state; a prime is not a derivative.\\
+$S_t$ & Random state at environmental time $t$; $s_t$ is a realized state. $\mathcal S$ is a set of states, not a particular state.\\
+$a,a',A_t$ & A candidate action, a next action, and a random selected action. $\mathcal A(s)$ is the legal action set.\\
+$t,k,n,e,T$ & Typically environmental time, sweep/offset index, sample count, episode index, terminal time. Their roles are defined locally. A sweep is not an environment step.\\
+$\pi(a\mid s)$ & Policy probability of choosing action $a$ at $s$. Deterministic $\pi(s)$ returns an action.\\
+$P(s'\mid s,a)$ & Transition probability. $P^\pi$ is the state transition matrix after averaging actions under policy $\pi$.\\
+$p(s',r\mid s,a)$ & Joint probability of a next state and reward. Sum over $r$ to obtain $P(s'\mid s,a)$.\\
+$R_{t+1},r_{t+1}$ & Random reward and realized scalar reward for the transition caused by $A_t$. Bandit lectures use $R_t$ for the reward of round $t$.\\
+$R(s,a,s'),\bar R(s,a)$ & A specified transition reward (or conditional expected reward), and expected immediate state-action reward. Neither is a cumulative return.\\
+$G_t$ & Random return, a discounted reward sum from time $t$. A sampled complete return can be the target of MC.\\
+$V^\pi(s),Q^\pi(s,a)$ & True expected returns under $\pi$, with the first action fixed in Q. Book notation: $v_\pi,q_\pi$.\\
+$V^*,Q^*$ & Optimal state/action values in an MDP. In the bandit lecture $q_*(a)$ means the true immediate arm mean.\\
+$V,Q$ & Current value estimates; a table or parameterized function, depending on chapter. Initialization does not make estimates true.\\
+$\gamma$ & Discount factor in the return objective; generally $0\leq\gamma<1$ for bounded continuing discounted tasks, with $\gamma=1$ allowed under suitable episodic assumptions.\\
+$\alpha$ & Learning rate for tabular updates. In the contextual LinUCB code, \file{alpha} is instead a confidence-bonus coefficient; the contextual section denotes it $\alpha_{\mathrm{UCB}}$.\\
+$\varepsilon$ & Epsilon-greedy exploration-branch probability. It is not usually the total probability of a nongreedy action.\\
+$c$ & Scalar UCB exploration coefficient, multiplying $\sqrt{\ln t/N_t(a)}$; not constrained to be a probability.\\
+$N_t(a),N(s)$ & Completed arm pulls before round $t$; or number of selected returns/visits at a state. State what is counted.\\
+$y,\delta$ & Learning target and signed error $\delta=y-\text{prediction}$. TD targets depend on the algorithm.\\
+$\Delta,\eta$ & In DP, largest absolute sweep change and a stopping tolerance (Chapter 4). In Chapter 6, $\eta$ instead denotes a network optimizer step size.\\
+$e_t(s),\lambda$ & Eligibility trace and trace-decay parameter in TD(lambda). In ridge regression, $\lambda$ instead means regularization strength, not trace decay.\\
+$x,\phi(x)$ & Context features and their augmented vector including an intercept. A contextual bandit context is not automatically a controlled MDP state.\\
+$A_a,b_a,\widehat\theta_a$ & Per-arm ridge matrix, reward-feature sum and fitted parameter vector. The matrix $A_a$ is unrelated to the random action $A_t$.\\
+$v$ & In linear Thompson sampling, uncertainty scale in covariance $v^2A_a^{-1}$; not a state value.\\
+$\theta,\theta^-$ & Online and target-network parameters in DQN. The superscript minus denotes a delayed copy, not subtraction. Contextual environments also use $\theta_a$ for hidden reward-generator parameters; those are different objects.\\
+$d,C,B$ & In DQN: true-terminal flag, target-copy interval, minibatch size. In contextual code $d$ may instead denote feature dimension. The shared example also names one state $B$.\\
+$\E,\sum,\max$ & Expectation is a probability-weighted mean; summation adds indexed terms; maximum returns the largest value.\\
+$\argmax,\ind\{E\}$ & Argmax returns a maximizing argument/action (a set if ties are not resolved); indicator equals one when condition $E$ holds and zero otherwise.\\
+$\leftarrow,=,\approx$ & Replacement/update, mathematical equality, and approximation. An update rule need not be an exact equation for the true value.\\\bottomrule
+\end{longtable}
+\normalsize
+
+\section{Choose a formula from the question, not from a familiar letter}
+\begin{enumerate}
+\item If given a reward sequence, calculate $G_t$; do not take a maximum or invent a policy.
+\item If given probabilities and outcomes, multiply each outcome by its probability and add. If given a fixed policy, also average over its action probabilities.
+\item If asked for a Bellman \emph{expectation} equation, keep $\pi$ and an equality for the true policy value.
+\item If asked for \emph{optimality}, maximize over the agent's choices but average over environmental randomness.
+\item If asked for a learning update, identify the old estimate, target, error and alpha. MC uses a complete return; TD(0) uses the next state value; SARSA uses the next sampled action; Q-learning uses the maximum next action value.
+\item If asked about delta, state the context: signed TD error $\delta$, DP sweep change $\Delta$, or coordinate movement in code. Write its defining expression.
+\item Before adding a continuation value, check true termination. Before zeroing continuation at a cutoff, state the horizon interpretation.
+\item If a network is used, update parameters through a loss. The target alone is not the network-training rule.
+\end{enumerate}
+
+\chapter{Source coverage, corrections and remaining gaps}
+\label{app:coverage}
+\section{What was included}
+The source discovery excluded package locks, caches, bytecode, operating-system metadata and trained binary checkpoint contents from teaching-text scope. Source code, configuration files, recorded results and reports were inspected for the assignments they support. Checkpoints were not deserialized and long training runs were not repeated.
+
+\begin{longtable}{p{0.35\linewidth}p{0.58\linewidth}}
+\toprule Accessible material & Treatment in this guide\\\midrule\endfirsthead
+\toprule Accessible material & Treatment in this guide\\\midrule\endhead
+\file{week1/Lecture 1.pdf}; \file{week1/Practical Task 1.docx}; \file{week1/practical_task_1.ipynb} & Chapter 1: all slide topics, every required experiment and report question, notebook outputs, terminal masking and rolling-index corrections.\\
+\file{week1/report.md}; \file{week1/report.docx}; \file{week1/theory.md}; \file{week1/about_rl_from_chatgpt.txt} & Supporting explanations compared against slides/code; not treated as authoritative corrections by themselves. Impossible grid trajectory and discount-index error corrected.\\
+\file{week2/Lecture 2.pdf}; \file{week2/HW1.pdf}; \file{week2/practical_task_2.ipynb}; \file{week2/report_practical_task_2.md} & Chapter 2: every assignment requirement is explained or marked unexecuted; linear models, nonstationarity, saved results and faulty calibration plot addressed. All eight HW1 pages inspected, including image-only tasks.\\
+\file{week2/Lecture 3.pdf}; \file{week2/theory.md} & Chapter 3: MDP formulation, policy/value relationships and algorithm classification; schematic numerical contradictions and sampled-target distinctions explained.\\
+\file{assignment1/MDP_MAB_One_Week_Homework_No_AI.pdf}; \file{assignment1/assignment1.ipynb} & Chapters 3--4: every mandatory Part 1--6 task, actual values, all analysis questions, transition assumptions and chosen research experiment. Alternative options A/B additionally calculated under a stated baseline.\\
+\file{assignment1/assignment1_deep_explanation.md}; \file{assignment1/defense_preparation.md} & Supporting defense emphasis and cross-checks. Questions are preparation material, not a verified exam transcript.\\
+\file{week3/Lecture 4.pdf} & Chapter 4: every slide topic, exact $S_6$ numerical backup, evaluation/control distinction, textbook-supported policy iteration.\\
+\file{week3/Lecture 5-6.pdf}; \file{week3/theory.md} & Chapter 5: all MC, TD(0), trace, SARSA and Q-learning content, actual repeated-state example and practical task.\\
+\file{project 1/desc.txt}; \file{project 1/project1_part1.ipynb}; \file{project 1/report_part1.md} & Chapter 5 project section: four required algorithms plus MC control, actual grid and parameters, code/outputs, independent exact-value check and missing danger-zone specification.\\
+\file{week4/Lecture 7.pdf}; \file{week4/theory.md} & Chapter 6: all slide topics including code screenshots, CNN shape arithmetic, Double Q and Double DQN. Supplemental notes are checked rather than assumed correct.\\
+\file{project 1 1/DQN_Disaster_Response_Robot_Assignment.docx}; report, code, configuration, tests, logs and result summaries & Chapter 6 project section: environment/state/actions/rewards, replay/target/optimizer, evaluation metrics, ablations and deliverables, explicit source gaps and independent emergency accounting.\\
+\file{DRL_syllabus_2026-2027_Darkhan.pdf} & Course context and future-topic boundary. Its planned schedule is not evidence that absent lectures have been delivered.\\
+\file{RL_BOOK.pdf} & Relevant sections in Chapters 2--7 and 9 actually consulted. Precise local-draft page references appear with teaching chapters.\\\bottomrule
+\end{longtable}
+
+\section{Exact coverage gaps and limits of evidence}
+\begin{enumerate}
+\item \textbf{Original quizzes:} no original quiz/test paper was found. The answered and blank quizzes are original practice matching your stated format and priorities.
+\item \textbf{Contextual HW1:} the saved notebook does not execute context-complexity/dimensionality, ridge-regularization or Thompson-scale/prior sweeps. Only one nonzero continuous-drift rate is tested. Its true-versus-learned plot uses mismatched reward-generator regimes and cannot validate calibration. The optional delayed-feedback and scaling extensions are not implemented. Chapter 2 explains these tasks and the correct experiment logic without inventing results.
+\item \textbf{Grid project:} the slide mentions danger zones but supplies no complete danger-zone specification; the notebook implements walls and a goal without distinct danger cells. Reward and gamma choices are therefore declared implementation assumptions. Its MC routines select last visits, and its time-cap handling differs from TD. Their saved outputs are explained, not passed off as corrected experimental reruns.
+\item \textbf{DQN project:} requested pre-result ablation predictions, a training-return plot with across-seed uncertainty, a best-validation checkpoint and a 2--3 minute recording are absent or replaced by explicitly documented alternatives. Short GIFs and a final fixed-budget checkpoint exist. Some safety/efficiency plots and a dedicated hidden-map bonus interface are incomplete. The detailed project section identifies each limitation.
+\item \textbf{Syllabus-only work:} planned later REINFORCE and advanced actor--critic/PPO/A3C assignments have no supplied task sheets, lecture derivations or implementation notebooks. Their syllabus descriptions are not enough to claim completion of specific unseen assignments. General policy-based/actor--critic roles are explained where named, without invented lecture numbering or assessed questions.
+\item \textbf{External media:} lecture-linked videos, LinkedIn demonstrations and linked external tutorials were not watched or treated as read course documents. The lecture's visible captions, figures and formulas were inspected. The additional Double DQN primary paper was consulted for its explicit target formulas, not used to extend assessment scope.
+\item \textbf{Experimental reproduction:} stored plots, notebook outputs, JSON/CSV summaries and configuration values are reported with their provenance. No claimed policy performance is a fresh retraining result. Small checks, including exact model solutions, are separately labeled and reproducible with the supplied verification scripts.
+\end{enumerate}
+
+\section{Additional cautions about supporting notes}
+The week 1 narrative links discounting to uncertainty. Gamma can encode time preference or mathematical discounting even in a fully deterministic environment; transition probabilities separately describe uncertainty. Its statement that old knowledge is never discarded has the exception $\alpha=1$, which replaces an estimate by the new target.
+
+The week 2 notes contrast UCB with epsilon-greedy by suggesting a randomly explored arm could be ignored forever. Over a finite run it can remain untried, but with fixed positive epsilon and repeated independent uniform exploration, each arm is visited infinitely often with probability one in the stationary bandit setting. A finite unlucky run is not an infinite-horizon guarantee failure.
+
+The week 4 notes call a $(4,4,4)$ Q array inherently wrong. It is valid when a state is a coordinate tuple $(\mathrm{row},\mathrm{column})$, leaving a final action axis; it is wrong only if indexed inconsistently with that representation. Hard and soft target updates are also not numerically equivalent algorithms. A soft update, mentioned in those notes, is
+\[
+\theta^-\leftarrow(1-\tau)\theta^-+\tau\theta,\qquad0<\tau\leq1.
+\]
+For a scalar target weight $2$, online weight $4$ and $\tau=0.1$, the new target weight is $0.9(2)+0.1(4)=2.2$. The rescue implementation uses hard copies, not this alternative.
+
+Replay and target networks reduce specific instability mechanisms; they do not guarantee independence, prevent all forgetting, or make the entire learning problem stationary. A finite horizon must be defined before deciding whether a time limit is true termination. These qualifications keep concise quiz answers mathematically honest.

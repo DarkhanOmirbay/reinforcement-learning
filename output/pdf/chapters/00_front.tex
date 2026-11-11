@@ -1,0 +1,49 @@
+\begin{titlepage}
+\centering\vspace*{22mm}
+{\Large Algorithms and Methods of Reinforcement Learning\par}
+\vspace{18mm}
+{\Huge\bfseries Reinforcement Learning\par}
+\vspace{5mm}{\LARGE A worked study guide\par}
+\vspace{14mm}{\large Lectures 1--7, practical assignments and projects\par}
+\vspace{8mm}{\large Concepts, mathematical meaning, hand calculations\par}
+\vfill
+\begin{minipage}{0.84\textwidth}
+\textbf{How to study.} Read each chapter in course order. For every worked example, cover the arithmetic and reconstruct it with a pen. Attempt the handwritten questions before checking their solutions. Then use the separate \textit{RL Quiz Cheat Sheet} to practice concise definitions and equations from memory.
+
+\textbf{Evidence.} Course slides and assignment specifications set the scope. Numerical practice invented for teaching is labeled. Saved notebook and project results are distinguished from calculations newly verified for this guide. Source mistakes are identified rather than silently repeated.
+\end{minipage}
+\vfill{\large Prepared from the accessible local materials\par}
+{3 October 2026\par}
+\end{titlepage}
+\pagenumbering{roman}
+\chapter*{Reading map and source conventions}
+\addcontentsline{toc}{chapter}{Reading map and source conventions}
+The available lecture sequence is Lecture 1, Lecture 2, Lecture 3, Lecture 4, the combined Lectures 5--6 file, then Lecture 7. Folder week numbers do not exactly match lecture numbers or the syllabus's weekly topic schedule. This guide follows the actual lecture files. The combined 5--6 file remains one teaching chapter; Lecture 7 is therefore the sixth numbered chapter in this book.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lXl}
+\toprule Course source & Focus and linked work & PDF slides\\\midrule
+Lecture 1 & Interaction, MDPs, Bellman equations, Q-learning; FrozenLake practical &56\\
+Lecture 2 & Bandits, incremental averages, UCB; contextual/nonstationary HW1 &20\\
+Lecture 3 & MDP formulation and value interpretation; delivery homework setup &52\\
+Lecture 4 & Dynamic programming; delivery value iteration and stochastic experiment &22\\
+Lectures 5--6 & MC, TD(0), TD(lambda), SARSA; wall-grid project &24\\
+Lecture 7 & Q-learning, DQN, Double Q; disaster-response DQN project &35\\\bottomrule
+\end{tabularx}
+\end{center}
+All 209 slides were read through text extraction and visual inspection, including equations embedded as images. The guide is explanatory rather than a slide transcript: repeated material is developed once, and later chapters refer back to it.
+
+The supplied \file{RL_BOOK.pdf} is Richard S. Sutton and Andrew G. Barto's \textit{Reinforcement Learning: An Introduction}, labeled \emph{Second edition, in progress}, copyright 2014/2015, with 352 PDF pages. It is \textbf{not the final 2018 second edition} listed in the syllabus. In this local file, Arabic printed page $p$ appears at PDF page $p+14$; the title and contents use preliminary Roman numbering. All textbook references here use the local draft and distinguish both page systems. Relevant sections were consulted; the entire textbook was not read or reproduced.
+
+Lecture citations use one-based PDF pages, which function as slide numbers. Notebook cell references are zero-based. DOCX assignments are cited by filename and heading because a DOCX's page breaks depend on rendering. Source paths are relative to the original project root \file{/Users/darkhanomirbay/dev/RL/}; they identify provenance and are not dependencies needed to read or compile the standalone guide.
+
+No original quiz paper was found. The topics you confirmed (epsilon-greedy, UCB, MDP, gamma, delta, reward/return, Bellman/Q-learning, MC and TD) set quiz priorities. The separate questions are newly written in that style. The file \file{assignment1/defense_preparation.md} contains preparation questions, not independently verified past quiz wording.
+
+The original inputs were preserved. Long stochastic training jobs were not rerun; saved outputs are labeled as such. Small numerical, code and exact-model checks were executed separately. The appendices inventory missing source work and explain limitations. Syllabus-only later topics such as REINFORCE, PPO and A3C are not presented as supplied lectures.
+
+\section*{Notation: learn the role before the letter}
+Random variables usually use capitals ($S_t,A_t,R_{t+1},G_t$); observed outcomes use lowercase ($s_t,a_t,r_{t+1},g_t$). The guide uses $V^\pi,Q^\pi$ for true policy values and $V,Q$ for estimates. The textbook often writes $v_\pi,q_\pi$ instead. A star denotes optimal values in an MDP, but the bandit lecture uses $q_*(a)$ simply for an arm's true mean. The full context-dependent glossary is in Appendix~\ref{app:glossary}.
+
+Three recurring questions make any update understandable: \emph{What is the current prediction? What is the new target? How much of their difference is applied?} Keep those separate from the reward received and from the agent's action-selection rule.
+\tableofcontents
+\clearpage\pagenumbering{arabic}

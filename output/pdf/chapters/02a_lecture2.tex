@@ -1,0 +1,139 @@
+\chapter{Lecture 2: bandits and exploration}
+\label{ch:bandits}
+\source{\file{week2/Lecture 2.pdf}, all 20 PDF pages; pp. 4--10 (bandits and exploration), 11--16 (updates and nonstationarity), 17--18 (UCB). \bookref{\S\S2.1--2.6, printed pp. 32--41 (PDF pp. 46--55); \S2.8, printed p. 46 (PDF p. 60)}. Contextual extensions below come from \file{week2/HW1.pdf} and its notebook, not additional lecture slides.}
+
+\section{Learning objectives and the bandit simplification}
+You should be able to distinguish a bandit from a sequential MDP, derive an incremental average, explain exploration probabilities, calculate UCB scores, and explain why estimates must adapt when reward distributions change. The contextual practical adds linear predictors and uncertainty over their parameters.
+
+\begin{definition}{Multi-armed bandit}
+At each round the agent chooses one of $K$ actions (arms), observes the selected arm's reward, and tries to maximize cumulative reward over the available rounds. In the basic stationary setting, each arm has a fixed unknown reward distribution, and actions do not change a future state.
+\end{definition}
+Only the chosen arm's reward is observed. Knowing that arm 2 paid $0$ does not reveal what arm 1 would have paid. This limited feedback creates the exploration problem. A bandit decision has no Bellman continuation through an action-dependent next state; its action value is expected immediate reward.
+
+The lecture indexes a round's action and reward together as $A_t,R_t$, whereas MDP chapters use $A_t,R_{t+1}$. For bandits,
+\[
+q_*(a)=\E[R_t\mid A_t=a],\qquad Q_t(a)\approx q_*(a).
+\]
+The star on $q_*$ is the lecture's name for the true bandit mean. It is not a maximum over future actions. If arm rewards are $0$ and $1$ with success probability $0.7$, then $q_*(a)=0.3(0)+0.7(1)=0.7$.
+
+\begin{definition}{Exploration and exploitation}
+Exploitation chooses an action currently estimated to be best. Exploration selects actions to gain information that may improve later choices. Their trade-off arises because testing an uncertain action can sacrifice immediate reward but improve future decisions.
+\end{definition}
+An agent with estimates $[0.6,0.5]$ exploits arm 1. If arm 2's estimate comes from only one observation, trying it can reveal that it is actually better. Greedy selection is $A_t\in\argmax_a Q_t(a)$, with an explicit tie rule.
+
+\section{Sample averages and why the incremental update works}
+Let $N_t(a)$ be the number of pulls of action $a$ \emph{before} round $t$. Let $r_1^{(a)},\ldots,r_{N_t(a)}^{(a)}$ denote that arm's rewards, indexed by pulls of that arm rather than by global time. For a tried arm,
+\[
+Q_t(a)=\frac{1}{N_t(a)}\sum_{i=1}^{N_t(a)}r_i^{(a)}.
+\]
+This is an estimate from observations, whereas $q_*(a)$ is an expectation under the unknown reward distribution. An untried arm needs a specified initialization because dividing by zero is invalid.
+
+Suppose $\bar r_n$ is the mean after $n$ observations. Since their sum is $n\bar r_n$,
+\begin{align}
+\bar r_{n+1}&=\frac{n\bar r_n+r_{n+1}}{n+1}\\
+&=\frac{(n+1)\bar r_n+r_{n+1}-\bar r_n}{n+1}\\
+&=\bar r_n+\frac{1}{n+1}(r_{n+1}-\bar r_n).
+\end{align}
+The lecture instead writes $Q_n$ for the estimate \emph{before} the $n$th reward, giving $Q_{n+1}=Q_n+(R_n-Q_n)/n$. These are the same rule with shifted indexing. Code that first increments $N(a)$ uses $Q(a)\leftarrow Q(a)+(r-Q(a))/N(a)$.
+
+\begin{example}{Three observations of one arm, original practice}
+Start with $Q=0,N=0$. The selected arm yields rewards $2,4,-1$ on three separate visits. Other arms' updates do not affect its count.
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule New $N$ & Old $Q$ & Reward & Error & Step size & New $Q$\\\midrule
+1&0&2&$2-0=2$&1&$0+1(2)=2$\\
+2&2&4&$4-2=2$&$1/2$&$2+(1/2)2=3$\\
+3&3&$-1$&$-1-3=-4$&$1/3$&$3-4/3=5/3$\\\bottomrule
+\end{tabular}
+\end{center}
+Direct averaging gives $(2+4-1)/3=5/3\approx1.6667$, confirming the incremental calculation. Storing the sum of all old rewards is unnecessary; the current mean and count suffice.
+\end{example}
+
+\section{Constant alpha, nonstationarity and optimism}
+\begin{definition}{Stationary and nonstationary rewards}
+A stationary bandit has reward distributions that do not change with time. In a nonstationary bandit, means or other distributional properties change, so old observations may no longer describe current outcomes.
+\end{definition}
+A constant-step update is $Q_{n+1}=Q_n+\alpha(r_n-Q_n)$. Repeated substitution yields
+\[
+Q_{n+1}=(1-\alpha)^n Q_1+
+\sum_{i=1}^n\alpha(1-\alpha)^{n-i}r_i.
+\]
+Every new observation multiplies the weight of all previous terms by $1-\alpha$. Recent observations therefore matter more. Here $\alpha$ is a learning rate, not a discount on rewards in the objective.
+
+\begin{example}{The same rewards with constant alpha, original practice}
+Take $Q_1=0$, $\alpha=0.5$, rewards $2,4,-1$.
+\[
+Q_2=0+0.5(2)=1,\quad Q_3=1+0.5(4-1)=2.5,
+\]
+\[
+Q_4=2.5+0.5(-1-2.5)=2.5-1.75=0.75.
+\]
+Expanding the weights gives
+\[
+0.5^3(0)+0.5(0.5^2)(2)+0.5(0.5)(4)+0.5(-1)
+=0+0.25+1-0.5=0.75.
+\]
+The weights $0.125$ on initialization and $0.125,0.25,0.5$ on observations sum to one. The latest negative reward has greater influence than in the sample mean $1.6667$.
+\end{example}
+A very small alpha is stable but slow to adapt; a large alpha reacts quickly but follows noise more strongly. Under fixed alpha, the initialization weight shrinks but does not become exactly zero after any finite number of updates when $0<\alpha<1$. The lecture's word ``permanent'' on p. 16 should be read as finite-time dependence, not nonvanishing asymptotic initialization weight.
+
+Optimistic initialization gives untried actions an artificially high estimate. For two arms initialized to $5$, choose arm 1 and observe $1$. A sample-average first update makes its estimate $1$, leaving arm 2 at $5$, so greedy choice now tries arm 2. Optimism encourages early exploration but does not continually reset itself when rewards later change. With $\alpha=0.1$, the same first update gives $5+0.1(1-5)=4.6$, showing that the initialization persists longer.
+
+\section{Epsilon-greedy probabilities and the lecture's testbed}
+With a unique greedy action, uniform exploration over all $K$ arms gives
+\[
+P(A_t=a)=\begin{cases}1-\varepsilon+\varepsilon/K,&a=a_g,\\
+\varepsilon/K,&a\ne a_g.\end{cases}
+\]
+Thus $\varepsilon$ is the probability of choosing the exploration \emph{branch}, not the probability of choosing a nongreedy action. The latter is $\varepsilon(K-1)/K$ when the greedy action is unique. For $K=10,\varepsilon=0.1$, the greedy probability is $0.9+0.01=0.91$ and nongreedy probability is $0.09$. If the greedy arm is truly best, fixed exploration still selects a suboptimal arm about $9\%$ of the time. With $\varepsilon=0.01$, these probabilities become $0.991$ and $0.009$.
+
+For $k$ tied greedy arms with uniform exploitation ties, each tied arm gets $(1-\varepsilon)/k+\varepsilon/K$. With $K=3,k=2,\varepsilon=0.3$, the two greedy arms receive $0.35+0.10=0.45$ each, and the third gets $0.10$. If exploration excluded greedy actions, the probabilities would be different; that is not the convention used here.
+
+Lecture 2 pp. 9--10 describes a $10$-armed testbed: means drawn from $\mathcal N(0,1)$; observed rewards drawn from $\mathcal N(q_*(a),1)$; $2000$ independent problems of $1000$ steps each. The first number in $\mathcal N(\mu,\sigma^2)$ is the mean and the second is the variance. The standard deviation is $\sigma$. Averaging many independent problems is necessary because one lucky or unlucky bandit can reverse an apparent ranking. These lecture testbed parameters must not be conflated with the homework's fixed means.
+
+\section{UCB: explore with a count-dependent bonus}
+\begin{definition}{Upper Confidence Bound action selection}
+The course's UCB rule chooses the action with the largest estimated reward plus an uncertainty bonus:
+\[
+A_t\in\argmax_a\left[Q_t(a)+c\sqrt{\frac{\ln t}{N_t(a)}}\right].
+\]
+Use a one-based decision round $t$, counts from completed pulls, natural logarithm $\ln$, and exploration coefficient $c>0$. Pull each untried arm before applying the finite score, or assign it score $+\infty$. Break remaining ties by a stated rule.
+\end{definition}
+Larger counts reduce the bonus. As global time grows, an unchosen arm's bonus gradually increases. The coefficient $c$ is not a probability: it scales the bonus and need not be in $[0,1]$. Another common form puts $2\ln t$ under the square root; that corresponds here to $c=\sqrt2$. Do not silently mix the variants. A confidence interpretation also requires assumptions on noise and scaling; the displayed score alone is not a universal confidence guarantee.
+
+\begin{example}{Compare all actions using valid counts, original practice}
+There have been $20$ pulls; the next decision is $t=21$. Three arms have counts $(10,6,4)$, estimates $(1.2,1.0,0.8)$ and $c=1$. Since $\ln21\approx3.044522$,
+\begin{align*}
+U_1&=1.2+\sqrt{3.044522/10}=1.2+0.551772=1.751772,\\
+U_2&=1.0+\sqrt{3.044522/6}=1.0+0.712334=1.712334,\\
+U_3&=0.8+\sqrt{3.044522/4}=0.8+0.872428=1.672428.
+\end{align*}
+Choose arm 1. If $c=2$ with the same data, the scores become approximately $2.30354,2.42467,2.54486$; arm 3 is selected because its uncertainty receives greater weight. After that pull its count increases from $4$ to $5$, and its reward estimate is updated from the observed reward. The bonus is a selection score, not a reward added to the environment's return.
+\end{example}
+
+\section{How to measure a bandit experiment}
+Average reward at round $t$ over $M$ runs is $\bar r_t=M^{-1}\sum_{j=1}^M r_{j,t}$. If four runs yield $1,0,1,1$, the mean is $3/4=0.75$. Optimal-action percentage averages indicators instead of rewards: a noisy low reward does not imply that the selected action was suboptimal.
+
+With true stationary means known to the experiment designer, expected pseudo-regret for a realized action sequence is
+\[
+\mathcal R_T=\sum_{t=1}^T[q_*(a^*)-q_*(A_t)],\qquad a^*\in\argmax_a q_*(a).
+\]
+For means $[0.2,0.8]$ and actions $[1,2,1]$, it is $(0.8-0.2)+(0.8-0.8)+(0.8-0.2)=1.2$. This differs from subtracting observed noisy rewards from a sampled baseline. For contextual nonstationary bandits, the benchmark can change each round to $\max_a\mu_a(x_t,t)$. The agent need not know this benchmark for learning; a simulator can know it for evaluation.
+
+\practiceheading
+\begin{enumerate}
+\item An arm's mean is $2$ after $4$ observations. A fifth reward is $7$. Compute the new sample mean; compare with a constant $\alpha=0.2$ update.
+\item A four-arm bandit has one greedy arm and $\varepsilon=0.4$. Give the probability of that arm and the total probability of nongreedy actions.
+\item At $t=10$, two actions have $(Q,N)=(1,6)$ and $(0.8,3)$. Using $c=1$ and $\ln10\approx2.3026$, which action does UCB select?
+\item Why does $1/N$ averaging become slow at tracking a sudden change?
+\end{enumerate}
+\solutionsheading
+\begin{enumerate}
+\item New mean $2+(7-2)/5=3$. Here constant alpha happens to equal $1/5$, so it also gives $3$ on this update; the methods differ on subsequent updates.
+\item Greedy probability $0.6+0.4/4=0.7$; nongreedy probability $3(0.1)=0.3$.
+\item Scores $1+\sqrt{2.3026/6}\approx1.6195$ and $0.8+\sqrt{2.3026/3}\approx1.6761$. Choose the second action despite its lower mean estimate.
+\item After $1000$ old observations the next reward has weight $1/1001\approx0.001$. Old data dominate even if their distribution is no longer relevant. Constant step sizes or forgetting retain responsiveness.
+\end{enumerate}
+\begin{recap}
+A bandit value is an expected immediate reward. Sample averaging uses $Q\leftarrow Q+(r-Q)/N$ after incrementing that arm's count. Constant alpha emphasizes recent rewards. Epsilon-greedy randomizes an exploration branch; UCB adds $c\sqrt{\ln t/N_t(a)}$ to each tried arm's estimate. Neither $\varepsilon$ nor $c$ is the discount factor.
+\end{recap}

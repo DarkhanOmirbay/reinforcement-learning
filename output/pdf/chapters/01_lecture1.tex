@@ -1,0 +1,341 @@
+\chapter{Lecture 1: from interaction to Q-learning}
+\label{ch:intro}
+\source{\file{week1/Lecture 1.pdf}, all 56 PDF pages; especially pp. 13--38 (foundations), 39--48 (Q-learning), 49--55 (applications and evaluation). \file{week1/Practical Task 1.docx}, all tasks; \file{week1/practical_task_1.ipynb}, cells 0--27 (zero-based); \file{week1/report.md}. Textbook: Chapter 3, \S\S3.3--3.8, printed pp. 59--78 (PDF pp. 73--92); \S6.5, printed pp. 157--159 (PDF pp. 171--173).}
+
+\section{Learning objectives and the problem being solved}
+After this chapter, you should be able to identify the agent, state, action and reward; calculate a discounted return; distinguish a reward from a value; write an MDP and a policy; calculate a Bellman backup; and perform a Q-learning update with correct terminal handling.
+
+The opening slides place RL within robotics and machine learning. A robot senses its surroundings (camera, IMU, lidar or GPS), selects a command and moves through actuators. Feedback control compares the desired condition with the measured condition. RL adds a learning problem: which decisions lead to good cumulative outcomes when the consequences may initially be unknown? Supervised learning uses target answers for examples; RL typically receives consequences of actions instead of an externally supplied correct action. Unsupervised learning seeks structure in data without those action-dependent reward objectives.
+
+Slides 8--9 name forward/inverse kinematics, coordinate transformations and several control methods. Forward kinematics maps joint settings to a pose; inverse kinematics seeks joint settings for a desired pose. A rotation matrix changes orientation, a translation vector shifts position, and homogeneous coordinates combine them. A Jacobian describes local changes in end-effector motion from joint changes. PID uses present error, accumulated error and change of error; MPC plans with a predictive model. These are introductory context, not derived algorithms in the supplied lecture. The guide does not invent robotics exercises for them.
+
+\begin{definition}{Reinforcement learning}
+An agent learns how to act through interaction with an environment so as to increase expected cumulative reward. Actions can change both the next reward and the future situations in which the agent must act.
+\end{definition}
+The agent chooses the action; the environment supplies the next state and reward. At decision time $t$, the interaction is
+\[
+S_t \xrightarrow{A_t}\ (R_{t+1},S_{t+1}).
+\]
+Capital letters denote random variables; $s_t,a_t,r_{t+1}$ are particular observed values. The subscript $t+1$ means the reward is a consequence of action $A_t$. Some slides and code use $r$ or $r_t$ for this same transition reward. Always identify the transition before substituting numbers.
+
+\section{Only the probability you need}
+A probability is a number between zero and one. Probabilities of mutually exclusive exhaustive outcomes sum to one. A distribution lists those probabilities. The symbol $\sum$ means ``add the following expression over all listed possibilities.'' A vertical bar means ``given'': $P(s'\mid s,a)$ asks about the next state after fixing the current state and action.
+
+\begin{definition}{Expected value and conditional probability}
+For a discrete random variable $X$, $\E[X]=\sum_x P(X=x)x$. It is the probability-weighted average of possible values. If $P(B)>0$, then $P(A\mid B)=P(A\cap B)/P(B)$: restrict attention to cases in which $B$ occurs.
+\end{definition}
+\begin{example}{A reward distribution, original practice}
+A machine pays $4$ with probability $0.25$ and $0$ with probability $0.75$. The two probabilities sum to one. Its expected reward is
+\[
+\E[R]=0.25(4)+0.75(0)=1+0=1.
+\]
+No single play pays $1$; this is the long-run average predicted by the model. Suppose $20$ of $100$ observations occur in state $s$, and $6$ of those go to $s'$ under the chosen action. The empirical conditional probability is $6/20=0.30$, not $6/100$. Equivalently, $0.06/0.20=0.30$.
+\end{example}
+An expectation averages over randomness. A maximum selects the largest candidate number. For $[1,3]$, the equal-probability expectation is $0.5(1)+0.5(3)=2$; the maximum is $3$. Confusing these two operations changes which policy is being evaluated.
+
+\section{States, observations, MDPs and policies}
+\begin{definition}{Markov state and MDP}
+A state is Markov if, given the current state and action, the conditional distribution of the next state and reward does not additionally depend on the preceding history. A finite MDP has finite state and action sets and such transition dynamics.
+\end{definition}
+Writing $H_t=(S_0,A_0,R_1,\ldots,S_t)$ for the history,
+\[
+P(S_{t+1}=s',R_{t+1}=r\mid H_t,A_t=a)
+=p(s',r\mid S_t,a).
+\]
+This does not mean the next state is deterministic. It means the current state is sufficient for predicting its distribution. Position alone may suffice in a static grid; position alone does not describe a moving vehicle's velocity or a robot's remaining battery. An observation is the signal actually received. With partial observability, it may omit information needed for a Markov state.
+
+The course tuple is $(\mathcal S,\mathcal A,P,R,\gamma)$. Here $\mathcal S$ is the state set, $\mathcal A(s)$ the legal actions at $s$, $P$ the dynamics, $R$ a reward specification and $\gamma$ the discount factor. Lecture 1 p. 23 uses a joint next-state/reward distribution, whereas assignments often give a transition probability and a reward function separately. We write
+\begin{align}
+p(s',r\mid s,a)&=P(S_{t+1}=s',R_{t+1}=r\mid S_t=s,A_t=a),\\
+P(s'\mid s,a)&=\sum_r p(s',r\mid s,a),\\
+\bar R(s,a)&=\sum_{s',r}p(s',r\mid s,a)r.
+\end{align}
+A deterministic transition reward $R(s,a,s')$ is another valid specification. It is not the same object as a sampled scalar $r_{t+1}$. The book uses lowercase $p$ for joint dynamics and $v_\pi,q_\pi$ for true values; this guide writes $V^\pi,Q^\pi$ for the same true values and $V,Q$ for estimates.
+
+\begin{example}{Joint probabilities, original practice}
+From $(s,a)$ there is probability $0.7$ of $(s',r)=(B,2)$ and $0.3$ of $(T,-1)$. Thus $P(B\mid s,a)=0.7$, $P(T\mid s,a)=0.3$ and
+\[
+\bar R(s,a)=0.7(2)+0.3(-1)=1.4-0.3=1.1.
+\]
+The expected reward $1.1$ is known if the model is given. A single sampled reward will be $2$ or $-1$.
+\end{example}
+
+\begin{definition}{Policy}
+A policy specifies how actions are selected. A deterministic policy gives an action $a=\pi(s)$. A stochastic policy gives probabilities $\pi(a\mid s)$ satisfying $\pi(a\mid s)\geq0$ and $\sum_{a\in\mathcal A(s)}\pi(a\mid s)=1$.
+\end{definition}
+For two actions, probabilities $0.25$ and $0.75$ define a valid policy because $0.25+0.75=1$. Numbers $0.6,0.6$ do not. A policy controls action randomness, while $P$ controls environmental randomness. Combining them gives a transition matrix for a fixed policy:
+\[
+P^\pi(s,s')=\sum_a\pi(a\mid s)P(s'\mid s,a).
+\]
+For example, if action 1 reaches $B$ with probability $0.8$, action 2 with probability $0.2$, and the policy selects them with probabilities $0.25,0.75$, then
+$P^\pi(s,B)=0.25(0.8)+0.75(0.2)=0.20+0.15=0.35$.
+
+\section{Reward, return and the role of gamma}
+\begin{definition}{Reward and return}
+A reward is the scalar feedback on one transition. The return is the cumulative, possibly discounted, sequence of rewards after a decision time. With termination at time $T$,
+\[
+G_t=\sum_{k=0}^{T-t-1}\gamma^k R_{t+k+1},\qquad G_T=0.
+\]
+\end{definition}
+The index $k$ counts how many rewards beyond the immediately next reward we look. At $k=0$, the weight is $\gamma^0=1$; at $k=1$ it is $\gamma$; at $k=2$ it is $\gamma^2$. Thus the reward on the next transition is not discounted. Discounting changes the objective: it reduces the present weight of delayed rewards. It does not change rewards emitted by the environment.
+
+\begin{example}{Keep the reward sequence fixed, original practice}
+An episode produces $(r_1,r_2,r_3,r_4)=(2,-1,4,3)$, then terminates. For $\gamma=0.5$,
+\[
+G_0=2+0.5(-1)+0.5^2(4)+0.5^3(3)
+=2-0.5+1+0.375=2.875.
+\]
+For $\gamma=0.9$, the same rewards give
+\[
+G_0=2-0.9+0.81(4)+0.729(3)=2-0.9+3.24+2.187=6.527.
+\]
+For $\gamma=0$, $G_0=2$; for $\gamma=1$, $G_0=2-1+4+3=8$. A larger $\gamma$ increases the weight of both delayed positive and delayed negative rewards; it does not universally increase return when rewards can be negative.
+\end{example}
+For a continuing task, replace the upper bound by infinity. If $|R_t|\leq M$ and $0\leq\gamma<1$, the absolute return is at most $M/(1-\gamma)$. This follows from the geometric sum $1+\gamma+\gamma^2+\cdots=1/(1-\gamma)$. With a continuing reward of $2$ and $\gamma=0.5$, $G=2(1+0.5+0.25+\cdots)=2/(1-0.5)=4$. With $\gamma=1$ this continuing sum diverges. Finite episodes can use $\gamma=1$; finite expected values still require suitable reward and episode-length assumptions.
+
+Pull the first term out of the return:
+\begin{align}
+G_t&=R_{t+1}+\gamma R_{t+2}+\gamma^2R_{t+3}+\cdots\\
+&=R_{t+1}+\gamma(R_{t+2}+\gamma R_{t+3}+\cdots)\\
+&=R_{t+1}+\gamma G_{t+1}.
+\end{align}
+In the preceding example at $\gamma=0.5$, $G_3=3$, $G_2=4+0.5(3)=5.5$, $G_1=-1+0.5(5.5)=1.75$, and $G_0=2+0.5(1.75)=2.875$. This backward calculation is useful when computing Monte Carlo returns later.
+
+\section{One small MDP used throughout the guide}
+\label{sec:sharedmdp}
+\textbf{Original practice environment, not a lecture or assignment diagram.} There are two nonterminal states $A,B$ and a terminal state $T$. Transitions are deterministic. The default discount is $\gamma=0.9$.
+\begin{center}
+\begin{tabular}{llll}
+\toprule State & Action & Next state & Reward\\\midrule
+$A$ & safe & $T$ & $2$\\
+$A$ & go & $B$ & $0$\\
+$B$ & cash & $T$ & $4$\\
+$B$ & risk & $T$ & $-2$\\\bottomrule
+\end{tabular}
+\end{center}
+After $T$, there are no further rewards and no decision. The reward for entering $T$ still counts. The reference policy $\pi$ chooses each available action with probability $1/2$ in both $A$ and $B$. Unless a later example explicitly changes the policy or discount, these are the assumptions.
+\begin{center}
+\begin{tikzpicture}[>=Stealth,node distance=30mm,every node/.style={font=\small}]
+\node[draw,circle] (a) {$A$};\node[draw,circle,right=of a] (b) {$B$};\node[draw,rectangle,right=of b] (t) {$T$};
+\draw[->] (a) -- node[above]{go, $0$} (b);
+\draw[->] (a) to[bend right=35] node[below]{safe, $2$} (t);
+\draw[->] (b) to[bend left=23] node[above]{cash, $4$} (t);
+\draw[->] (b) to[bend right=23] node[below]{risk, $-2$} (t);
+\end{tikzpicture}
+\end{center}
+
+\section{Values and Bellman expectation equations}
+\begin{definition}{State value and action value}
+$V^\pi(s)=\E_\pi[G_t\mid S_t=s]$ is expected return starting in $s$ and following $\pi$. $Q^\pi(s,a)=\E_\pi[G_t\mid S_t=s,A_t=a]$ fixes the first action to $a$ and follows $\pi$ afterward.
+\end{definition}
+A value is an average prediction of return, not a reward currently received. Fixing the first action leaves less randomness to average over, so
+\[
+V^\pi(s)=\sum_a\pi(a\mid s)Q^\pi(s,a).
+\]
+In the shared MDP, $Q^\pi(B,\mathrm{cash})=4$ and $Q^\pi(B,\mathrm{risk})=-2$. Therefore $V^\pi(B)=0.5(4)+0.5(-2)=2-1=1$. At $A$, $Q^\pi(A,\mathrm{safe})=2$ and $Q^\pi(A,\mathrm{go})=0+0.9(1)=0.9$, so $V^\pi(A)=0.5(2)+0.5(0.9)=1.45$.
+
+Take a conditional expectation of $G_t=R_{t+1}+\gamma G_{t+1}$. Average first over the policy's action, then over each possible next state and reward. The Markov assumption makes the expected remaining return $V^\pi(s')$. This gives the \textbf{Bellman expectation equation}:
+\begin{equation}
+V^\pi(s)=\sum_a\pi(a\mid s)\sum_{s',r}p(s',r\mid s,a)
+\bigl[r+\gamma V^\pi(s')\bigr].\label{eq:bellmanexpect}
+\end{equation}
+For action values it is
+\begin{equation}
+Q^\pi(s,a)=\sum_{s',r}p(s',r\mid s,a)
+\left[r+\gamma\sum_{a'}\pi(a'\mid s')Q^\pi(s',a')\right].
+\end{equation}
+The primed symbols refer to the next state and next action, not derivatives. These are exact consistency equations for a fixed policy. Replacing the true values on the right by old estimates produces a computational \emph{backup}.
+
+\begin{example}{A stochastic Bellman backup, original practice}
+Suppose an action reaches $B$ with reward $2$ with probability $0.7$, and $T$ with reward $-1$ with probability $0.3$. Use the supplied estimate $V(B)=3$ and $V(T)=0$, with $\gamma=0.9$. This is a separate assumed transition model, not a change to the shared MDP.
+\begin{align*}
+\text{backup}&=0.7[2+0.9(3)]+0.3[-1+0.9(0)]\\
+&=0.7(4.7)+0.3(-1)=3.29-0.30=2.99.
+\end{align*}
+Both possible outcomes contribute. A sampled update on the first outcome alone would use target $4.7$, not $2.99$.
+\end{example}
+
+For a fixed policy, collect values into a column vector. With $R^\pi$ the vector of expected immediate rewards,
+\[
+V^\pi=R^\pi+\gamma P^\pi V^\pi,
+\quad (I-\gamma P^\pi)V^\pi=R^\pi,
+\quad V^\pi=(I-\gamma P^\pi)^{-1}R^\pi.
+\]
+The inverse exists for finite discounted MDPs with $\gamma<1$. For $\gamma=1$, restrict to transient nonterminal states under suitable terminating policies; do not invert the full absorbing-state matrix blindly.
+
+\begin{example}{Solve the shared MDP as two linear equations}
+Using only nonterminal states ordered $(A,B)$,
+\[
+P^\pi=\begin{bmatrix}0&0.5\\0&0\end{bmatrix},\quad
+R^\pi=\begin{bmatrix}1\\1\end{bmatrix},\quad
+I-0.9P^\pi=\begin{bmatrix}1&-0.45\\0&1\end{bmatrix}.
+\]
+Here $R^\pi(A)=0.5(2)+0.5(0)=1$ and $R^\pi(B)=1$. The second row gives $V^\pi(B)=1$. The first gives $V^\pi(A)-0.45(1)=1$, hence $V^\pi(A)=1.45$. Matrix inversion is shorthand for solving these simultaneous equations.
+\end{example}
+
+\section{Optimality is a different equation}
+\begin{definition}{Optimal values}
+$V^*(s)=\max_\pi V^\pi(s)$ and $Q^*(s,a)=\max_\pi Q^\pi(s,a)$. The action in $Q^*(s,a)$ is fixed initially; optimal decisions follow it.
+\end{definition}
+The Bellman optimality equations are
+\begin{align}
+V^*(s)&=\max_a\sum_{s',r}p(s',r\mid s,a)[r+\gamma V^*(s')],\\
+Q^*(s,a)&=\sum_{s',r}p(s',r\mid s,a)
+[r+\gamma\max_{a'}Q^*(s',a')].\label{eq:bellmanoptimal}
+\end{align}
+We maximize over actions we can choose, but still average over environmental outcomes we cannot choose. An optimal greedy policy selects $\pi^*(s)\in\argmax_a Q^*(s,a)$; $\argmax$ returns an action, whereas $\max$ returns its value.
+
+In the shared MDP, $V^*(B)=\max(4,-2)=4$. Then $Q^*(A,\mathrm{go})=0+0.9(4)=3.6$ and $Q^*(A,\mathrm{safe})=2$, so $V^*(A)=3.6$. The optimal policy is go at $A$, cash at $B$. The immediate reward $0$ for go is less than $2$ for safe, yet its total discounted consequence is better. This is the principle illustrated by the lecture's path diagram on p. 17.
+
+\section{Q-learning: an update from one experience}
+When the model $p$ is unknown, the agent observes a transition $(s,a,r,s',d)$, where $d=1$ denotes true termination. It stores a table $Q(s,a)$ of estimates. Define
+\begin{align}
+y&=r+\gamma(1-d)\max_{a'}Q(s',a'),\label{eq:qtarget}\\
+\delta&=y-Q(s,a),\\
+Q(s,a)&\leftarrow Q(s,a)+\alpha\delta.\label{eq:qlearn}
+\end{align}
+Here $y$ is the target, $\delta$ the signed prediction error, and $\alpha$ the learning rate. Only the visited table entry changes. The assignment arrow means ``replace by,'' not an equality between fixed mathematical objects. Q-learning is \emph{off-policy}: its target assumes a greedy next action even if the behavior policy explores.
+
+The algebra $Q+\alpha(y-Q)=(1-\alpha)Q+\alpha y$ shows why $0<\alpha\leq1$ moves an estimate toward the target. With old value $1$ and target $5$, $\alpha=0.1$ gives $1+0.1(4)=1.4$; $\alpha=0.5$ gives $3$; $\alpha=1$ gives $5$. Gamma determines what return means; alpha determines how much a new observation changes the estimate.
+
+\begin{example}{Two episodes of Q-learning in the shared MDP}
+Initialize all entries to zero and use $\alpha=0.5$, $\gamma=0.9$. Observe go then cash on each episode. The updates are online, in the order shown.
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule Transition & Old $Q$ & Target $y$ & $\delta$ & $\alpha\delta$ & New $Q$\\\midrule
+$A,\mathrm{go},0,B$ &0&$0+0.9(0)=0$&0&0&0\\
+$B,\mathrm{cash},4,T$&0&4&4&2&2\\
+$A,\mathrm{go},0,B$&0&$0+0.9(2)=1.8$&1.8&0.9&0.9\\
+$B,\mathrm{cash},4,T$&2&4&2&1&3\\\bottomrule
+\end{tabular}\end{center}
+The first episode teaches $B$ about the payoff. On the next visit, the new prediction at $B$ propagates back to $A$. A terminal transition uses target $4$, not zero and not $4+0.9(4)$.
+\end{example}
+\begin{warning}{Three formulas with three jobs}
+Equation \eqref{eq:bellmanexpect} evaluates a specified policy using an expectation. Equation \eqref{eq:bellmanoptimal} defines optimal values using a maximum inside the environmental expectation. Equation \eqref{eq:qlearn} is a sampled learning algorithm with an old estimate, an error and a step size. A formula such as $Q(s,a)=r+\gamma\max Q(s',\cdot)$ without an expectation is a sample target or a deterministic special case, not the general stochastic Bellman equation.
+\end{warning}
+Classical tabular convergence also needs sufficient visits and suitable decreasing step sizes (typically $\sum_n\alpha_n=\infty$ and $\sum_n\alpha_n^2<\infty$ for each pair), as well as the standard finite stationary discounted setting. A fixed alpha and a finite training run do not guarantee exact convergence. Deep networks add further complications.
+
+\section{Epsilon-greedy and the actual FrozenLake practical}
+With probability $\varepsilon$ explore uniformly over \emph{all} $m$ actions, including greedy actions; otherwise exploit. If $k$ actions tie for the highest estimate and exploitation breaks ties uniformly,
+\[
+\pi(a\mid s)=\frac{\varepsilon}{m}
++\ind\{a\text{ is greedy}\}\frac{1-\varepsilon}{k}.
+\]
+With $m=4$, one greedy action and $\varepsilon=0.2$, the greedy action has probability $0.8+0.2/4=0.85$; each other action has probability $0.05$. With two greedy actions, each gets $0.4+0.05=0.45$. The practical uses \file{np.argmax}, which deterministically takes the first maximum: when all entries are zero, the first action gets $0.85$ instead. This can create a directional bias.
+
+\subsection{Task setup and code-to-equation map}
+The supplied task asks for NumPy Q-learning on deterministic FrozenLake, then a stochastic version; sweeps of at least three epsilon values, three alpha values and two gamma values; an experimentally checked AI suggestion; plots, a final policy, a report and an interaction log.
+
+The notebook has $16$ states and $4$ actions: $0=$Left, $1=$Down, $2=$Right, $3=$Up. State $s=4r+c$ for zero-based row $r$ and column $c$. Its actual map is
+\[
+\begin{array}{cccc}
+S&F&F&F\\F&H&F&H\\F&F&F&H\\H&F&F&G
+\end{array}
+\quad
+\begin{array}{rrrr}
+0&1&2&3\\4&5&6&7\\8&9&10&11\\12&13&14&15.
+\end{array}
+\]
+Goal entry gives $1$; other transitions give $0$. Holes and the goal terminate. An episode also stops at a time limit. Sparse reward means most observations give no immediate positive signal.
+
+Actual baseline parameters are $\alpha=0.1$, $\gamma=0.99$, $5000$ episodes, $100$ maximum steps, and $\varepsilon_e=\max(0.01,0.999^e)$, where $e$ is a zero-based episode index. At $e=0$, epsilon is $1$; at $e=1000$ it is about $0.3677$; at $e=4999$ the floor makes it $0.01$.
+
+\file{reset()} returns the initial state; \file{step(action)} returns the next state, reward, termination flag, truncation flag and extra information. \file{Q[state, action]} is the current prediction. \file{best_next_value} is $\max_{a'}Q(s',a')$; \file{td_target} is $y$; \file{td_delta} is $\delta$; \file{Q[state, action] += alpha * td_delta} implements the update. Uniform random numbers decide whether to explore, and \file{action_space.sample()} selects an action. The notebook does not fix all random seeds, so the stored outputs are evidence from particular runs, not reproducible constants.
+
+\begin{example}{Use the assignment's actual alpha and gamma}
+Consider the valid deterministic path $0\to4\to8\to9\to13\to14\to15$. The six rewards are $0,0,0,0,0,1$. Its return is $0.99^5=0.9509900499$; the exponent is five because the first reward has exponent zero. At $\gamma=0.8$ it is $0.8^5=0.32768$.
+
+Starting from zeros, the first transition from $14$ to goal yields target $1$, error $1-0=1$, update $0.1(1)=0.1$, and $Q(14,\mathrm{Right})=0.1$. On a later visit to $(13,\mathrm{Right})$, if its old value is zero and the best estimate at $14$ remains $0.1$, the target is $0+0.99(0.1)=0.099$; the error is $0.099$ and the updated value is $0.0099$. The next terminal update at $14$ changes its value from $0.1$ to $0.1+0.1(1-0.1)=0.19$.
+\end{example}
+
+\subsection{Every required experiment and what the stored results support}
+The following are notebook outputs, not fresh training runs for this guide. Each sweep holds the other stated baseline parameters fixed.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{lXl}
+\toprule Task & Actual configurations & Last-100 success\\\midrule
+Baseline & $5000$ deterministic episodes & $1.00$; repeat $0.99$\\
+Exploration & fixed $\varepsilon=0.05,0.30,0.70$ & $0.00,0.58,0.21$\\
+Learning rate & $\alpha=0.01,0.10,0.50$ & $0.99,0.99,0.97$\\
+Discount & $\gamma=0.80,0.99$ & $0.98,0.99$\\
+Stochasticity & $20000$ episodes, decay $0.9995$ & $0.66$\\
+AI suggestion & optimistic initialization $Q_0=1$ & $0.99$\\\bottomrule
+\end{tabularx}\end{center}
+Success rate is $\frac1n\sum_{i=1}^n\ind\{\text{goal in episode }i\}$. Since these rewards are $0$ or $1$ per episode, averaging episode reward gives the same metric. For $58$ successful episodes out of $100$, the rate is $58/100=0.58$. The recorded baseline all-episode mean is $0.7796$, which corresponds to $0.7796(5000)=3898$ successes.
+
+The notebook contains raw and rolling success plots, a comparison plot and a final policy. On the safe path its policy is Down, Down, Right, Down, Right, Right. Printed arrows in terminal cells are artifacts of applying \file{argmax} to a table row; the agent does not act after termination.
+
+Low exploration can fail to discover reward; high exploration can lower training success even when the learned greedy policy is good. Gamma affects the objective, not just learning speed. Stochastic transitions require averaging varied outcomes. The stochastic experiment changed the episode budget and epsilon schedule as well as the environment, so it does not isolate stochasticity alone. Evaluate frozen greedy policies on repeated independent episodes to separate exploration during training from learned performance.
+
+\subsection{Corrections and oral-defense answers}
+\begin{warning}{Terminal masking exposes a real bug in the optimistic experiment}
+The notebook always includes $\gamma\max Q(s',\cdot)$, even when \file{terminated=True}. With zero-initialized terminal rows that are never updated, this happens to give the right zero continuation. With optimistic initialization, terminal rows remain $1$, making the target at the goal $1+0.99(1)=1.99$ rather than $1$. The hole target becomes $0.99$ rather than $0$. Therefore the recorded optimistic comparison does not cleanly test correct optimistic Q-learning. The proper target is $r$ on true termination, otherwise $r+\gamma\max Q(s',\cdot)$.
+\end{warning}
+A truncation is an external cutoff, not necessarily a terminal state of the modeled process. When learning the continuing underlying task, bootstrap at a time-limit truncation. If the horizon itself defines the task, include remaining time in the state and use zero continuation at that horizon. Stopping a loop and setting a value target are separate decisions.
+
+The notebook's convergence metric returns an index into a length-$100$ rolling average. Stored indices $1982$ and $2047$ correspond to one-based episode endpoints $2082$ and $2147$, not the episode numbers quoted in the report. The optimistic bug above prevents strong conclusions about which method learned faster.
+
+The AI log records three interactions: exploration advice, epsilon-decay review, and optimistic initialization. Its claimed first-window rate of roughly $3\%$ differs from the saved baseline cell's $2\%$; the latter is the concrete stored output. A useful defense answer is: ``I must inspect update targets, control experimental comparisons, seed random generators, distinguish evaluation from training, and test suggested changes.'' Do not simply claim an AI suggestion is correct because code runs.
+
+\file{week1/theory.md} contains an impossible FrozenLake trace $0\to1\to5\to15$: state $5$ is a terminal hole and cannot move directly to $15$. Its Bellman discussion should be understood as a hypothetical chain, not that grid. The report also uses $\gamma^6$ for a six-transition delayed payoff; the correct exponent from the start is five. The guide uses the verified map and corrected path above. Original files have not been edited.
+
+\section{Check the lecture's own graph and notation}
+\source{\file{week1/Lecture 1.pdf}, PDF pp. 17, 23, 37, 40--41, 45--48. The graph and quoted numerical inputs below come from those slides; the arithmetic and corrections are worked out here.}
+
+\begin{example}{Immediate greed versus the complete route on slide 17}
+Assume the episode ends at node $N_5$, rewards are received on the arrows, and $\gamma=1$, so the finite route return is an undiscounted sum. The slide's directed edges have rewards
+\[
+\begin{array}{c|rrrrrrrr}
+\text{Edge}&1\to2&1\to3&2\to3&2\to4&2\to5&3\to4&3\to5&4\to5\\\hline
+\text{Reward}&20&12&3&6&11&18&20&30.
+\end{array}
+\]
+An agent greedy only for \emph{immediate reward} selects $N_1\to N_2$ because $20>12$, then $N_2\to N_5$ because $11>6>3$. Its return is $20+11=31$.
+
+Work backward to evaluate whole routes. The terminal value is $V^*(N_5)=0$. From $N_4$, the only continuation pays $30$, so $V^*(N_4)=30$. From $N_3$,
+\[
+V^*(N_3)=\max\{18+30,\ 20+0\}=\max\{48,20\}=48.
+\]
+Consequently,
+\[
+V^*(N_2)=\max\{3+48,\ 6+30,\ 11+0\}=51,
+\]
+\[
+V^*(N_1)=\max\{20+51,\ 12+48\}=71.
+\]
+The maximizing path is $N_1\to N_2\to N_3\to N_4\to N_5$, giving $20+3+18+30=71$. These comparisons include every available action and therefore verify the optimal route under the stated assumptions. Greediness with respect to a correct long-term $Q^*$ would choose this route; the unsuccessful $31$-point rule is greediness with respect to immediate rewards. If gamma changes, recompute all discounted route comparisons rather than carrying over these undiscounted numbers.
+\end{example}
+
+\begin{warning}{Source corrections that affect an exam answer}
+\textbf{Joint versus marginal probability (p. 23).} The slide equates $P^a_{ss'}$ with $p(s',r\mid s,a)$. The latter specifies both the next state and reward. A next-state transition probability must sum over possible rewards:
+$P^a_{ss'}=\sum_r p(s',r\mid s,a)$.
+
+\textbf{The scope of the maximum (p. 37).} The maximizing action must apply to the entire immediate-reward-plus-continuation expression. Write
+\[
+V^*(s)=\max_a\left[\bar R(s,a)+\gamma\sum_{s'}P(s'\mid s,a)V^*(s')\right],
+\]
+with brackets; maximizing only the immediate reward gives the failure just demonstrated.
+
+\textbf{What counts as a state (pp. 41 and 45).} The illustrative Q table uses rows such as ``blank,'' ``power'' and ``mine.'' In general, different blank grid cells have different neighbors and consequences, so cell type alone is not a Markov state. Use coordinates; if powers disappear after collection, include the information needed to distinguish which remain available.
+
+\textbf{A conflicting reward in the first update (pp. 40 and 48).} Page 40 specifies a $-1$ step cost. Page 48 instead uses reward $0$, old $Q=0$, zero next-state values and $\alpha=0.1$, obtaining $0+0.1(0+\gamma\cdot0-0)=0$. For an ordinary move under the stated step cost, the target is $-1$, error $-1$, update $-0.1$, and new value $0+0.1(-1)=-0.1$. The slide does not clarify whether event rewards replace or supplement the step cost; that convention must be specified for power, mine and goal transitions.
+
+\textbf{Initialization versus episode reset (p. 46).} Initialize the Q table at the beginning of training, then preserve learned entries across episodes. Resetting the environment at each episode is not an instruction to erase the Q table.
+\end{warning}
+
+\practiceheading
+\begin{enumerate}
+\item With rewards $3,-2,5$ and $\gamma=0.8$, compute all returns backward.
+\item In the shared MDP, let a policy choose cash at $B$ with probability $0.75$, and go at $A$ with probability $0.4$. Find $V^\pi(B)$ and $V^\pi(A)$.
+\item A Q entry is $1.2$. A nonterminal transition gives $r=-1$, $\gamma=0.9$, and next values $[2,4]$. With $\alpha=0.25$, give target, error, update amount and new value. Repeat if the transition terminates.
+\item With four actions, epsilon $0.1$ and one greedy action, give every action probability when exploration includes all actions.
+\end{enumerate}
+\solutionsheading
+\begin{enumerate}
+\item $G_2=5$; $G_1=-2+0.8(5)=2$; $G_0=3+0.8(2)=4.6$.
+\item $V^\pi(B)=0.75(4)+0.25(-2)=3-0.5=2.5$. Then $Q^\pi(A,\mathrm{go})=0.9(2.5)=2.25$ and $V^\pi(A)=0.4(2.25)+0.6(2)=0.9+1.2=2.1$.
+\item $y=-1+0.9(4)=2.6$; $\delta=2.6-1.2=1.4$; increment $0.25(1.4)=0.35$; new $Q=1.55$. At termination, $y=-1$, $\delta=-2.2$, increment $-0.55$, and new $Q=0.65$.
+\item Greedy: $0.9+0.1/4=0.925$; each other: $0.025$. The sum is $0.925+3(0.025)=1$.
+\end{enumerate}
+\begin{recap}
+RL optimizes expected cumulative reward through interaction. An MDP state summarizes relevant history. $G_t=R_{t+1}+\gamma G_{t+1}$; $V^\pi=\E_\pi[G\mid s]$; $Q^\pi=\E_\pi[G\mid s,a]$. A Bellman expectation equation averages over a fixed policy, an optimality equation selects the best action, and Q-learning moves an estimate toward a sampled optimality target. On terminal entry, keep the reward and set continuation to zero.
+\end{recap}

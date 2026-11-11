@@ -1,0 +1,236 @@
+\section{Project 1, Part 2: the disaster-response DQN assignment}
+\label{sec:dqn-project}
+\source{\file{project 1 1/DQN_Disaster_Response_Robot_Assignment.docx}, all requirement sections and assessment tables; \file{project 1 1/report/report.pdf}, PDF pages 1--5; \file{project 1 1/README.md}; the \file{dqn_rescue/} source files, \file{configs/main.yaml}, saved configurations, logs, and evaluation records in that directory.}
+
+The assignment asks for a reproducible DQN rescue robot that generalizes to unseen maps and responds to changes during an episode. It requires an environment, replay and target networks, multiple training seeds, baselines, held-out evaluation, two ablations, uncertainty, failure analysis, and usable artifacts. This section explains all these requirements against the accessible submission. It does not present unfinished source experiments as completed work or alter the original files.
+
+Your learning objectives are to formulate the robot's decision problem, calculate a DQN target and loss, distinguish training objectives from mission metrics, and defend an evaluation protocol. Network notation from the preceding theory applies: $\theta$ denotes online parameters and $\theta^-$ target parameters. Here the actual configured discount is $\gamma=0.95$; this is a new environment, not the preceding maze with $\gamma=0.9$.
+
+\subsection{Environment task: define states, actions, and transition rules}
+The source \file{env.py} implements a $12\times12$ building, exceeding the assignment's $10\times10$ minimum. Each map has three to five victims, one or two chargers, walls/debris, hazards, and start $(0,0)$. Wall and hazard sampling densities are $0.18$ and $0.08$. Victims and chargers occupy distinct safe non-start cells. Map generation accepts a layout only if breadth-first search can reach every victim and charger from the start, trying at most 500 layouts for a seed.
+
+This establishes \emph{geometric reachability}, not a proof that all rescues fit within the battery and time budgets. A state for the full simulator includes position, battery, rescue status, map information, time, and the variables governing emergencies. The action space is discrete:
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lX@{}}\toprule
+Action & Implemented behavior\\\midrule
+North, south, east, west & Move one cell if unblocked; otherwise stay in place.\\
+Rescue & Rescue a pending victim at the same cell or Manhattan distance one, if battery is at least 2.\\
+Recharge & At a charger, add 10 battery units up to the cap of 100.\\\bottomrule
+\end{tabularx}
+\end{center}
+Successful movement consumes one battery unit, or two after the drain event. A valid rescue consumes two units. All actions consume a time step. In this implementation, a collision or invalid rescue/recharge uses no battery. The rescue routine chooses the first eligible victim in its stored list if several are adjacent. These are concrete transition rules, not properties of every rescue MDP.
+
+\textbf{Inputs and outputs.} The Gymnasium-style \file{reset} accepts a map seed and optional emergency specification. The \file{step(action)} method returns observation, realized reward, \file{terminated}, \file{truncated}, and an \file{info} dictionary. Information fields include success, battery failure, victims rescued/total, steps, energy consumed, hazard contacts, collisions, invalid actions, and whether the emergency actually fired. The last field is essential for evaluating recovery rather than merely scheduling an event.
+
+\subsection{Observation task: account for every network input}
+The source supplies the full map plus derived features:
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXr@{}}\toprule
+Feature block & Meaning & Size\\\midrule
+Six grid channels & Walls, hazards, pending victims, rescued victims, robot, chargers & $864$\\
+Four scalars & Battery fraction, remaining-step fraction, rescue fraction, emergency flag & $4$\\
+Local window & Six channels in a $5\times5$ patch centered on the robot & $150$\\
+Two compass triples & Direction and BFS distance to nearest pending victim and charger & $6$\\\bottomrule
+\end{tabularx}
+\end{center}
+Thus $6(12)(12)+4+6(5)(5)+6=1024$ inputs. Battery is divided by 100, remaining time is $1-t/200$, and rescue fraction divides rescued count by total victims. Each compass triple is $(\Delta r/12,\Delta c/12,\min(d,100)/100)$, where $d$ is BFS distance. These coordinate differences are unrelated to the TD error $\delta$ or a value-iteration convergence measure $\Delta$.
+
+The local window does not make this a local-only observation: the full map remains available. Conversely, full spatial visibility alone does not prove the observation is Markov. Future emergency behavior also depends on event types, timing, drain multiplier, and which hazards are spreading fire; these are not all explicitly encoded. The simulator's complete internal state and the network's observation should not be treated as identical without checking sufficiency.
+
+\begin{warning}{Observation specification and discount discrepancies}
+The declared observation space is $[0,1]^{1024}$, but compass coordinate differences can be negative. For example, a target one row above gives $\Delta r/12=-1/12$. The source test checks the reset observation at the upper-left start and misses this issue. The guide describes the actual signed feature; it does not silently repair the source contract.
+
+Report page 1, section 2 states $\gamma=0.99$, but its hyperparameter table, the main YAML, and all seven saved run configurations use $0.95$. The code's default $0.99$ is overridden by the configuration. Use $0.95$ when explaining these stored experiments.
+\end{warning}
+
+\subsection{Reward and stopping-condition tasks}
+Rewards in this project are \emph{additive event components}. Every time step contributes $-1$; rescue adds $100$; completing all rescues adds another $50$; occupying a hazard adds $-10$; collision adds $-20$; invalid rescue/recharge adds $-5$; battery failure adds $-100$. This differs from Part 1, where entering the goal directly returned $+10$.
+
+\begin{example}{Calculate actual reward combinations: original practice}
+On a safe cell, a normal move gives $-1$. A collision gives $-1-20=-21$. A valid nonfinal rescue gives $-1+100=99$; the final rescue gives $-1+100+50=149$. An invalid rescue gives $-1-5=-6$. A move that enters a hazard and exhausts the battery gives $-1-10-100=-111$. These numbers are the scalar rewards stored in replay; they are not discounted returns.
+
+If the final rescue starts with exactly two battery units, it consumes both and succeeds. The code checks battery failure only when success has not already terminated the episode, so that transition receives $149$ on a safe cell, not an additional failure penalty. This precedence is a source-specific convention.
+\end{example}
+
+True termination occurs when all victims are rescued or battery reaches zero. Otherwise the rollout is truncated at 200 steps. Training stops a rollout on either flag, but stores only \file{terminated} as replay's $d$. The total training budget of 400,000 environment transitions is another stopping condition; it is not a new terminal state.
+
+For an external data-collection cutoff, retaining continuation at truncation is appropriate. If the 200-step limit defines the actual mission deadline, continuation at that deadline should be zero, with remaining time part of the state. The submission describes its limit as truncation and bootstraps; its inclusion of a remaining-time input makes stating this interpretation particularly important. Never apply a terminal mask merely because a Python loop stops.
+
+\subsection{DQN implementation tasks: network, replay, and targets}
+\source{\file{project 1 1/dqn_rescue/agent.py}; \file{project 1 1/dqn_rescue/train.py}; \file{project 1 1/configs/main.yaml}; report PDF page 1, section 3.}
+The online network is a PyTorch multilayer perceptron with dimensions $1024\to128\to128\to6$. Each hidden layer uses ReLU, $\max(0,z)$; the six outputs have no final activation and can represent negative or positive action values. The architecture has
+\begin{align*}
+\#\theta&=(1024+1)128+(128+1)128+(128+1)6\\
+&=131200+16512+774=148486
+\end{align*}
+trainable parameters. Each $+1$ accounts for a bias per output unit. This parameter count is a new calculation from the actual architecture, supplementing the report's dimensions.
+
+The replay buffer stores $(o,a,r,o',d)$, where $o$ is the network observation. It retains up to 50,000 transitions in a circular array, overwriting the oldest entries. Sampling draws 64 indices uniformly \emph{with replacement}. Training begins after 1,000 environment steps, provided at least 64 transitions exist. Replay reduces the direct dependence on consecutive trajectories; it does not make data magically independent or remove all distribution shift.
+
+For each sampled transition, \file{gather} selects the online output corresponding to the action actually taken. Under disabled gradient recording, the code constructs
+\[
+y=r+0.95(1-d)\max_{a'}Q(o',a';\theta^-).
+\]
+Here $r,o',d$ come from stored experience; $Q$ is estimated; $y$ is the training target. The target network starts as a copy of the online network. Every 500 environment steps after learning begins, a hard copy applies $\theta^-\leftarrow\theta$. Between copies it remains fixed. This is standard DQN, not Double DQN: the same target network supplies the maximizing action values.
+
+\begin{example}{A nonterminal target and Huber loss: original practice}
+Use the configured $\gamma=0.95$. Assume the stored transition is a safe normal move, so $r=-1,d=0$, with online chosen-action estimate 5 and next target-network outputs $(4,6,3,1,0,2)$. The largest next value is 6, giving
+\[
+y=-1+0.95(6)=4.7,\qquad \delta=y-Q(o,a;\theta)=4.7-5=-0.3.
+\]
+The prediction is $0.3$ above the target. PyTorch's smooth-L1 loss here is the Huber form
+\[
+L(e)=\begin{cases}\tfrac12 e^2,&|e|\leq1,\\|e|-\tfrac12,&|e|>1,\end{cases}
+\qquad e=Q(o,a;\theta)-y.
+\]
+Thus $e=0.3$ and $L=0.5(0.3)^2=0.045$. Changing sign convention for the error does not change this symmetric loss, but it matters when writing a signed update direction.
+\end{example}
+
+\begin{example}{Terminal masking, truncation, and a minibatch}
+For an original final-rescue example on a safe cell, $r=149$ and $d=1$. Even if the next network maximum is 200,
+\[
+y=149+0.95(1-1)(200)=149.
+\]
+If the online prediction is 140, the error magnitude is 9 and Huber loss is $9-0.5=8.5$. The reward remains; only future continuation disappears. A two-item illustrative batch combining this transition with the preceding example has mean loss $(8.5+0.045)/2=4.2725$. The real minibatch averages 64 losses.
+
+At an external truncation after a normal move, $d=0$ and next maximum 6 still gives $-1+0.95(6)=4.7$. At an actual terminal deadline, $d=1$ would instead give $-1$. The difference is the task definition, not whether the next observation happens to exist in memory.
+\end{example}
+
+The optimizer is Adam with learning rate $0.0005$. Gradients are backpropagated through the chosen online outputs, their global norm is clipped at 10, and one optimizer step follows each environment step after warm-up. No gradient flows through the target. Unlike a tabular update, this does \emph{not} imply $Q\leftarrow Q+0.0005\delta$: Adam changes shared network parameters using gradient and optimizer history, potentially affecting many state-action predictions.
+
+The no-target ablation aliases the target network to the online network but still computes $y$ without gradients. This removes a stable delayed copy; it does not turn the procedure into differentiating through both sides of the Bellman target. Checkpoints save online weights and architecture information, sufficient for evaluation, but omit replay and optimizer state needed for exact training resumption. The delivered checkpoint is the final one, not a validation-selected best checkpoint.
+
+\subsection{Exploration and reproducibility tasks}
+Exploration samples uniformly from all six actions, including the greedy action. Exploitation uses the first maximizing index when values tie. The linear schedule uses environment-step index $u$, starting at zero:
+\[
+\varepsilon(u)=1-0.95\min\left(\frac{u}{160000},1\right),
+\qquad160000=0.4(400000).
+\]
+This reaches a floor of $0.05$ after the first 40\% of training. Greedy evaluation uses $\varepsilon=0$ and updates no weights.
+
+\begin{example}{Action probabilities halfway through the decay: original practice}
+At $u=80000$, $\varepsilon=1-0.95(0.5)=0.525$. For a unique greedy action,
+\[
+\Pr(\text{greedy})=0.475+\frac{0.525}{6}=0.5625,
+\qquad\Pr(\text{each other})=0.0875.
+\]
+The check is $0.5625+5(0.0875)=1$. At the floor, the greedy probability is $0.95+0.05/6=0.958333$, and each other action has probability $0.008333$. With tied maxima, this implementation assigns the exploitation mass to the first tied index, unlike Part 1's random tie breaking during training.
+\end{example}
+
+For training run seed $k$, network initialization uses $k$, replay sampling uses $k+1$, exploration uses $k+2$, and map-selection sampling uses $k+100$. Map generation separately uses each map's seed; emergency randomness uses that seed plus 7919. A \emph{training seed} controls a learned agent's random history, whereas a \emph{map seed} identifies an environment layout. These are different units of repetition.
+
+Training maps have seeds 0--999; validation maps 5000--5019; held-out test maps 10000--10049. The ``seen'' condition uses seeds 0--49 from the training range. Each main run receives 400,000 transitions; the saved episode counts are 3,690, 3,603, and 3,662. Validation uses 20 maps near every 15,000 steps, at episode boundaries, yielding 27 logged evaluations per run. A pilot compared $(\gamma,\text{learning rate})=(0.99,0.001)$ against $(0.95,0.0005)$ using validation maps. Because both quantities changed, that comparison cannot identify gamma's individual effect.
+
+\subsection{Dynamic-emergency task}
+The assignment requires at least two event types, a visible change after 25--50\% of the step limit, preserved feasibility, and an unseen timing or combination during final evaluation. The implementation trains with fire and aftershock together in half of episodes, with trigger fractions between $0.25$ and $0.40$, approximately steps 50--80.
+
+Fire ignites at a seeded eligible cell and spreads according to a documented parity rule at five-step intervals, up to 12 fire cells. It avoids walls and chargers. An aftershock attempts to add up to three debris cells, retaining each only when pending victims and chargers remain graph-reachable. These checks preserve topological access, not a formal energy-constrained route guarantee. Test emergencies combine fire and doubled movement drain at fraction $0.45$, which training never used. With a 200-step limit, the trigger threshold is $0.45(200)=90$; since the check occurs before the next action, activation first affects action 91.
+
+\begin{warning}{Scheduled emergency is not the same as experienced emergency}
+An agent completing a mission at step 26 never encounters an event scheduled after step 90. Success in the emergency-labelled condition therefore does not by itself establish recovery. The saved \file{emergency_active} field must be checked before making that claim. The analysis below does so.
+\end{warning}
+
+\subsection{Required experiments and the baseline policies}
+The accessible experiments include all three main DQN training seeds, two seeds for each of two controlled ablations, and random and rule-based baselines. Each policy is evaluated on the same 50 map seeds in each condition: seen, unseen standard, and unseen emergency. The ablations remove the delayed target network or zero the battery observation scalar; other recorded training settings remain fixed.
+
+The random baseline chooses each of six actions with equal probability. The rule-based baseline reads the normal observation, rescues adjacent victims, and follows a BFS route toward a pending victim. It heads toward a charger when battery does not cover its estimated victim trip, subsequent charger trip, rescue cost, and a 10-unit margin. Its charger-return estimate uses Manhattan distance, not a full obstacle-aware shortest path, and does not explicitly incorporate the drain multiplier. Thus it is a heuristic, not a proof of optimal or universally safe planning. The source docstring's recharge-below-50\% description does not exactly match this decision code.
+
+The assignment asks for predictions before ablation results. Report page 4 explicitly acknowledges that predictions were not recorded beforehand; its discussion is post hoc. This remains an unmet process requirement. Moreover, two-seed comparisons near low mission success cannot establish that target networks or battery information are unimportant in general.
+
+\subsection{Metric task: define what is being averaged}
+\source{\file{project 1 1/dqn_rescue/evaluate.py}, \file{summarize}; \file{results/aggregate.csv}; per-episode \file{results/*.json}; report PDF pages 2--3.}
+Mission success is the fraction of episodes rescuing all victims. Rescue fraction averages each episode's rescued count divided by that episode's total, which matters because maps contain different victim counts. Reported return is the \emph{undiscounted} sum of observed rewards, although network training predicts discounted return. Time efficiency averages completion steps over successful episodes only, and must include the number of successes. Hazard contacts and collisions are separate per-episode counts; battery failure is an episode fraction.
+
+Energy efficiency is computed per episode as
+\[
+\eta_i=100\frac{\text{victims rescued in episode }i}
+{\text{energy consumed in episode }i},\qquad
+\bar\eta=\frac1n\sum_{i=1}^n\eta_i,
+\]
+with zero assigned if energy consumption is zero. This is not generally the ratio of total rescues to total energy. Energy consumed counts movement and rescues, not net battery loss after charging.
+
+\begin{example}{Metrics can describe different behavior: original practice}
+Suppose an episode makes 20 successful ordinary moves and two rescues, with no drain event. Energy consumed is $20(1)+2(2)=24$, so $\eta=100(2)/24=8.3333$ rescues per 100 energy units. Recharging afterward changes current battery but does not erase the 24 units already consumed. If three victims existed, rescue fraction is $2/3$, while mission success is zero. A high partial-rescue score is not full mission completion.
+\end{example}
+
+The stored aggregate DQN results are:
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Condition & Success & Rescue fraction & Battery failure\\\midrule
+Seen & $0.047\pm0.026$ & $0.379\pm0.035$ & $0.860\pm0.039$\\
+Unseen standard & $0.060\pm0.023$ & $0.405\pm0.033$ & $0.773\pm0.057$\\
+Unseen emergency & $0.067\pm0.035$ & $0.437\pm0.055$ & $0.880\pm0.023$\\\bottomrule
+\end{tabular}
+\end{center}
+The intervals are the source's normal approximations across three training seeds. On unseen standard maps, DQN averages 1.62 rescued victims per episode; a new descriptive calculation across its 150 saved episodes gives sample standard deviation 1.299 victims. Its nine successful episodes average 26.33 steps. This pooled episode spread describes outcomes, whereas the table's intervals describe variation across trained agents; they are not interchangeable uncertainty estimates.
+
+The other main-agent metrics have these saved means:
+\begin{center}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Condition & Return & Hazards & Collisions & Energy efficiency\\\midrule
+Seen & $-178.847$ & $0.653$ & $3.280$ & $2.514$\\
+Unseen standard & $-257.827$ & $1.000$ & $4.500$ & $2.670$\\
+Unseen emergency & $-181.273$ & $1.100$ & $3.900$ & $2.464$\\\bottomrule
+\end{tabular}
+\end{center}
+Hazards and collisions are contacts per episode; energy efficiency is rescues per 100 consumed energy units. A less negative emergency return does not prove safer behavior: earlier battery failure can end the accumulation of negative time and invalid-action rewards.
+
+Random averages 0.92 rescued victims on unseen standard maps, rescue fraction $0.234$, zero full successes, return $-1352.06$, 13.26 hazard contacts, 38.56 collisions, and energy efficiency $0.960$. The rule baseline rescues all victims on all 50 maps, averages return $401.98$, 2.02 hazard contacts, zero collisions, energy efficiency $13.823$, and 25.82 completion steps. Baseline full-mission success remains zero for random and one for the rule policy in all three conditions, subject to the emergency-exposure limitation below. These results support improved partial behavior over random, but poor complete-mission reliability relative to the heuristic.
+
+On unseen maps, removing the target network gives success $0.090\pm0.059$ and battery failure $0.740\pm0.078$; removing battery observation gives $0.090\pm0.098$ and $0.710\pm0.020$. Each ablation has only two training seeds. These numbers do not justify declaring either ablation superior.
+
+\begin{example}{Uncertainty and generalization from actual saved results}
+The main unseen success rates are $0.06,0.04,0.08$, corresponding to 3, 2, and 4 successes out of 50. Their mean is $0.06$. The sample standard deviation is
+\[
+s=\sqrt{\frac{(0)^2+(-0.02)^2+(0.02)^2}{3-1}}=0.02.
+\]
+The standard error is $s/\sqrt3=0.011547$, so the reported normal interval half-width is $1.96(0.011547)=0.022632$. Three seeds provide limited information; this normal approximation is not a guarantee of precise 95\% coverage. A small-sample treatment would require wider uncertainty.
+
+Define generalization gap as seen minus unseen performance. The source has 7 seen successes and 9 unseen successes over 150 main-run episodes, giving $7/150-9/150=-0.013333$, or $-1.33$ percentage points. Rescue-fraction gap is $0.378667-0.404667=-0.026$. These small reversed gaps do not establish broad generalization: both success levels are poor, and uncertainty is substantial.
+\end{example}
+
+\subsection{Emergency recovery and failure-analysis tasks}
+The raw records reveal a stronger limitation than the report's aggregate success table. The emergency actually activates in 47, 48, and 46 episodes for the three main seeds, totaling 141 out of 150. Only one of these exposed episodes succeeds. The remaining nine successes in the emergency condition occur before the trigger. Therefore descriptive success \emph{after activation} is $1/141\approx0.00709$, or $0.709\%$, rather than the unconditional $10/150=6.67\%$.
+
+For the rule baseline, none of the 50 emergency episodes reaches the trigger: every mission finishes within 46 steps. Its identical standard/emergency outcomes cannot establish adaptation or event survivability. Report page 4's claim that these successes demonstrate survivable emergencies is unsupported by its own records. Matched map seeds are present, but event exposure depends on the policy. Conditioning on exposed runs is informative description, not an unbiased causal comparison of emergency damage.
+
+Two observed failure patterns deserve separate explanations. First, about $77.3\%$ of main unseen standard episodes end with battery failure, rising to $88\%$ under the emergency condition. Efficient routing is possible on the standard test maps, as the rule baseline shows, but DQN often consumes its budget before completing or recharging. Second, the robot frequently obtains only partial rescues despite reducing random collisions substantially. Wall avoidance and complete mission planning are different achievements. Sparse delayed rewards, inadequate routing features, and limited training are plausible contributors, not individually established causes. Comparing this task with Part 1 changes the environment and representation simultaneously, so it cannot isolate function approximation as the cause.
+
+The report's successful and failed standard trajectories illustrate a complete mission and a battery exhaustion episode. These selected examples help interpret behavior; they do not replace all-seed metrics. Emergency recovery should additionally report event-exposed outcomes and matched changes in time or return. The original submission does not provide that complete recovery analysis; the guide's exposure count is explicitly new analysis of saved records.
+
+\subsection{Evidence, deliverables, and exact remaining gaps}
+The assignment's assessed categories are environment/MDP (15 points), DQN (25), experimental method (20), results/analysis (20), software quality (10), and report quality (10). The available five-page PDF fits its five-to-seven-page requirement. Source files, configuration, seven final checkpoints, training logs, machine-readable evaluations, figures, README commands, and two GIF animations are accessible. The README describes a 20,000-step verification run, saved-checkpoint evaluation, and figure generation. Evaluation does not require retraining.
+
+The requested evidence is only partly complete:
+\begin{itemize}
+\item Final-performance error bars, three-seed training-success curves, validation curves, ablation success bars, and success/failure trajectories exist. The requested training-return plot and smoothed across-seed central curve with uncertainty are absent. Ablation safety results appear in tables, but its plotted comparison shows success only.
+\item Raw records contain victim counts, successful completion times, and success counts. The report does not fully present their requested means/spreads and time denominators; the guide has supplied selected calculations without claiming a revised experiment.
+\item Pre-result ablation predictions were not documented. The supplied demonstrations are short GIFs, not the requested two-to-three-minute video or animated recording. A final checkpoint is supplied rather than a selected best checkpoint, with that choice disclosed.
+\item The environment lacks a proof of battery/time feasibility after changes, and event timing leaves fast policies unexposed. These limit the emergency claim even though several event types are implemented.
+\item Environment tests cover dynamics, but the accessible test file contains no agent-target terminal-mask test despite the README/report description. Code inspection verifies the formula; it is not evidence that such a test ran.
+\end{itemize}
+The optional hidden-map bonus requires an offline action interface accepting the supplied configuration/seed and no test-time training. A loaded network can choose actions offline, but the existing evaluation CLI hardcodes its map sets rather than providing a dedicated generic hidden-map entry point. No hidden-map assessment, bonus score, submission archive, or external submission is claimed here.
+
+The new read-only script \file{support/verify_project.py} reproduces the Part 1 Bellman values and the project calculations above from the original notebook constants, configs, and JSON records. Run it from the course root with \file{python3 output/pdf/support/verify_project.py}. It uses only Python's standard library, loads no checkpoint, and does not modify the sources. Compilation of this guide does not require running the script.
+
+\subsection{Handwritten practice and worked solutions}
+These questions are original practice using the project's conventions.
+\begin{enumerate}
+\item A nonfinal rescue occurs on a hazard. Find $r$. With $d=0$, $\gamma=0.95$, and next target maximum 20, find $y$.
+\item A safe move exhausts the battery. Find its reward and target. Should a next-state value of 50 contribute?
+\item Why are replay's stored actions used when selecting current online outputs, while the target maximizes over next actions?
+\item A policy has 20 successes in 50 emergency-labelled episodes, but 18 successes happen before activation. If 30 episodes experience the event, give unconditional success and descriptive post-event success.
+\item State two reasons why 100\% success on the rule baseline's emergency condition does not establish robust emergency planning here.
+\end{enumerate}
+\subsection*{Worked solutions}
+\begin{enumerate}
+\item Reward components add: $r=-1+100-10=89$. This is nonterminal, so $y=89+0.95(20)=89+19=108$. Rescue reward, immediate total reward, and bootstrap target are different quantities.
+\item $r=-1-100=-101$, with $d=1$. Thus $y=-101+0.95(0)(50)=-101$. Termination removes future continuation, not the failure penalty.
+\item The transition provides evidence about the action actually taken, so that online output is trained. The maximum in the target estimates a greedy next decision, which makes Q-learning control off-policy relative to exploratory behavior.
+\item Unconditional success is $20/50=40\%$. Only $20-18=2$ successes follow activation, so descriptive post-event success is $2/30\approx6.67\%$. The policy-dependent exposed subset should be reported explicitly.
+\item All its missions finish before the trigger, so no emergency is experienced. Its simple reserve estimate also lacks an explicit drain adjustment or universal obstacle-aware return guarantee; observed performance on these maps is not a proof across new events/maps.
+\end{enumerate}
+
+\begin{recap}
+DQN learns network parameters from replayed transitions using $y=r+\gamma(1-d)\max_{a'}Q(o',a';\theta^-)$. The target network supplies delayed estimates; the online network is optimized toward them. True termination, time-limit truncation, and training-budget stopping are distinct. Reward components add before discounting. Report task success, partial rescues, safety, energy, and uncertainty alongside return. A scheduled event must actually occur before an episode can provide evidence about recovery.
+\end{recap}
