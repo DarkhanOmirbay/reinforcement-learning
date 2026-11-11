@@ -14,3 +14,46 @@ wheels/
 
 # macOS
 .DS_Store
+
+# ---- not for the public repo ----
+# leaked exam material and anything derived from it
+mid/
+q2/
+output/pdf/Endterm_Prep.html
+output/pdf/RL_Beknur_Unique_Questions.pdf
+output/pdf/RL_Earlier_Leaks_Bank.pdf
+output/pdf/RL_Endterm_*
+output/pdf/RL_Quiz_Cheat_Sheet.*
+output/pdf/RL_Quiz2_*
+output/pdf/RL_Podcast_*
+output/pdf/README.md
+output/pdf/support/beknur_*
+output/pdf/support/build_beknur.py
+output/pdf/support/build_endterm_*.py
+output/pdf/support/build_final_endterm.py
+output/pdf/support/build_mock_exam.py
+output/pdf/support/build_podcast_source.py
+output/pdf/support/build_quiz*.py
+output/pdf/support/mock40.py
+output/pdf/support/quiz*.json
+output/pdf/support/quiz2_*
+output/pdf/support/verify_beknur.py
+# scratch, abandoned drafts, local logs
+tmp/
+rlhf_draft_learning/
+rlhf_ppo_draft_learning/
+MUJOCO_LOG.TXT
+*.log
+*.aux
+# copyrighted book, large archives, model weights, datasets, agent notes
+RL_BOOK.pdf
+*.zip
+*.m4a
+*.safetensors
+Project 2 2nd half (In group by 3 person)/submission/
+Project 2 2nd half (In group by 3 person)/runs_aborted/
+assignment2_rlhf/agent_context.md
+assignment2_rlhf/data/
+assignment2_rlhf/extra_mac_mlx/data/
+assignment2_rlhf/outputs/sft/
+assignment2_rlhf/outputs/dpo/
