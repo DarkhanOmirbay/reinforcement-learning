@@ -1,0 +1,24 @@
+Practical Task 3 — Dynamic Programming: Policy Evaluation, Policy Iteration and Value Iteration
+Related lecture: Lecture 4 (Dynamic programming in MDP)
+Estimated workload: 3–5 hours
+
+Learning objectives: After this task the student should be able to evaluate a policy with the Bellman expectation equation, find the optimal policy with policy iteration and value iteration, and explain how deterministic and stochastic transition models change the solution.
+
+Environment: Implement your own 4×4 Grid World in Python (NumPy only). One goal state with reward +1, one trap state with reward −1 (both terminal), step reward −0.04, actions UP, DOWN, LEFT, RIGHT. Moving into the border keeps the agent in the same cell.
+
+Tasks:
+
+Implement two transition models: deterministic (the agent always moves in the chosen direction) and stochastic (chosen direction with probability 0.8, each perpendicular direction with probability 0.1).
+Policy evaluation (prediction): evaluate the random policy (each action with probability 0.25). Print the value table after iterations 1, 2, 3, 10 and at convergence (stop when max change < 1e-6).
+Policy iteration (control): alternate policy evaluation and greedy policy improvement until the policy no longer changes. Print the optimal values and draw the optimal policy as arrows on the grid.
+Value iteration (control): implement it with the Bellman optimality equation and check that it gives the same optimal policy as policy iteration.
+Hand calculation: choose one non-terminal state (for example s6). Using the numbers from your table, write out one Bellman optimality update for all four actions and show that it matches the value printed by your code.
+Comparison: for γ = 0.5, 0.9 and 0.99 and both transition models, report the number of iterations and the run time of policy iteration and value iteration in one table.
+Questions to answer in the report:
+
+What do "optimal substructure" and "overlapping sub-problems" mean in your Grid World?
+Why do we need γ < 1 (or an episodic task) for value iteration to converge?
+How does the stochastic model change the optimal policy in the cells next to the trap? Why?
+Submission: one Jupyter notebook (.ipynb) with code, printed tables, the policy plots and short answers to the questions (maximum one page of text). Fix random seeds so the results can be reproduced.
+
+Grading (100 points): correct implementation 50, tables and plots 25, analysis and answers 25.

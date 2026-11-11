@@ -1,0 +1,23 @@
+Practical Task 4 — Deep Q-Network: Target Network and Experience Replay
+Related lecture: Lecture 7 (Q-learning and Deep Q-learning)
+Estimated workload: 4–6 hours
+
+Learning objectives: After this task the student should be able to explain why a Q-table does not scale to continuous states, implement a DQN in PyTorch, and show experimentally what the target network and the experience replay buffer contribute to stable training.
+
+Environment: CartPole-v1 from Gymnasium (state: 4 continuous values, 2 actions). Students who finish early may also run LunarLander-v3 (8 inputs, 4 actions) as in the lecture.
+
+Tasks:
+
+Implement a DQN agent in PyTorch with: a Q network (fully connected, for example 2 hidden layers of 128 units), a target network copied from the Q network every C steps, an experience replay buffer storing (s, a, r, s', done), ε-greedy exploration with ε decaying from 1.0 to 0.05, and MSE or Huber loss between the predicted Q value and the target r + γ·max Q_target(s', a').
+Train the full DQN until the average return over the last 100 episodes is at least 475 (or for a fixed budget of 100 000 environment steps). Plot the episode return and its moving average.
+Ablation study: train (a) the full DQN, (b) DQN without the target network (use the Q network for the target), (c) DQN without the replay buffer (train only on the latest transition). Use 3 random seeds for each variant and plot mean ± standard deviation of the return on one figure.
+Hyperparameters: compare at least two values of the target update period C (for example 100 and 1000 steps) and two replay buffer sizes. Present the results in a table.
+Show the trained agent: record a short video/GIF or plot the pole angle over one episode.
+Questions to answer in the report:
+
+Why does tabular Q-learning fail when the state is continuous or high-dimensional?
+What problem does the target network solve? Use your ablation plot as evidence.
+What problem does experience replay solve? Use your ablation plot as evidence.
+Submission: one Jupyter notebook (.ipynb) with code, plots, the results table and short answers (maximum one page of text). Fix random seeds.
+
+Grading (100 points): correct implementation 50, plots and results 25, analysis and answers 25.

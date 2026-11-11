@@ -1,0 +1,1 @@
+For any NLP or LLM task, implement DRL for a specific task that you can choose yourself. It can be sentiment analysis, spam detection or to fine tune for specific task

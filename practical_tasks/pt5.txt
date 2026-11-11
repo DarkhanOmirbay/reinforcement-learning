@@ -1,0 +1,24 @@
+Practical Task 5 — DDPG for Continuous Control
+Related lecture: Lecture 8 (DDPG)
+Estimated workload: 4–6 hours
+
+Learning objectives: After this task the student should be able to implement an actor–critic algorithm for continuous actions, write the actor and critic losses, and explain how exploration noise and soft target updates affect training.
+
+Environment: Pendulum-v1 from Gymnasium (continuous action: torque in [−2, 2]).
+
+Tasks:
+
+Implement DDPG in PyTorch with: an actor network μ(s) with tanh output scaled to the action bound, a critic network Q(s, a), target actor and target critic with soft updates θ' ← τθ + (1 − τ)θ', a replay buffer, and Ornstein–Uhlenbeck (OU) exploration noise.
+In the notebook, write the critic loss (TD error computed with the target networks) and the actor loss (−mean Q(s, μ(s))) as equations, and point to the lines of code that implement each of them.
+Train for at least 100 episodes. Plot the episode return and its moving average. Show one rollout of the trained policy (GIF, or a plot of the pendulum angle and the applied torque over time).
+Exploration experiment: compare OU noise, Gaussian noise and no noise. Use 3 random seeds for each and plot mean ± standard deviation.
+Target update experiment: compare τ = 0.001, 0.005 and 0.05 (3 seeds each) and plot the results.
+Questions to answer in the report:
+
+What is "deterministic" in DDPG, and why do we have to add noise to the actions?
+Why is DDPG an off-policy algorithm?
+Which hyperparameter was your agent most sensitive to? Relate your answer to the drawbacks of DDPG discussed in the lecture.
+Submission: one Jupyter notebook (.ipynb) with code, plots and short answers (maximum one page of text). Fix random seeds.
+
+Grading (100 points): correct implementation 50, plots and results 25, analysis and answers 25.
+

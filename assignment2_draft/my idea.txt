@@ -1,0 +1,3 @@
+rlhf+ some task from qaztermup
+
+using chatgpt api generate synthetic(good) data for one task, fine tune , allign some slm model
