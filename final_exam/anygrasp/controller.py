@@ -30,10 +30,11 @@ PHASES = ("locate", "transit", "hover", "preshape", "descend", "close", "lift", 
 
 class ReachGraspController:
     def __init__(self, env, noise=0.0, rng=None, hover=0.06, pre_steps=6, close_steps=20, lift=0.15, retries=1,
-                 contacts="cv"):
+                 contacts="cv", use_yaw=True):
         """``contacts="gt"`` uses the simulator's contact flags instead of the CV-confirmed ones (diagnostic upper
-        bound in the perception benchmark only)."""
-        self.env, self.noise, self.contacts = env, noise, contacts
+        bound in the perception benchmark only); ``use_yaw=False`` never turns the wrist (rotation ablation: the
+        hand keeps yaw 0 and closes along world x whatever the object's orientation)."""
+        self.env, self.noise, self.contacts, self.use_yaw = env, noise, contacts, use_yaw
         self.rng = rng if rng is not None else np.random.default_rng(0)
         self.hover, self.pre_steps, self.close_steps, self.lift_h, self.retries = (hover, pre_steps, close_steps,
                                                                                   lift, retries)
@@ -90,7 +91,7 @@ class ReachGraspController:
         if self.phase == "locate":
             self._go("transit")
         if self.phase in ("transit", "hover"):
-            if e.n_wrist_act == 3:
+            if e.n_wrist_act == 3 or not self.use_yaw:
                 self.goal_yaw = 0.0
             elif tr.e > 0:                                   # elongated: close across the narrow axis
                 cand = nearest_yaw(tr.theta, psi if self.goal_yaw is None else self.goal_yaw)

@@ -1,6 +1,6 @@
 """Run the experiments from ``train_final.ipynb`` with a live progress dashboard (same design as Part 2).
 
-* ``run_stage("S1", MODE)``: starts ``anygrasp.run_experiments`` in the background and refreshes a text dashboard
+* ``run_stage("main", MODE)``: starts ``anygrasp.run_experiments`` in the background and refreshes a text dashboard
   (overall progress, every run's step, speed, time left, validation success and curriculum level). Stopping the cell
   stops the training processes; running the cell again resumes: finished runs are kept and interrupted runs continue
   from their last checkpoint (every 50k steps).
@@ -84,10 +84,11 @@ def run_minutes(name, workers):
 
 
 def estimate_hours(stage, mode):
-    """Greedy schedule of the stage's runs on the mode's workers."""
-    w = MODES[mode]["workers"]
+    """Greedy schedule of the stage's runs on the mode's workers (speed of that many runs in parallel)."""
+    jobs = STAGES[stage]["jobs"]
+    w = min(MODES[mode]["workers"], len(jobs))
     free = [0.0] * w
-    for c, _ in STAGES[stage]["jobs"]:
+    for c, _ in jobs:
         free.sort()
         free[0] += run_minutes(c, w)
     return max(free) / 60
@@ -206,20 +207,6 @@ def run_task(cmd, title, log_name, refresh=10, tail=14):
         _stop(proc)
         print("\nStopped. Run the cell again to restart (finished parts are kept where the task supports it).")
         return None
-
-
-def archive_pilots(runs="runs"):
-    """Move the S0 pilot runs to runs/_s0_first/ so that S0 can run again (only when the decision says retry)."""
-    import shutil
-
-    from .experiments import PILOTS
-    dst = ROOT / runs / "_s0_first"
-    dst.mkdir(parents=True, exist_ok=True)
-    for p in PILOTS:
-        src = ROOT / runs / p
-        if src.exists():
-            shutil.move(str(src), str(dst / p))
-    print(f"moved the pilot runs to {dst.relative_to(ROOT)}; run the S0 cell again")
 
 
 def stop_all():

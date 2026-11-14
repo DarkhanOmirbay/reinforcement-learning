@@ -5,13 +5,14 @@
 Statistics:
 * every success rate: mean over seeds with a 95 % hierarchical bootstrap interval (resample seeds, then the test-grid
   episodes within each seed); all runs are tested on the same 100 grid episodes;
-* three pre-declared primary comparisons, Holm-corrected, exact two-sided permutation test over seeds (5 vs 5):
-  main vs residual (all episodes), main vs centre-only training (corner zone), main vs no yaw (elongated objects,
-  object yaw 45 and 90 degrees);
-* everything else (ablations, zones, families, E7, E9): effect sizes with hierarchical bootstrap intervals and an
-  unadjusted seed-level permutation p-value as a conservative check (3 seeds cannot reach significance after a
-  multiple-comparison correction, so no ablation is declared significant).
-Works with whatever stages have finished (missing configurations are skipped).
+* pre-declared comparisons, Holm-corrected: the trained policy vs the scripted controller (all episodes) and the
+  scripted controller with vs without wrist yaw (elongated objects at object yaw 45 and 90 degrees); plus residual
+  RL and centre-only training if those runs exist. Because
+  every policy is tested on the same grid episodes, the test is a paired sign-flip permutation test over episodes
+  (per-episode success averaged over seeds). With one seed the intervals describe these episodes, not seed-to-seed
+  variation;
+* everything else (optional ablations, zones, families, E7, E9): effect sizes with hierarchical bootstrap intervals.
+Works with whatever runs have finished (missing configurations are skipped).
 """
 from __future__ import annotations
 
@@ -30,15 +31,18 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 RUNS, RES, FIG = ROOT / "runs", ROOT / "results", ROOT / "figures"
 LABEL = {"main": "full RL (SAC, asym. critic + demos + curriculum)", "residual": "residual RL on the controller",
-         "scripted": "scripted controller (vision only)", "center_only": "trained on centred objects only",
+         "scripted": "scripted controller (vision only)", "scripted_noyaw": "scripted controller, no wrist yaw",
+         "center_only": "trained on centred objects only",
          "no_yaw": "no wrist yaw (3-DoF)", "no_curr": "no curriculum", "no_demo": "no demonstrations",
          "no_asym": "no asymmetric critic", "M0": "privileged contact (M0)"}
-ORDER = ["main", "residual", "scripted", "center_only", "no_yaw", "no_curr", "no_demo", "no_asym", "M0"]
+ORDER = ["main", "residual", "scripted", "scripted_noyaw", "center_only", "no_yaw", "no_curr", "no_demo", "no_asym",
+         "M0"]
 ABLATIONS = ["center_only", "no_yaw", "no_curr", "no_demo", "no_asym", "M0"]
 ZONES = ("inner", "edge", "corner")
 ELONGATED = ("box", "capsule", "ellipsoid")
 CATS = ["success", "never_reached", "pushed", "off_table", "no_grasp", "not_lifted", "dropped"]
-COLORS = {"main": "tab:blue", "residual": "tab:orange", "scripted": "tab:gray", "center_only": "tab:red",
+COLORS = {"main": "tab:blue", "residual": "tab:orange", "scripted": "tab:gray", "scripted_noyaw": "silver",
+          "center_only": "tab:red",
           "no_yaw": "tab:purple", "no_curr": "tab:green", "no_demo": "tab:brown", "no_asym": "tab:pink",
           "M0": "tab:olive"}
 PART2 = {"level_B_M1": 0.32, "level_A_syn2": 0.49, "scripted": 0.55}   # reference/part2_summary.md
@@ -89,6 +93,30 @@ def permutation_test(a, b):
     return count / total
 
 
+def paired_sign_flip(rows_a, rows_b, want, n=20_000, rng_seed=0):
+    """Paired test over the shared grid episodes: per episode, success averaged over seeds; random sign flips of the
+    per-episode differences (exact when there are at most 16 episodes). Returns (mean difference, p, n episodes)."""
+    def per_episode(runs_rows):
+        acc = defaultdict(list)
+        for rows in runs_rows:
+            for r in rows:
+                if want(r):
+                    acc[r["seed"]].append(float(r["success"]))
+        return {k: np.mean(v) for k, v in acc.items()}
+    a, b = per_episode(rows_a), per_episode(rows_b)
+    keys = sorted(set(a) & set(b))
+    if not keys:
+        return np.nan, np.nan, 0
+    d = np.array([a[k] - b[k] for k in keys])
+    obs = abs(d.mean())
+    if len(d) <= 16:
+        signs = np.array(list(itertools.product([-1.0, 1.0], repeat=len(d))))
+    else:
+        signs = np.random.default_rng(rng_seed).choice([-1.0, 1.0], size=(n, len(d)))
+    p = float(np.mean(np.abs((signs * d).mean(axis=1)) >= obs - 1e-12))
+    return float(d.mean()), p, len(d)
+
+
 def holm(p):
     p = np.asarray(p, float)
     order, adj, run = np.argsort(p), np.empty(len(p)), 0.0
@@ -115,8 +143,10 @@ def load_runs():
         runs.setdefault(name, {})[seed] = {"final": d, "eval": ev, "episodes": ep}
     bench = RES / "perception_bench.json"
     if bench.exists():                                      # the scripted controller on the same test grid
-        rows = json.loads(bench.read_text())["wrist"]["episodes"]
-        runs["scripted"] = {0: {"final": {"episodes": rows}, "eval": [], "episodes": []}}
+        b = json.loads(bench.read_text())
+        for key, name in (("wrist", "scripted"), ("wrist_noyaw", "scripted_noyaw")):
+            if key in b:
+                runs[name] = {0: {"final": {"episodes": b[key]["episodes"]}, "eval": [], "episodes": []}}
     return runs
 
 
@@ -331,40 +361,48 @@ def main(argv=None):
         md.append(f"| {LABEL[n]} | {row['seeds']} | {pct(*row['success'])} | {pct(row['inner'][0])} | "
                   f"{pct(row['edge'][0])} | {pct(row['corner'][0])} | {pct(row['elongated_rot'][0])} | "
                   f"{pct(row['cv_success'])} | {pct(row['false_confirmed'])} |")
-    # primary comparisons
-    prim = [("main", "residual", "all test episodes", lambda r: True),
-            ("main", "center_only", "corner zone", lambda r: r["zone"] == "corner"),
-            ("main", "no_yaw", "elongated objects at 45/90°", lambda r: r["family"] in ELONGATED and
-             r.get("yaw_bin") in (45, 90))]
+    # primary comparisons (paired over the shared test-grid episodes)
+    elong = lambda r: r["family"] in ELONGATED and r.get("yaw_bin") in (45, 90)
+    prim = [("main", "scripted", "all test episodes", lambda r: True),
+            ("scripted", "scripted_noyaw", "elongated objects at 45/90°", elong),
+            ("main", "residual", "all test episodes", lambda r: True),
+            ("main", "center_only", "corner zone", lambda r: r["zone"] == "corner")]
     rows_p = []
     for a, b, what, want in prim:
         if a in runs and b in runs:
             ea, eb = grid_rows(runs, a, want), grid_rows(runs, b, want)
-            rows_p.append((a, b, what, hier_boot_diff(ea, eb), permutation_test(seed_means(ea), seed_means(eb))))
+            ra = [s["final"]["episodes"] for s in runs[a].values()]
+            rb = [s["final"]["episodes"] for s in runs[b].values()]
+            m, p, n_ep = paired_sign_flip(ra, rb, want)
+            rows_p.append((a, b, what, hier_boot_diff(ea, eb), p, n_ep))
     if rows_p:
         adj = holm([r[4] for r in rows_p])
-        md += ["", "## Primary comparisons (pre-declared, Holm-corrected; exact permutation test over seeds)", "",
-               "| comparison | subset | difference (points) [95 % CI] | p | p (Holm) |", "|---|---|---|---|---|"]
-        for (a, b, what, (m, lo, hi), p), pa in zip(rows_p, adj):
-            md.append(f"| {LABEL[a]} vs {LABEL[b]} | {what} | {100 * m:+.0f} [{100 * lo:+.0f}, {100 * hi:+.0f}] | "
-                      f"{p:.3f} | {pa:.3f} |")
-            out["primary"].append({"a": a, "b": b, "subset": what, "diff": [m, lo, hi], "p": p, "p_holm": float(pa)})
+        md += ["", "## Primary comparisons (pre-declared; paired sign-flip test over the shared grid episodes, "
+                   "Holm-corrected)", "",
+               "| comparison | subset (episodes) | difference (points) [95 % CI] | p | p (Holm) |",
+               "|---|---|---|---|---|"]
+        for (a, b, what, (m, lo, hi), p, n_ep), pa in zip(rows_p, adj):
+            md.append(f"| {LABEL[a]} vs {LABEL[b]} | {what} ({n_ep}) | {100 * m:+.0f} [{100 * lo:+.0f}, "
+                      f"{100 * hi:+.0f}] | {p:.4f} | {pa:.4f} |")
+            out["primary"].append({"a": a, "b": b, "subset": what, "diff": [m, lo, hi], "p": p, "p_holm": float(pa),
+                                   "episodes": n_ep})
     # ablation effects
     if "main" in runs:
         eff = {}
-        md += ["", "## Ablations: difference to full RL (effect sizes; unadjusted seed-level p as a check)", "",
-               "| configuration | overall (points) [95 % CI] | corner | p (unadjusted) |", "|---|---|---|---|"]
-        for n in ABLATIONS + ["residual"]:
+        md += ["", "## Differences to full RL (effect sizes, 95 % hierarchical bootstrap; paired p unadjusted)", "",
+               "| configuration | overall (points) [95 % CI] | corner | paired p |", "|---|---|---|---|"]
+        for n in ["residual", "scripted"] + ABLATIONS:
             if n not in runs:
                 continue
             d = hier_boot_diff(grid_rows(runs, n), grid_rows(runs, "main"))
             dc = hier_boot_diff(grid_rows(runs, n, lambda r: r["zone"] == "corner"),
                                 grid_rows(runs, "main", lambda r: r["zone"] == "corner"))
-            p = permutation_test(seed_means(grid_rows(runs, n)), seed_means(grid_rows(runs, "main")))
+            _, p, _ = paired_sign_flip([s["final"]["episodes"] for s in runs[n].values()],
+                                       [s["final"]["episodes"] for s in runs["main"].values()], lambda r: True)
             eff[n] = d
             out["effects"][n] = {"overall": d, "corner": dc, "p": p}
             md.append(f"| {LABEL[n]} | {100 * d[0]:+.0f} [{100 * d[1]:+.0f}, {100 * d[2]:+.0f}] | "
-                      f"{100 * dc[0]:+.0f} [{100 * dc[1]:+.0f}, {100 * dc[2]:+.0f}] | {p:.3f} |")
+                      f"{100 * dc[0]:+.0f} [{100 * dc[1]:+.0f}, {100 * dc[2]:+.0f}] | {p:.4f} |")
         fig_forest(eff, FIG / "ablations.png")
         main_inner = out["table"]["main"]["inner"][0]
         md += ["", f"Part 2 reference (centre placement, hand started above the object): level B (wrist control) "
@@ -379,7 +417,8 @@ def main(argv=None):
         md.append(f"| {LABEL[n]} | " + " | ".join(pct(hier_boot(grid_rows(runs, n, lambda r, f=f: r["family"] == f))[0])
                                                 for f in fams) + " |")
     yaw_series = {n: [hier_boot(grid_rows(runs, n, lambda r, y=y: r["family"] in ELONGATED and r.get("yaw_bin") == y))
-                      for y in (0, 45, 90, 135)] for n in ("main", "no_yaw", "residual", "scripted") if n in runs}
+                      for y in (0, 45, 90, 135)] for n in ("main", "residual", "scripted", "scripted_noyaw", "no_yaw")
+                  if n in runs}
     fig_bars(["0°", "45°", "90°", "135°"], yaw_series, FIG / "yaw_bins.png", "success (%)",
              "Elongated objects (box, capsule, ellipsoid) by object yaw")
     zone_series = {n: [out["table"][n][z] for z in ZONES] for n in names}

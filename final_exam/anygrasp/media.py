@@ -1,7 +1,7 @@
 """Videos and figures.
 
     python -m anygrasp.media --figures            # system figure (scene + overhead / palm / side camera, tracker)
-    python -m anygrasp.media --videos             # policy videos from the trained runs (after S1-S4)
+    python -m anygrasp.media --videos             # policy videos from the trained run
 
 Videos (videos/): the main policy in each zone (corners and edges first), rotated elongated objects, Part-2-style
 centre-only training vs ours on the same corner episode (side by side), unseen test-2 and YCB objects, and the
@@ -263,7 +263,7 @@ def policy_videos(runs="runs", smoke=False):
     made, eps = [], grid_episodes()
     main_dir = best_seed("main", runs)
     if main_dir is None:
-        print("no finished 'main' run yet: train S1 first")
+        print("no finished 'main' run yet: run the training cell first")
         return made
     cfg, pol = load_policy(main_dir)
     rows = json.loads((main_dir / "final.json").read_text())["episodes"]

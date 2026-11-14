@@ -38,8 +38,7 @@ CONDITIONS = {   # name: (env overrides, episode list)
 }
 E7 = ("test1", "test2", "test3_ycb")
 E9 = tuple(k for k in CONDITIONS if k not in E7)
-SELECT = {"main": list(CONDITIONS), "residual": list(CONDITIONS), "scripted": list(CONDITIONS),
-          "center_only": ["nominal", "random_start"], "M0": list(E7)}
+SELECT = {"main": list(CONDITIONS), "scripted": list(CONDITIONS)}
 
 
 def episodes(kind, n=N_EP):

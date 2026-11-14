@@ -36,7 +36,7 @@ def _episode(args):
     from .perception import Confirmation
     from .placement import episode_object
 
-    ep, side_cam, main_det, extra = args
+    ep, side_cam, main_det, extra, use_yaw = args
     env = AnyGraspEnv(EnvConfig(detector="D2", detector_path=main_det, features=True, side_cam_mode=side_cam,
                                 stop_on_success=True))
     others = {name: (LearnedDetector(ROOT / p), Confirmation()) for name, p in extra}
@@ -44,7 +44,7 @@ def _episode(args):
     obs = env.reset(seed=ep["seed"], obj=episode_object(ep), xy=ep["xy"], yaw=ep["yaw"], start=ep["start"])
     for det, _ in others.values():
         det.reset()
-    ctl = ReachGraspController(env)
+    ctl = ReachGraspController(env, use_yaw=use_yaw)
     counts = defaultdict(lambda: np.zeros(4))                       # detector -> tp, fp, fn, tn
     hover_err, yaw_err = [], []
     done = False
@@ -62,7 +62,7 @@ def _episode(args):
             if env.geo["e"] > 0.2:
                 yaw_err.append(abs(float(np.degrees(wrap_half_pi(env.tracker.theta - env.geo["theta"])))))
     s = env.episode_summary()
-    s.update(loc_xy_t0=env.loc_xy_t0, yaw_bin=ep["yaw_bin"], hover_err=float(np.median(hover_err)) if hover_err else None,
+    s.update(seed=ep["seed"], loc_xy_t0=env.loc_xy_t0, yaw_bin=ep["yaw_bin"], hover_err=float(np.median(hover_err)) if hover_err else None,
              yaw_err=float(np.median(yaw_err)) if yaw_err else None, e_true=round(env.geo["e"], 3),
              counts={k: v.tolist() for k, v in counts.items()}, side_cam=side_cam)
     env.cams.close()
@@ -112,19 +112,20 @@ def main(argv=None):
     extra = [(n, p) for n, p in (("D2 Part 2 (old)", "models/d2_old.pt"), ("D2 retrained", "models/d2.pt"))
              if (ROOT / p).exists()]
     eps = grid_episodes()[: a.episodes]
-    configs = [("wrist", main_det, extra)]
+    configs = [("wrist", main_det, extra, True), ("wrist_noyaw", main_det, [], False)]
     if (models / "d2_fixed.pt").exists():
-        configs.append(("fixed_wide", "models/d2_fixed.pt", [("D2 Part 2 (old)", "models/d2_old.pt")]))
+        configs.append(("fixed_wide", "models/d2_fixed.pt", [("D2 Part 2 (old)", "models/d2_old.pt")], True))
     results, t0 = {}, time.time()
-    for side_cam, det, ex in configs:
-        jobs = [(ep, side_cam, det, ex) for ep in eps]
+    for name, det, ex, use_yaw in configs:
+        side_cam = "wrist" if name.startswith("wrist") else name
+        jobs = [(ep, side_cam, det, ex, use_yaw) for ep in eps]
         rows = []
         with mp.get_context("spawn").Pool(a.workers) as pool:
             for k, row in enumerate(pool.imap_unordered(_episode, jobs)):
                 rows.append(row)
                 if (k + 1) % 10 == 0:
-                    print(f"{side_cam} side camera: {k + 1}/{len(jobs)} episodes ({time.time() - t0:.0f} s)", flush=True)
-        results[side_cam] = {"summary": summarize(rows), "episodes": rows, "detector_run": det}
+                    print(f"{name}: {k + 1}/{len(jobs)} episodes ({time.time() - t0:.0f} s)", flush=True)
+        results[name] = {"summary": summarize(rows), "episodes": rows, "detector_run": det}
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results" / "perception_bench.json").write_text(json.dumps(results, indent=1))
     md = report(results)
@@ -152,6 +153,13 @@ def report(results):
     for name, zs in det.items():
         lines.append(f"| {name} | " + " | ".join(f"{zs[k]['f1']:.3f}" if k in zs else "-" for k in ZONES) +
                      f" | {zs['all']['precision']:.3f} | {zs['all']['recall']:.3f} | {zs['all']['f1']:.3f} |")
+    if "wrist_noyaw" in results:
+        el = lambda rows: [r for r in rows if r["family"] in ("box", "capsule", "ellipsoid") and r["yaw_bin"] in (45, 90)]
+        a, b = el(results["wrist"]["episodes"]), el(results["wrist_noyaw"]["episodes"])
+        nb = results["wrist_noyaw"]["summary"]
+        lines += ["", f"Rotation (scripted controller without turning the wrist): {100 * nb['success']:.0f}% overall; "
+                      f"elongated objects at 45 and 90 degrees {100 * np.mean([r['success'] for r in b]):.0f}% without "
+                      f"yaw vs {100 * np.mean([r['success'] for r in a]):.0f}% with yaw ({len(a)} episodes)."]
     if "fixed_wide" in results:
         f = results["fixed_wide"]["summary"]
         fr = f["detectors"].get("D2 (run)", {})

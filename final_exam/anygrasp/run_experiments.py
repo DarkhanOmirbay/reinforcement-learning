@@ -2,7 +2,7 @@
 free, also across stages). Resumable: runs with a final.json are skipped, interrupted runs continue from their last
 resume.pt checkpoint.
 
-    python -m anygrasp.run_experiments --stages S1 S2 --workers 8 --nice 10
+    python -m anygrasp.run_experiments --stages main --workers 1 --nice 10
 """
 from __future__ import annotations
 

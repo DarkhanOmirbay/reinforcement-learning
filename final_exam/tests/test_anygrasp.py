@@ -9,7 +9,7 @@ import numpy as np
 from anygrasp.agents import make_agent
 from anygrasp.controller import ReachGraspController, ResidualPolicy
 from anygrasp.env import AnyGraspEnv, EnvConfig
-from anygrasp.experiments import PILOTS, STAGES, config
+from anygrasp.experiments import CONFIGS, STAGES, config
 from anygrasp.localize import min_width_axis
 from anygrasp.objects import TRAIN_FAMILIES, sample_object
 from anygrasp.perception import backproject, camera_intrinsics, object_mask
@@ -226,10 +226,10 @@ def test_training_resumes_from_its_checkpoint():
 
 
 def test_registry():
-    jobs = [j for s in ("S1", "S2", "S3", "S4") for j in STAGES[s]["jobs"]]
-    assert len(jobs) == 32 and len(set(jobs)) == 32
-    assert [c for c, _ in STAGES["S0"]["jobs"]] == PILOTS
-    for c, _ in jobs + STAGES["S0"]["jobs"]:
+    assert STAGES == {"main": {"title": STAGES["main"]["title"], "jobs": [("main", 0)]}}    # one experiment, one run
+    for c in CONFIGS:
         assert config(c)["name"] == c
-    assert config("residual")["algo"] == "sac_residual" and config("no_yaw")["env"]["level"] == "W3"
-    json.dumps(config("main"))
+    main = config("main")
+    assert main["steps"] == 500_000 and main["algo"] == "sac" and main["env"]["action"] == "synergy2"
+    assert main["env"]["mode"] == "M1" and main["env"]["detector"] == "D2" and main["env"]["placement"] == "anywhere"
+    json.dumps(main)
