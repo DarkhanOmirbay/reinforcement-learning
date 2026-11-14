@@ -5,9 +5,9 @@
 Statistics:
 * every success rate: mean over seeds with a 95 % hierarchical bootstrap interval (resample seeds, then the test-grid
   episodes within each seed); all runs are tested on the same 100 grid episodes;
-* pre-declared comparisons, Holm-corrected: the trained policy vs the scripted controller (all episodes) and the
-  scripted controller with vs without wrist yaw (elongated objects at object yaw 45 and 90 degrees); plus residual
-  RL and centre-only training if those runs exist. Because
+* comparisons, Holm-corrected: full RL vs the scripted controller, residual RL vs the scripted controller, residual
+  vs full RL (all episodes), and the scripted controller with vs without wrist yaw (elongated objects at object yaw
+  45 and 90 degrees); plus centre-only training if that run exists. Because
   every policy is tested on the same grid episodes, the test is a paired sign-flip permutation test over episodes
   (per-episode success averaged over seeds). With one seed the intervals describe these episodes, not seed-to-seed
   variation;
@@ -364,8 +364,9 @@ def main(argv=None):
     # primary comparisons (paired over the shared test-grid episodes)
     elong = lambda r: r["family"] in ELONGATED and r.get("yaw_bin") in (45, 90)
     prim = [("main", "scripted", "all test episodes", lambda r: True),
+            ("residual", "scripted", "all test episodes", lambda r: True),
+            ("residual", "main", "all test episodes", lambda r: True),
             ("scripted", "scripted_noyaw", "elongated objects at 45/90°", elong),
-            ("main", "residual", "all test episodes", lambda r: True),
             ("main", "center_only", "corner zone", lambda r: r["zone"] == "corner")]
     rows_p = []
     for a, b, what, want in prim:

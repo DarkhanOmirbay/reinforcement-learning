@@ -1,6 +1,11 @@
-"""Experiment registry. The final exam runs ONE experiment: ``main`` (Part 2's SAC agent with two finger synergies and
-CV-confirmed contact, now with the 4-DoF wrist over the whole table), one seed, 500k steps. ``config(name)`` merges
-a configuration over ``BASE``. The other configurations are kept for completeness (tested, not run).
+"""Experiment registry. The final exam trains two runs (one seed each):
+
+* ``main``: Part 2's SAC agent (two finger synergies, CV-confirmed contact) with the 4-DoF wrist over the whole
+  table, learning everything (reach, turn, grasp, lift), 500k steps;
+* ``residual``: residual RL (Part 2's stated next step): SAC learns corrections (at most +-0.5) on top of the scripted
+  reach-and-grasp controller, 250k steps, learning rate 1e-4, validation every 25k steps.
+
+``config(name)`` merges a configuration over ``BASE``. The other configurations are kept for completeness.
 """
 from __future__ import annotations
 
@@ -34,10 +39,11 @@ RESIDUAL = {"algo": "sac_residual", "demo_episodes": 0, "curriculum": False, "cr
             "bc_weight": 0.0}
 
 CONFIGS = {
-    # the experiment
+    # the two runs
     "main": {},
+    "residual": {**RESIDUAL, "steps": 250_000, "eval_every": 25_000, "checkpoint_every": 25_000,
+                 "agent": {"lr": 1e-4}},
     # not run in the final exam (kept, tested)
-    "residual": RESIDUAL,
     # "anywhere" questions
     "center_only": {"env": {"placement": "center"}},          # objects only at the centre +-2 cm (Part 2)
     "no_yaw": {"env": {"level": "W3"}},                       # 3-DoF wrist
@@ -48,7 +54,8 @@ CONFIGS = {
     "M0": {"env": {"mode": "M0"}},                            # privileged contact flags (cost of CV contact)
 }
 
-STAGES = {"main": {"title": "the experiment: SAC over the whole table, 1 run, 500k steps", "jobs": [("main", 0)]}}
+STAGES = {"main": {"title": "full RL: SAC over the whole table, 1 run, 500k steps", "jobs": [("main", 0)]},
+          "residual": {"title": "residual RL on the scripted controller, 1 run, 250k steps", "jobs": [("residual", 0)]}}
 
 
 def _merge(base, over):

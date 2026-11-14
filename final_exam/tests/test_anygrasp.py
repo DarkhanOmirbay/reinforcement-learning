@@ -226,7 +226,10 @@ def test_training_resumes_from_its_checkpoint():
 
 
 def test_registry():
-    assert STAGES == {"main": {"title": STAGES["main"]["title"], "jobs": [("main", 0)]}}    # one experiment, one run
+    assert {k: v["jobs"] for k, v in STAGES.items()} == {"main": [("main", 0)], "residual": [("residual", 0)]}
+    res = config("residual")
+    assert res["algo"] == "sac_residual" and res["steps"] == 250_000 and res["agent"]["lr"] == 1e-4
+    assert res["demo_episodes"] == 0 and not res["curriculum"] and res["eval_every"] == 25_000
     for c in CONFIGS:
         assert config(c)["name"] == c
     main = config("main")
