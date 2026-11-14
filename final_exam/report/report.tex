@@ -1,0 +1,416 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage[section]{placeins}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=1pt,topsep=2pt}
+\graphicspath{{../figures/}}
+
+% results that the training stages have not produced yet are shown as grey placeholders
+\newcommand{\pending}[1]{\textcolor{black!50}{[#1]}}
+\newcommand{\fig}[2]{\IfFileExists{../figures/#1}{\includegraphics[width=#2\linewidth]{#1}}{%
+  \fbox{\parbox{\dimexpr#2\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\vspace{1.2cm}\textcolor{black!50}{%
+  \textit{\detokenize{#1}: produced by the analysis cell of \texttt{train\_final.ipynb}}}\vspace{1.2cm}}}}}
+
+\title{\textbf{VisuoGrasp-Anywhere: Grasping Objects Anywhere on the Table\\ with Vision-Confirmed Contact}\\[2pt]
+\large Final exam project (continuation of Project 2, Part 2), Track M (MuJoCo)}
+\author{Darkhan Omirbay, Beknur Yerzhanov}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In Project 2 Part 2 (VisuoGrasp) a 16-DoF Allegro hand learned to grasp with contact signals from computer vision,
+but every object lay at the centre of the table and the hand started right above it. Following the feedback at the
+defense, we extend the system so that the agent grasps objects \emph{anywhere} on a 90\,cm table, including edges and
+corners, at any orientation. The hand now sits on a 4-DoF wrist (x, y, z and a yaw that turns about the pinch
+point); an overhead RGB-D camera locates the object on the whole table, a side camera mounted on the wrist keeps the
+contact detector's view of the fingertips identical everywhere, and the lighting is made uniform (in Part 2 the
+corners received about half of the light). A camera-based tracker estimates the object's position (median error
+2.4\,mm) and its narrow axis (0.2$^\circ$). A vision-only scripted reach-and-grasp controller grasps 57\% of the test
+objects with no loss in the corners (inner 67\%, edge 50\%, corner 56\%), as well as Part 2's scripted grasp did with
+centred objects. We train soft actor-critic with an asymmetric critic, demonstrations and a reach curriculum (full RL)
+and compare it with residual RL on top of the controller, a policy trained only on centred objects, and five
+ablations, in 32 runs of 500k steps. \pending{Main results: full RL x\%, residual RL y\%, corners, effect of yaw and of
+centre-only training; filled in from \texttt{results/summary.md}.}
+\end{abstract}
+
+% =====================================================================================================
+\section{Introduction}
+
+Part 2 asked whether a deep RL agent can grasp when the contact signal in its reward, observation and success check
+comes from vision rather than from the physics engine. The answer was yes: with two coupled finger synergies SAC
+reached 49\% ground-truth success with CV-confirmed contact, close to a hand-designed claw grasp (55\%), and it did
+not exploit detector errors. At the defense the professor pointed out the main limitation: \emph{the object was
+always in the middle of the table}. A useful grasping agent must find and grasp an object wherever it is, near an
+edge, in a corner, and at any angle.
+
+\paragraph{Why Part 2 could only grasp in the middle.} (1) Objects were placed at the table centre $\pm2$\,cm and the
+hand started directly above them (level B added only $\pm3$\,cm). (2) The wrist slides reached only $\pm15$\,cm
+around that start, so a corner of the 90\,cm table was physically out of reach. (3) The ``fixed'' side camera was
+re-aimed at the true object position at every episode, which is privileged information and breaks down away from the
+centre (a corner object shrinks threefold in its image). (4) Both lights were 45$^\circ$ spotlights aimed at the
+centre: corners received about 34--54\% of the light, and the colour threshold that segments objects depends on
+brightness. (5) The level-B demonstrations never moved the wrist and so never succeeded, the detectors were trained
+on centred data only, and runs restarted from zero after any interruption.
+
+\paragraph{Research questions.} In addition to Part 2's RQ1--RQ5 (Section~\ref{sec:part2}):
+\begin{itemize}
+\item \textbf{RQ6 (anywhere):} can one policy grasp objects over the whole table, and does success drop in the
+corners? Does training on centred objects (Part 2's distribution) transfer to the rest of the table?
+\item \textbf{RQ7 (angle):} how much does wrist yaw help with elongated objects at 45$^\circ$ and 90$^\circ$?
+\item \textbf{RQ8 (method):} full RL (one policy reaches, rotates, grasps and lifts) or residual RL on top of a
+vision-based controller?
+\item \textbf{RQ9 (components):} what do the asymmetric critic, the demonstrations, the curriculum and CV contact
+(versus privileged contact) contribute?
+\end{itemize}
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item A grasp-anywhere system: 4-DoF wrist with the yaw axis through the pinch point, uniform placement over the
+table at any yaw, overhead and wrist-mounted cameras, uniform lighting, an object tracker with a min-width
+narrow-axis estimator, and a vision-only scripted reach-and-grasp controller (Section~\ref{sec:system}).
+\item Contact detectors retrained over the whole table and a perception benchmark per table zone
+(Section~\ref{sec:cv}).
+\item Asymmetric SAC with a demonstration buffer, a reach curriculum, potential-based shaping and resumable training;
+residual SAC on the controller (Section~\ref{sec:learning}).
+\item 32 training runs, a fixed 100-episode test grid over the table, pre-declared primary comparisons, and
+generalization and robustness tests (Sections~\ref{sec:exp}--\ref{sec:results}).
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\caption{What changed from Part 2.}
+\label{tab:changes}
+\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+ & Part 2 (VisuoGrasp) & Final (VisuoGrasp-Anywhere)\\
+\midrule
+Object placement & table centre $\pm2$\,cm, random yaw & uniform over the table (up to 4--6\,cm from the edge), random yaw\\
+Hand start & right above the object (level B: $\pm3$\,cm) & centre of the table (evaluation), anywhere (training)\\
+Wrist & 3 slides, $\pm15$\,cm around the start & 3 slides over the whole table + yaw ($\pm2$\,rad) about the pinch point\\
+Cameras & palm; side camera aimed at the true object & palm; side camera on the wrist; overhead camera (whole table)\\
+Lighting & two spotlights aimed at the centre & two directional lights; no clipping from 0.4$\times$ to 1.8$\times$\\
+Object estimate & median of all object points & tracker: overhead/close-up fusion, narrow axis, staleness\\
+Learning & SAC, symmetric critic, 10 demos (level B: never successful) & asymmetric SAC, 100 demos in their own buffer,
+curriculum, potential-based shaping; residual SAC\\
+Training & 120k--200k steps, restart after interruption & 500k steps, resumable from 50k-step checkpoints\\
+Evaluation & 60 test episodes per seed & 100-episode grid over the table + E7/E9 with uniform placements\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================================================
+\section{System}
+\label{sec:system}
+
+\begin{figure}[t]
+\centering
+\fig{system.png}{1.0}
+\caption{The new system. Left: the whole table with the hand grasping a box near a corner. Then the three perception
+cameras: the overhead camera at $t=0$ with the object mask (white outline), the tracker's estimate (cross) and the
+estimated narrow axis (cyan), along which the claw will close; the palm camera and the wrist-mounted side camera at
+the grasp, with the fingertip pads (rings; filled = CV-confirmed contact).}
+\label{fig:system}
+\end{figure}
+
+\paragraph{Simulation and hand.} As in Part 2: MuJoCo 3.17, the Wonik Allegro right hand from MuJoCo Menagerie
+mounted palm-down, finger position servos, 2\,ms physics steps, elliptic friction cones, 20\,Hz decisions; episodes
+now last 250 decisions (12.5\,s), enough to cross the table, align, grasp, lift and hold.
+
+\paragraph{4-DoF wrist.} The tool centre point (TCP) is the claw's pinch point, 10.5\,cm below the wrist mount. Three
+world-aligned slides move the TCP over $[-0.42, 0.42]^2$\,m and 1.5--40\,cm above the table; a child body whose
+origin \emph{is} the TCP carries a yaw hinge ($\pm2$\,rad) and, below it, the hand. Turning the wrist therefore does
+not move the grasp point, and ``object minus TCP'' is exactly the grasp error. Slide servos keep Part 2's gains
+($k_p=4000$, damping 200) with a force limit of 150\,N; the yaw servo ($k_p=30$\,N\,m/rad, damping 1, $\pm5$\,N\,m)
+turns 0.32\,rad within 0.4\,s. The hand closes along its own x axis (fingers at $+x$, thumb at $-x$), so
+aligning a grasp means pointing hand-x along the object's narrow axis. Wrist actions are given in the hand's yaw frame
+and their targets are kept within 3\,cm (0.25\,rad) of the measured pose (anti-windup): a blocked hand cannot build up
+hundreds of newtons against the table or the object.
+
+\paragraph{Placement and zones.} The object centre is uniform over the table up to its footprint radius plus 2\,cm from
+the edge (about $\pm0.39$\,m), with a uniform yaw. We report three zones: inner ($\max(|x|,|y|)\le0.2$\,m), corner
+($|x|,|y|\ge0.27$\,m) and edge (the rest). Evaluation uses a fixed grid of $5\times5$ positions (x and y in
+$\{-0.36,-0.18,0,0.18,0.36\}$\,m) times four object yaws (0, 45, 90, 135$^\circ$): 100 episodes with the families in
+a Latin-square pattern (inner 36, edge 48, corner 16), always starting from HOME (TCP at the table centre, 35\,cm
+high).
+
+\paragraph{Cameras.} All perception cameras render RGB-D at $128\times128$ with Part 2's noise model. The \emph{palm
+camera} is unchanged. The \emph{side camera} now sits on a virtual boom of the yaw link: its pose relative to the TCP
+equals Part 2's side camera relative to the object, so the contact detector sees the same hand-relative view anywhere
+on the table, and nothing is aimed using the true object position. The new \emph{overhead camera} hangs 2.2\,m above
+the table with a narrow 26$^\circ$ lens: it sees the whole table at about 8\,mm per pixel, and its height keeps the
+region hidden by the hand small (a 3\,cm object is seen at reset from every one of 169 positions over the table,
+against 160 for a camera at 1\,m). It is rendered at 5\,Hz.
+
+\paragraph{Lighting.} Measured against the simulator's segmentation, the Part 2 spotlights combined with the new
+overhead view clipped 64\% of the table pixels to white at nominal brightness and 97\% at 1.4$\times$, where one test
+object vanished from the colour mask. Two directional lights, a dimmer headlight and a matte table remove all
+clipping between 0.4$\times$ and 1.8$\times$ brightness; overhead mask recall is 0.85--0.94.
+
+\paragraph{Object tracker.} The actor's only object information. Position: the overhead estimate (middle of the
+5--95\% range of the object points, half the top height) while it is at most four decisions old, unless the hand
+cameras have a close-up view (at least 100 object pixels and three times the overhead count, e.g.\ while hovering,
+when the hand hides the object from above). Shape: the narrow horizontal axis from a min-width sweep over 36
+directions (projection width $p_{95}-p_{5}$), elongation $e=1-w_{\min}/w_{\max}$, gated at $e<0.2$ (round). PCA cannot
+orient a square, whose second moments are equal in every direction, while the width sweep finds a side. The shape
+comes only from the overhead view or from the palm camera when hovering right above the object, never from oblique
+hand-camera views (from afar they made a sphere look elongated).
+
+\paragraph{Scripted reach-and-grasp controller.} Vision and proprioception only: (1) travel at a safe height (6\,cm
+above the object's top) while turning hand-x onto the narrow axis (the yaw equivalent modulo $\pi$ closest to the
+current one, with hysteresis), (2) hover and refine from the palm camera, (3) pre-shape (Part 2's claw), (4) descend
+to half the object's height, (5) close with Part 2's schedule, (6) lift at 0.75\,cm per decision once the thumb and a
+finger are confirmed, (7) hold, or re-open and retry once. It is the reference baseline, the demonstrator for full RL
+and the base controller of residual RL.
+
+% =====================================================================================================
+\section{Vision-based contact detection}
+\label{sec:cv}
+
+The detectors are Part 2's (summary in Section~\ref{sec:part2}): \emph{D0} measures the gap between each fingertip
+capsule (forward kinematics) and the nearest back-projected object point; \emph{D1} is a CNN on $24\times24$
+RGB, mask and relative-depth crops around each fingertip in the palm and side cameras plus proprioceptive scalars;
+\emph{D2} adds a five-frame history of the scalars. Contact is confirmed after 3 frames above 0.5 and released after 3
+frames below 0.3. Changes: crops of fingertips up to half a patch outside the image are now kept (Part 2 dropped them
+through negative indexing), and D1/D2 are retrained on a new dataset collected over the whole table (276 controller
+episodes with stopped-short closures and noisy approaches, uniform placements, held-out lighting and unseen families).
+
+\begin{table}[t]
+\centering
+\caption{Perception benchmark on the 100-episode test grid with the scripted controller (confirmed contact versus
+ground truth, every decision of every episode). \pending{Retrained D2 and the fixed wide side camera: from
+\texttt{results/perception\_bench.md}.}}
+\label{tab:perception}
+\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Detector & inner F1 & edge F1 & corner F1 & precision & recall & F1\\
+\midrule
+D0 (geometric) & 0.770 & 0.735 & 0.741 & 0.815 & 0.694 & 0.750\\
+D2, Part 2 weights & 0.903 & 0.871 & 0.891 & 0.889 & 0.883 & 0.886\\
+D2, retrained over the table & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--} & \pending{--}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Even Part 2's D2 transfers to the whole table with the wrist-mounted side camera (F1 0.87--0.90 in every zone;
+Table~\ref{tab:perception}), because the camera keeps its hand-relative view. Localisation: median $x,y$ error
+2.4\,mm at $t=0$ (overhead) and 5.0\,mm while hovering; narrow-axis error 0.2$^\circ$ for elongated objects.
+\pending{Retrained detectors and the fixed-camera comparison.}
+
+% =====================================================================================================
+\section{Learning problem and training}
+\label{sec:learning}
+
+\paragraph{Observation (actor, 67 dimensions).} Finger joint angles (0.005\,rad noise) and scaled velocities, the
+previous action, the commanded synergy state, the wrist target minus the measured pose, the TCP position and the
+sine and cosine of the wrist yaw, the four confirmed contacts, and from the tracker: the object position relative to
+the TCP in the hand's yaw frame, its top height, narrow and wide width, the alignment code
+$(e\cos2\delta, e\sin2\delta, e)$ with $\delta$ the angle between the narrow axis and hand-x, the estimate's age,
+source and point count, and $t/T$. Everything is camera-based or proprioceptive.
+
+\paragraph{Privileged state (critic only, 34 dimensions).} True object position, velocity and orientation in the hand
+frame, the true alignment code and widths, ground-truth contacts and pad forces, height gain, mass, friction and
+distance to the table edge. It is never given to the actor, so the deployed policy uses only vision.
+
+\paragraph{Actions (6).} Two finger synergies (pre-shape and closing, Part 2's best action space) and four wrist
+deltas: $\pm2$\,cm in the hand's x and y, $\pm1.5$\,cm in z and $\pm0.08$\,rad yaw per decision. The no-yaw ablation
+drops the last one.
+
+\paragraph{Reward.} Part 2's terms are kept: CV-confirmed contacts ($0.1n_t$), an opposition bonus ($0.2$), a lift
+term (up to 2 at 10\,cm), a one-time hold bonus (5), drop ($-2$) and effort. Approaching across the whole table needs
+a different shaping signal: Part 2's mean fingertip distance would cost about $-0.4$ per step at 85\,cm. We use potential-based shaping, $F_t=\gamma\Phi(s_{t+1})-\Phi(s_t)$, which leaves the optimal policy
+unchanged (Ng et al., 1999), with
+\begin{equation}
+\Phi = -5\,\min(\lVert \bm p_{\text{TCP}}-\bm o\rVert, 1) - \frac{w_{\text{close}}-w_{\min}}{w_{\max}},
+\end{equation}
+where $w_{\text{close}}$ is the object's footprint width along the hand's closing axis and $w_{\min}, w_{\max}$ its
+narrowest and widest widths (the alignment part is frozen once the object is lifted), plus the fingertip distance
+clipped at 10\,cm as a local closing signal. These terms use the true object pose, like Part 2's height term:
+training-only shaping, documented. An object that leaves the table ends the episode with $-10$, chosen so that
+pushing an object off the edge never pays. Success is unchanged: at least 10\,cm up for 3\,s with at least two
+fingertips including the thumb in ground-truth contact.
+
+\paragraph{Full RL: asymmetric SAC.} Part 2's SAC (two layers of 256, Adam $3\cdot10^{-4}$, $\gamma=0.99$,
+$\tau=0.005$, batch 256, rewards $\times0.2$) with three changes. (1) The critics take the observation \emph{and} the
+privileged state (asymmetric actor-critic; Pinto et al., 2018), with LayerNorm and gradient clipping. (2) 100
+controller episodes per run (half with action noise) go into a separate demonstration buffer that supplies 20\% of
+every batch (Ve\v{c}er\'ik et al., 2017); in Part 2 ten demonstrations sat in the ordinary buffer and were washed out.
+(3) A reach curriculum: objects are always uniform over the table; at least 20\% of the episodes start from the final
+distribution, the others start within a radius of the object that grows from 3\,cm to 50\,cm (with a growing start-yaw
+error) when the success of the last 100 curriculum episodes reaches 25\%, and at the latest every 60k steps.
+
+\paragraph{Residual RL.} The action is $\mathrm{clip}(\bm a_{\text{ctrl}}+0.5\,\bm a_{\text{res}})$; the actor also
+sees the controller's action and phase. The last actor layer starts near zero, the first 5k steps use small random
+residuals and the first 10k updates train only the critic, so learning starts from the controller's behaviour.
+
+\paragraph{Protocol.} 500k steps per run. Every 50k steps the deterministic policy is evaluated on 36 fixed validation
+episodes (6 families $\times$ 3 zones $\times$ 2 yaw ranges) and the best checkpoint is saved; the final policy is
+tested on the 100-episode grid, which is identical for every run. Every 50k steps the full training state (networks,
+optimisers, replay and demonstration buffers, random-number generators, curriculum) is saved, so an interrupted run
+continues where it stopped.
+
+% =====================================================================================================
+\section{Experiments}
+\label{sec:exp}
+
+\begin{table}[h]
+\centering
+\caption{Training configurations (500k steps each; 32 runs in four stages of 8 parallel runs).}
+\label{tab:configs}
+\small
+\begin{tabularx}{\linewidth}{@{}llXc@{}}
+\toprule
+Config & RQ & What & Seeds\\
+\midrule
+\texttt{main} & -- & full RL: asymmetric SAC + demonstrations + curriculum, 4-DoF wrist & 5\\
+\texttt{residual} & RQ8 & residual SAC on the scripted controller & 5\\
+\texttt{center\_only} & RQ6 & as \texttt{main}, but objects only at the centre $\pm2$\,cm (Part 2's distribution) & 5\\
+\texttt{no\_yaw} & RQ7 & 3-DoF wrist (no yaw) & 5\\
+\texttt{no\_curr}, \texttt{no\_demo}, \texttt{no\_asym} & RQ9 & without curriculum / demonstrations / asymmetric critic & 3 each\\
+\texttt{M0} & RQ9 & privileged contact flags instead of CV-confirmed contact & 3\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Before the stages, six 150k-step pilots fixed the remaining choices with rules set in advance (full RL remains the main
+method if its best pilot reaches 15\% validation success; a variant is adopted only if it gains at least 10 points):
+\pending{pilot results and decision}. E7 tests generalization (test-1: 3 and 9\,cm and extreme aspect ratios; test-2:
+cone, hexagonal prism, L-shape, mug, bottle; 12 YCB scans), E9 robustness (sensor noise $\times2$, dim and bright
+light, hand-camera and overhead-camera calibration errors, mass $\times2$, friction $\times0.5$, a random hand start),
+each with 60 episodes of uniform placements; E4 counts episodes that are successful by CV contact but not by ground
+truth.
+
+\paragraph{Statistics.} Success rates are means over seeds with 95\% hierarchical bootstrap intervals (resampling
+seeds, then the grid episodes within seeds). Three comparisons were declared before the runs and are tested with exact
+permutation tests over seeds, Holm-corrected: \texttt{main} vs \texttt{residual} (all episodes), \texttt{main} vs
+\texttt{center\_only} (corner zone) and \texttt{main} vs \texttt{no\_yaw} (elongated objects at 45 and 90$^\circ$).
+Everything else is reported as effect sizes with bootstrap intervals: with three seeds per ablation no correction for
+multiple comparisons can reach significance (the smallest exact $p$ for 3 against 5 seeds is 0.036).
+
+% =====================================================================================================
+\section{Results}
+\label{sec:results}
+
+\begin{figure}[t]
+\centering
+\fig{heatmaps.png}{1.0}
+\caption{Success by object position (test grid; four object yaws per cell; hand starting at the centre).}
+\label{fig:heatmaps}
+\end{figure}
+
+\subsection{Grasping anywhere (RQ6)}
+\pending{Main table: success per configuration and zone (Fig.~\ref{fig:heatmaps}); corner vs inner; the scripted
+controller grasps equally well in every zone (57\%: inner 67\%, edge 50\%, corner 56\%); centre-only training
+evaluated over the table.}
+
+\subsection{Rotation (RQ7)}
+\pending{Elongated objects by object yaw, with and without wrist yaw (Fig.~\ref{fig:yaw}).}
+
+\begin{figure}[t]
+\centering
+\fig{yaw_bins.png}{0.49}\hfill\fig{zones.png}{0.49}
+\caption{Left: elongated objects (box, capsule, ellipsoid) by object yaw. Right: success per zone.}
+\label{fig:yaw}
+\end{figure}
+
+\subsection{Full RL versus residual RL (RQ8)}
+\pending{Primary comparison; learning curves (Fig.~\ref{fig:curves}).}
+
+\begin{figure}[t]
+\centering
+\fig{learning_curves.png}{1.0}
+\caption{Learning curves: training success and validation success (mean over seeds).}
+\label{fig:curves}
+\end{figure}
+
+\subsection{What each component contributes (RQ9)}
+\pending{Ablations (Fig.~\ref{fig:ablations}): asymmetric critic, demonstrations, curriculum, privileged contact.}
+
+\begin{figure}[t]
+\centering
+\fig{ablations.png}{0.6}\hfill\fig{failures.png}{0.38}
+\caption{Left: difference of each configuration to full RL. Right: outcome categories per zone.}
+\label{fig:ablations}
+\end{figure}
+
+\subsection{Generalization, robustness and exploitation (E7, E9, E4)}
+\pending{E7 and E9 table and figure; false-confirmed episodes.}
+
+\subsection{Compared with Part 2}
+\pending{Inner-zone success with reaching from the table centre against Part 2's level B (32\%) and level A
+(49\%) with the hand starting above the object.}
+
+% =====================================================================================================
+\section{Part 2 baseline study (summary)}
+\label{sec:part2}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\linewidth]{part2/final_success.png}
+\caption{Part 2: final ground-truth success of all 17 configurations (object at the centre, hand above it).}
+\label{fig:part2}
+\end{figure}
+
+Part 2 ran 55 runs (17 configurations, 49 core-hours) with the object at the centre (Fig.~\ref{fig:part2}).
+\textbf{RQ1:} the learned detectors reached F1 0.90 on training shapes and 0.87 on unseen shapes (D0: 0.81 and 0.85),
+were robust to unseen lighting and recovered 65--70\% of contacts that neither camera saw. \textbf{RQ2:} privileged
+contact (23\%) was no better than CV contact (21\%); detector confidences in the observation and an ensemble
+uncertainty penalty did not change success. \textbf{RQ3:} the policies did not exploit the detector (false-confirmed
+episodes 0--5\%). \textbf{RQ4:} success transferred to unseen shapes and YCB objects. \textbf{RQ5:} the action
+parameterization dominated: 16 joint actions 0\%, four synergies 21\%, two synergies \textbf{49\%}; TD3 19\%, PPO 14\%;
+wrist control (level B) 32\%. The scripted claw grasp reached 55\%. This work therefore builds on synergy-2, SAC and
+CV contact, and addresses Part 2's stated next steps: wrist control with synergy-2, an asymmetric critic, and residual
+RL on top of the scripted grasp.
+
+% =====================================================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Most of the move from the centre to the whole table was engineering.} Part 2's centre bias came from
+where the robot could reach, where the cameras looked and how the scene was lit, not from the learning algorithm.
+With a TCP-centred 4-DoF wrist, a high overhead camera, a hand-mounted side camera and uniform lighting, even a
+scripted vision-only controller grasps as well in the corners as in the middle. \pending{What learning adds on top.}
+
+\paragraph{Limitations.} \pending{To be completed with the results.} Reach and alignment shaping and the off-table
+termination use simulator state (training only; the policy never sees it). The claw grasp of this hand fails on low,
+flat objects (lying capsules and rings) for every controller, as in Part 2. Five seeds for the main comparisons and
+three for the ablations; one budget of 500k steps, about 20\% of what the brief suggests. No pixel-based policy.
+
+% =====================================================================================================
+\section{Conclusion}
+\pending{To be written with the results.}
+
+\paragraph{References.}
+{\small Andrychowicz et al.\ (2020) Learning dexterous in-hand manipulation; Calli et al.\ (2015) The YCB object and
+model set; Haarnoja et al.\ (2018) Soft actor-critic; Johannink et al.\ (2019) Residual reinforcement learning for
+robot control; Nair et al.\ (2018) Overcoming exploration in RL with demonstrations; Ng, Harada \& Russell (1999)
+Policy invariance under reward transformations; Pinto et al.\ (2018) Asymmetric actor critic for image-based robot
+learning; Silver et al.\ (2018) Residual policy learning; Todorov et al.\ (2012) MuJoCo; Ve\v{c}er\'ik et al.\ (2017)
+Leveraging demonstrations for deep RL on robotics problems with sparse rewards; Zakka et al.\ (2022) MuJoCo Menagerie;
+and the Part 2 references.\par}
+
+\appendix
+\section{Reproducibility}
+\begin{itemize}
+\item Code: package \texttt{anygrasp/} in the \texttt{final\_exam} folder (Part 2's code is unchanged in its own
+folder); 16 tests (\texttt{python tests/run\_tests.py}); configurations and stages in
+\texttt{anygrasp/experiments.py}; every step is a cell of \texttt{train\_final.ipynb} (live dashboards, resumable).
+\item Seeds: training episodes $s\cdot1\,000\,003+k$; validation $10^7+\dots$; test grid $2\cdot10^7+k$; E7/E9
+$3\cdot10^7+\dots$; demonstrations $4\cdot10^7+\dots$; detector data $5\cdot10^7+\dots$, identical for every policy.
+\item Compute: one Apple laptop, 8 parallel runs at 39 steps/s each (60 alone) with three cameras and the D2 detector.
+\pending{Wall-clock times per stage.}
+\item Software: Python 3.14, MuJoCo 3.17, PyTorch; assets from MuJoCo Menagerie (BSD) and YCB (CC BY 4.0).
+\end{itemize}
+
+\end{document}
