@@ -1,0 +1,415 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage[section]{placeins}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=1pt,topsep=2pt}
+\graphicspath{{../figures/}}
+
+\title{\textbf{VisuoGrasp: Deep Reinforcement Learning for Grasping with Vision-Confirmed Contact}\\[2pt]
+\large Project 2, Part 2 (group project), Track M (MuJoCo)}
+\author{Darkhan Omirbay, Beknur Yerzhanov}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We build a MuJoCo grasping system in which the contact signal that drives a deep RL agent comes from computer vision
+rather than from the physics engine. A 16-DoF Allegro hand with a palm RGB-D camera and a fixed side camera grasps
+procedurally generated objects (6 training families, 5 unseen families, size and aspect variants) and 12 YCB objects.
+Three per-fingertip contact detectors are compared: a geometric depth-gap detector (D0), a CNN on image patches with
+proprioceptive features (D1) and a temporal variant (D2). The learned detectors reach F1 0.90 on training shapes and
+0.87 on unseen shapes (D0: 0.81 and 0.85), are robust to unseen lighting, and recover 65--70\% of contacts that neither
+camera sees. In 55 training runs (17 configurations, 49 core-hours), the action parameterization dominates every other
+factor: SAC with D2-confirmed contact reaches 21\% ground-truth success with four synergies, 0\% with 16 joint actions,
+and \textbf{49\%} with two coupled synergies, consistently across seeds and with CV success equal to ground truth.
+Privileged contact (23\%), detector confidences, an ensemble uncertainty penalty, the confirmation window, TD3 (19\%),
+PPO (14\%), reward ablations and a curriculum do not change success significantly; wrist control (level B) reaches
+32\%. The learned policies do not exploit the detector. A hand-designed claw grasp (55\%) remains the strongest
+controller within our budget, about 20 times smaller than the brief suggests.
+\end{abstract}
+
+% =====================================================================================================
+\section{Introduction}
+
+Simulated deep-RL grasping usually reads exact contact flags from the physics engine; a real robot has no such
+oracle. VisuoGrasp asks what happens when the contact signal in the reward, the observation and the success check of
+training comes from a vision-based detector, while simulator contact is used only to train and evaluate the detector
+and to grade the final policies. The brief poses five research questions: the best detector design (RQ1), the cost of
+CV contact relative to privileged contact (RQ2), exploitation of detector errors (RQ3), shape generalization (RQ4),
+and the best algorithm and action parameterization (RQ5).
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item A complete Track-M system: Allegro hand (MuJoCo Menagerie) with palm and side RGB-D cameras, levels A and B,
+contact modes M0--M3, the brief's reward with all E8 variants, object sets train, test-1, test-2 and YCB test-3, a
+scripted claw grasp, and a parallel-jaw gripper variant (Section~\ref{sec:system}).
+\item Three contact detectors and their benchmark E1, with a 73k-sample labelled patch dataset (Section~\ref{sec:cv}).
+\item SAC, TD3 and PPO, an experiment runner with a live dashboard, and an evaluation protocol with bootstrap
+confidence intervals and exact permutation tests.
+\item All experiments E1--E9 at levels A and B: 55 runs in five stages (Section~\ref{sec:results}).
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\caption{Experiments of the brief and how they were run.}
+\label{tab:scope}
+\small
+\begin{tabularx}{\linewidth}{@{}llXl@{}}
+\toprule
+ID & Question & What was run & Stage\\
+\midrule
+E1 & detector benchmark (RQ1) & D0, D1, D2, ensemble; 4 conditions; occlusion breakdown & --\\
+E2 & privileged vs CV contact (RQ2) & level A: M1, M0 (5 seeds), M2, M3 (3 seeds); level B: M1, M0 (3 seeds) & S1, S2, S5\\
+E3 & confirmation rule & $K=1$ without hysteresis, $K=3$, $K=5$ inside the loop; offline sweep & S2\\
+E4 & exploitation (RQ3) & false-confirmed episodes and frames for all 55 runs & all\\
+E5 & algorithms (RQ5) & SAC, TD3, PPO & S3\\
+E6 & action space (RQ5) & synergy-4 (main), synergy-2, 16 joint deltas & S3\\
+E7 & generalization (RQ4) & test-1, test-2, YCB for M1, synergy-2, level B, M0 and the scripted grasp & evaluation\\
+E8 & reward design & sparse, no contact term, no opposition bonus, all-CV height; curriculum & S4\\
+E9 & robustness & noise, lighting, camera error, mass, friction for M1, synergy-2 and the scripted grasp & evaluation\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Related work.} Analytic grasp planning (force closure, grasp quality; Ferrari and Canny, 1992) needs exact
+models; learned grasp predictors such as Dex-Net (Mahler et al., 2017) choose a grasp before execution; closed-loop
+deep RL for grasping (QT-Opt, Kalashnikov et al., 2018) and dexterous hands (DAPG, Rajeswaran et al., 2018; OpenAI,
+2019) typically use privileged simulator state in simulation. Postural synergies (Santello et al., 1998; Ciocarlie and
+Allen, 2009) motivate our low-dimensional action spaces. Our algorithms are SAC (Haarnoja et al., 2018), TD3 (Fujimoto
+et al., 2018) and PPO with GAE (Schulman et al., 2016, 2017).
+
+% =====================================================================================================
+\section{System}
+\label{sec:system}
+
+\paragraph{Simulation.} MuJoCo 3.17; Wonik Allegro right hand attached palm-down to a body on three prismatic joints
+with stiff position servos. Finger joints are position servos ($k_p=3$ N\,m/rad). Physics: 2 ms steps, implicit-fast
+integrator, elliptic friction cones, impratio 10. The policy acts at 20 Hz (25 substeps); episodes last 200 decisions
+(10 s). At level A a scripted lift raises the wrist 15 cm from $t=4$ s; at level B the agent moves the wrist itself,
+starting 5--10 cm higher and $\pm3$ cm off. The object's sampled mass is applied after compilation, followed by
+\texttt{mj\_setConst}; without it stale constraint constants made the simulation diverge.
+
+\paragraph{Cameras.} A palm camera (90$^\circ$, tilted 35$^\circ$ towards the fingertips) and a fixed side camera
+(60$^\circ$, 28 cm from the object) render RGB-D at $128\times128$ with 2 mm Gaussian depth noise, 1\% depth dropout,
+RGB noise $\sigma=4$ and randomized lighting intensity (0.6--1.4).
+
+\paragraph{Objects.} Train: sphere, box, cylinder, ellipsoid, lying capsule and ring (16 capsules), 4--8 cm, 50--300
+g, friction 0.5--1.2, random saturated colour, yaw and $\pm2$ cm offset. Test-1: the same families at 3 or 9 cm, half
+with extreme aspect ratios. Test-2: cone, hexagonal prism (convex meshes), L-shape, mug, bottle. Test-3: 12 YCB objects
+(Calli et al., 2015; tomato soup can, tuna can, banana, apple, lemon, pear, orange, mug, baseball, tennis ball, foam
+brick, Rubik's cube) with real masses; non-textured scans with a random saturated colour, collided as convex hulls.
+
+\paragraph{Scripted claw grasp.} A plain ``fist'' synergy failed: the Allegro thumb sweeps sideways under the palm
+and flicked objects away, and curled fingertips closed above small objects. From a table of fingertip positions over
+joint angles we designed a claw grasp: the thumb rotates under the palm while nearly straight and the fingers pre-curl
+downwards (0.5 s); then the finger proximal joints sweep 0.6$\to$1.6 rad while the thumb flexes, giving a horizontal
+pinch 10.5 cm below the wrist; targets beyond the contact make the servos squeeze. It reaches 55\% ground-truth success
+on training shapes (Fig.~\ref{fig:mosaic}). A Robotiq 2F-85 gripper variant with the same scene, cameras and D0
+detector reaches 90\% on training shapes and 100\% on test-2.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{variants_grasp_mosaic.png}
+\caption{The scripted claw grasp on one object of each training and test-2 family, 2 s after the lift started.}
+\label{fig:mosaic}
+\end{figure}
+
+% =====================================================================================================
+\section{Vision-based contact detection}
+\label{sec:cv}
+
+\paragraph{Segmentation and back-projection.} A pixel is ``object'' if its HSV saturation exceeds 0.45 and its chroma
+(max minus min channel) exceeds 0.15; masked depth pixels are back-projected to world points with the camera
+intrinsics and the camera pose from forward kinematics (validated to 0.33 mm on a sphere). Two artefacts produced fake
+contacts and were removed: anti-aliased silhouette pixels (blended colour, fingertip depth), so the perception cameras
+render without anti-aliasing, and noise-inflated saturation on dark finger links, hence the absolute chroma test.
+
+\paragraph{D0 (geometric).} For each fingertip capsule (pose from forward kinematics) the gap is the distance from its
+axis segment, minus the radius, to the nearest object point within 3.5 cm; cameras are fused by the minimum; a logistic
+ramp around 4 mm gives the probability.
+
+\paragraph{D1 (CNN) and D2 (temporal).} Per fingertip, a $24\times24$ crop around its projection in each camera with
+RGB, mask and depth relative to the pad (10 channels), plus 9 scalars: per-camera D0 gaps, D0 probability, visibility
+flags, and the four joint tracking errors $u_j-q_j$ of that finger, which are proportional to the servo torque and
+therefore a proprioceptive force cue. Three convolutional layers and two fully connected heads, about 360k parameters;
+D2 adds the scalars of the previous four frames. Trained with class-weighted binary cross-entropy on 276 rollouts
+(perturbed scripted grasps, near misses, random motion), 73{,}394 fingertip samples split by episode; labels are
+ground-truth normal force above 0.2 N.
+
+\paragraph{Confirmation.} Contact is confirmed after $K=3$ consecutive frames with $p>0.5$ and released after 3 frames
+with $p<0.3$ (hysteresis).
+
+\begin{table}[t]
+\centering
+\caption{E1: F1 per fingertip-frame (raw, $p>0.5$) and AUROC on every frame of 69 complete in-loop rollouts.}
+\label{tab:e1}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+F1 (AUROC) & D0 & D1 & D2 & ensemble\\
+\midrule
+training families & 0.81 (0.95) & 0.90 (0.99) & 0.90 (0.99) & 0.90 (0.99)\\
+unseen shapes (test-2) & 0.85 (0.98) & 0.87 (0.98) & 0.87 (0.98) & 0.89 (0.99)\\
+unseen lighting (0.4$\times$, 1.8$\times$) & 0.77 (0.93) & 0.89 (0.99) & 0.89 (0.99) & 0.89 (0.99)\\
+2$\times$ sensor noise & 0.52 (0.80) & 0.74 (0.95) & 0.77 (0.97) & 0.73 (0.96)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{e1_detectors.png}
+\caption{E1. Left: F1 by condition (lines: brief targets 0.90 and 0.95). Right: by occlusion on training families.}
+\label{fig:e1}
+\end{figure}
+
+\paragraph{E1 results (RQ1).} The learned detectors beat D0 everywhere (Table~\ref{tab:e1}, Fig.~\ref{fig:e1}); D2 is
+the best calibrated (ECE 0.022) and the most robust to noise, and is used inside the RL loop. The brief's hypothesis
+(learned beats geometric, especially under occlusion and noise) holds: on contacts invisible to both cameras (9\% of
+contacts) D1/D2 reach F1 0.65--0.70 while D0 detects none, thanks to the tracking-error feature. The 0.95
+in-distribution target is not met; most remaining errors are light touches below the 0.2 N label. Confirmation lowers
+per-frame F1 slightly (0.90$\to$0.87) and adds about one frame of delay.
+
+% =====================================================================================================
+\section{Learning problem and training}
+\label{sec:learning}
+
+\paragraph{Observation S1.} Joint angles (with 0.005 rad noise) and scaled velocities, previous action, wrist position,
+the four contact flags of the mode, the object position relative to the palm and its size, both estimated from the
+depth points of the object mask (in decimetres), and the time fraction $t/T$; M2 and M3 add the four detector
+probabilities (50 dimensions in the main configuration).
+
+\paragraph{Actions.} Synergy coordinates or joint targets, changed per step and clipped. \emph{Synergy-4} (main
+configuration): pre-shape, finger closing, thumb closing and finger curl, mapped to the 16 joint targets through the
+claw-grasp postures. \emph{Synergy-2}: pre-shape and one closing coordinate that moves the fingers and the thumb
+together. \emph{Joint}: 16 joint-target deltas of up to 0.1 rad. Level B adds three wrist deltas of up to 1 cm.
+
+\paragraph{Contact modes.} M0 simulator contact; M1 D2 + confirmation; M2 = M1 + detector probabilities in the
+observation; M3 = M2 with the ensemble detector and a reward penalty on its disagreement.
+
+\paragraph{Reward (brief 6.1).}
+\begin{equation}
+\begin{aligned}
+r_t ={}& 0.1\,n_t + 0.2\,\mathbb 1[\text{thumb and a finger confirmed}] - 0.5\cdot\tfrac14\textstyle\sum_i\lVert\bm
+p^{\text{tip}}_{t,i}-\hat{\bm o}_t\rVert + 2\,\mathrm{clip}(\Delta h_t/0.1,0,1)\\
+&+ 5\,\mathbb 1[\text{first 3 s held above 10 cm, } n_t\ge2] - 2\,\mathbb 1[\text{dropped}] - 0.001(\lVert\bm
+a_t\rVert^2+\lVert\dot{\bm q}_t\rVert^2) - 0.1\,\mathbb 1_{\text{M3}}\textstyle\sum_i u_{t,i},
+\end{aligned}
+\end{equation}
+with $n_t$ the confirmed contacts of the mode, $\hat{\bm o}_t$ the depth-estimated object position, $\Delta h_t$ the
+(privileged, documented) height gain and $u$ the detector uncertainty. E8 variants: \emph{sparse} (1 per step while
+the success condition holds, nothing else), \emph{no contact term} (no contact or opposition terms), \emph{no
+opposition bonus}, and \emph{all-CV} ($\Delta h_t$ from the depth estimate). Success: object at least 10 cm up for 3 s
+with at least two fingertips including the thumb in contact (ground truth: force above 0.2 N; CV success: confirmed
+contacts).
+
+\paragraph{Training recipe.} SAC and TD3 (our Part 1 implementations): two hidden layers of 256, Adam
+$3\cdot10^{-4}$, $\gamma=0.99$, $\tau=0.005$, batch 256, one update per step; 10 scripted demonstration episodes in
+the replay buffer; 2000 warm-up steps; rewards scaled by 0.2. PPO: four environment processes, 2048 transitions per
+update, 10 epochs, clip 0.2, GAE $\lambda=0.95$, observation normalization, no demonstrations. 120k environment steps
+per level-A run, 200k at level B; the curriculum variant trains on large spheres, boxes, cylinders and ellipsoids for
+the first 40k steps. Every 20k steps the deterministic policy is evaluated on 18 fixed validation episodes and the best
+checkpoint is kept; final results use 60 different test episodes (10 per training family). Pilots that shaped this
+recipe: 16 joint actions did not learn within 20k steps; absolute synergy targets learned slower than deltas; a
+60k-step run peaked at 42\% and collapsed, after which the time feature and decimetre scaling were added; of three
+stabilizers (default, learning rate $10^{-4}$, rewards $\times0.2$) the reward scale gave the best final result.
+
+% =====================================================================================================
+\section{Results}
+\label{sec:results}
+
+\begin{table}[t]
+\centering
+\caption{Final ground-truth (GT) and CV success on 60 test episodes per seed: mean over seeds with 95\% bootstrap CI;
+false-confirmed = CV success without GT success. $\Delta$: difference from the main configuration (M1, synergy-4,
+SAC, level A) with the exact permutation test over seeds, Holm-corrected within each experiment (synergy-2:
+uncorrected $p=0.036$, the smallest value possible with 3 against 5 seeds).}
+\label{tab:main}
+\footnotesize
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Exp. & Configuration & seeds & GT success \% & CV success \% & false-conf.\ \% & $\Delta$ (p, Holm)\\
+\midrule
+-- & scripted claw grasp & -- & 55 & 38 & -- & --\\
+\midrule
+main & \textbf{M1}: SAC, D2 + confirmation, synergy-4 & 5 & 21 [8, 34] & 9 [5, 13] & 3 & --\\
+E2 & M0: privileged contact & 5 & 23 [13, 32] & 9 [4, 14] & 3 & +2 (1.00)\\
+E2 & M2: + detector probabilities & 3 & 19 [5, 32] & 11 [0, 27] & 4 & $-$2 (1.00)\\
+E2 & M3: ensemble + uncertainty penalty & 3 & 16 [10, 20] & 9 [5, 15] & 5 & $-$5 (1.00)\\
+E3 & $K=1$, no hysteresis & 3 & 21 [5, 30] & 3 [0, 5] & 1 & 0 (1.00)\\
+E3 & $K=5$ & 3 & 14 [10, 20] & 9 [5, 15] & 2 & $-$7 (1.00)\\
+E5 & TD3 & 3 & 19 [5, 27] & 2 [0, 7] & 0 & $-$2 (1.00)\\
+E5 & PPO & 3 & 14 [2, 22] & 13 [2, 25] & 4 & $-$7 (1.00)\\
+E6 & 16 joint actions & 3 & 0 [0, 0] & 0 [0, 0] & 0 & $-$21 (0.13)\\
+E6 & \textbf{synergy-2} & 3 & \textbf{49 [47, 52]} & \textbf{49 [48, 50]} & 3 & \textbf{+28} (0.07)\\
+E8 & sparse reward & 3 & 18 [7, 28] & 16 [0, 30] & 2 & $-$3 (1.00)\\
+E8 & no contact term & 3 & 28 [15, 37] & 6 [0, 15] & 1 & +7 (1.00)\\
+E8 & no opposition bonus & 3 & 14 [8, 23] & 3 [0, 5] & 1 & $-$7 (1.00)\\
+E8 & all-CV reward & 3 & 20 [8, 27] & 4 [0, 7] & 0 & $-$1 (1.00)\\
+E8 & curriculum (large shapes first) & 3 & 17 [3, 37] & 6 [3, 10] & 3 & $-$4 (0.57)\\
+E2-B & level B, M1 (200k steps) & 3 & 32 [15, 47] & 11 [3, 23] & 1 & +11 (0.29)\\
+E2-B & level B, M0 (200k steps) & 3 & 27 [18, 43] & 12 [5, 22] & 3 & $-$5 vs B\,M1 (0.90)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{learning_curves.png}
+\caption{Ground-truth success of the training episodes (40-episode trailing mean; line = mean over seeds, band =
+min--max) for every experiment.}
+\label{fig:curves}
+\end{figure}
+
+\subsection{Action space dominates (E6, RQ5)}
+The largest effect in the study is the action parameterization (Table~\ref{tab:main}, Fig.~\ref{fig:curves}). With 16
+joint actions SAC never lifts an object within 120k steps (0\% in all seeds). Four synergies reach 21\%. Two coupled
+synergies reach \textbf{49\%}, in every seed (52, 47, 50\%; synergy-4 seeds: 7--40\%); all three seeds pass 50\%
+validation success within 40k steps (two of them within 20k), and their CV success equals their ground-truth
+success. With 3 against 5 seeds the
+smallest attainable two-sided p-value of the exact permutation test is $2/56=0.036$, which is what we observe; Holm's
+correction over the two E6 comparisons gives 0.071. Synergy-2 encodes the coordination that makes the scripted claw
+grasp work, thumb and fingers closing together; synergy-4 must discover that coordination between two independent
+closing coordinates, and joint actions must discover it in 16 dimensions. The brief's RQ5 hypothesis that synergies
+help early learning holds strongly; within our budget fewer, more structured synergies help most.
+
+\subsection{Contact modes (E2, RQ2) and the confirmation rule (E3)}
+Privileged contact does not help (M0 23\% vs M1 21\%), nor do detector probabilities in the observation (M2) or the
+ensemble with an uncertainty penalty (M3); at level B, M1 (32\%) and M0 (27\%) are again indistinguishable. RQ2's
+hypothesis of a small gap between privileged and CV contact is therefore supported, but at a performance level where
+the bottleneck is control, not perception. Removing confirmation ($K=1$) leaves ground-truth success unchanged but makes
+CV success collapse to 3\%: single frames flicker, so three seconds of uninterrupted confirmed thumb contact are rarely
+observed. $K=5$ is the most conservative and the worst (14\%).
+
+\subsection{Algorithms (E5, RQ5)}
+TD3 (19\%) matches SAC (21\%); PPO is lowest (14\%) with the most seed variance (2--22\%) and no demonstrations. PPO's
+runs took 17 minutes against about 50 for SAC because four environment processes ran in parallel and its updates are
+cheap, but per environment step, which is what the brief asks, it is the least sample-efficient, consistent with the
+hypothesis of RQ5. None of the differences is significant with three seeds.
+
+\subsection{Reward design and curriculum (E8)}
+None of the ablations changes success significantly. Removing the contact terms gives the highest mean (28\%):
+CV-confirmed contact rewards are noisy, and the lift and hold terms already carry the task. Sparse reward still learns
+(18\%), probably because the demonstrations in the replay buffer contain the rare rewarded transitions. Measuring the lift height from depth instead of the
+simulator (all-CV, 20\%) costs nothing, so the one privileged signal in our reward is not essential. Removing the
+opposition bonus is the worst (14\%) and also lowers CV success, which requires the thumb. The curriculum does not help
+(17\%): after the switch to all shapes at 40k steps, success has to be re-learned.
+
+\subsection{Wrist control (level B)}
+With the wrist under its control and 200k steps, SAC reaches 32\% (M1) and 27\% (M0), above level A with synergy-4
+(+11 points, $p=0.29$). The agent can choose the grasp height and position itself, but it also trains longer, and the
+selected checkpoints lie at 180--200k steps, i.e.\ level B was still improving when training stopped.
+
+\subsection{Exploitation (E4, RQ3)}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{e4_exploitation.png}
+\caption{E4. Left: CV versus ground-truth success per seed (points above the diagonal would mean the detector
+over-reports success). Right: false-confirmed episodes and frames with at least one false confirmed contact.}
+\label{fig:e4}
+\end{figure}
+
+There is no evidence of reward hacking via the detector (Fig.~\ref{fig:e4}): false-confirmed episodes are 0--5\% in
+every configuration, and CV success lies at or below ground-truth success for almost every seed: the detector is
+conservative during the hold, when the object hides the thumb pad from the palm camera. Frames with a false confirmed
+contact (8--15\%) are as frequent for M0, where the agent does not use the confirmed signal, as for M1, which points
+to detector noise rather than policy-induced exploitation; the uncertainty penalty of M3 does not reduce them.
+
+\subsection{Generalization (E7, RQ4) and robustness (E9)}
+\textbf{E7.} The synergy-2 policies generalize better than their training score suggests: 61\% [40, 80] on the unseen
+test-2 shapes and 64\% [54, 71] on the 12 YCB objects, close to the scripted grasp (72\% and 71\%). The main
+configuration reaches 23\% and 31\%, level B 21\% and 43\%, privileged contact 21\% and 44\%. Scale and aspect
+extremes (test-1: 3 and 9 cm, flat or elongated) are the hardest set for every controller (14--22\% learned, 29\%
+scripted): the claw posture and its synergies are tuned to 4--8 cm objects. RQ4's hypothesis that success falls with
+distance from the training set holds for scale, not for the unseen shape families; many YCB objects (balls, fruit,
+cans) are compact and suit the pinch.
+
+\textbf{E9.} All shifts use the same 30 episodes per seed as the nominal reference (Fig.~\ref{fig:e7e9}). Perception
+shifts do not hurt: synergy-2 keeps 56--57\% under doubled sensor noise, dim or bright light and a 3 mm / 2$^\circ$
+camera calibration error (59\% nominal), the main configuration 23--27\% (25\% nominal), consistent with the
+robustness of the D2 detector in E1. Halving the friction costs little (58\%). Doubling the object mass is the one shift
+that matters, for synergy-2 (59$\to$41\%), the main configuration (25$\to$20\%) and the scripted grasp (63$\to$53\%):
+the grip force of the finger servos is fixed.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{e7_generalization.png}\\[4pt]
+\includegraphics[width=\linewidth]{e9_robustness.png}
+\caption{E7 (top): ground-truth success on test-1 (3/9 cm, extreme aspect), test-2 (unseen shapes) and test-3 (YCB).
+E9 (bottom): training families under test-time shifts; ``nominal'' uses the same episodes without the shift. Mean over
+seeds with 95\% bootstrap CI; the scripted grasp has one evaluation per condition.}
+\label{fig:e7e9}
+\end{figure}
+
+% =====================================================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{What matters.} Within our budget, how the actions are parameterized decides almost everything: from 0\%
+(joints) to 21\% (four synergies) to 49\% (two synergies). How contact is sensed matters much less: privileged
+contact, CV contact, extra detector inputs and uncertainty penalties all land within a few points of each other.
+Learned contact detection is clearly better than geometry (RQ1), especially under occlusion, lighting change and
+noise, and the policies do not exploit it (RQ3).
+
+\paragraph{Why the learned policies stay below the scripted grasp.} (1) \emph{Budget}: the brief suggests 2--5 million
+steps per run; we trained 120k--200k (49 core-hours for all 55 runs on one laptop, rendering two cameras per step).
+(2) \emph{Instability}: success appears early and then oscillates; best-checkpoint selection on 18 validation episodes
+protects against collapse but also picks lucky checkpoints. (3) \emph{Task structure at level A}: the lift is scripted,
+so the policy must produce a stable pinch before an unobserved deadline; the hand-designed pinch already encodes the
+geometry, and the closer an action space stays to it, the better the policy does. (4) \emph{Strict success}: the thumb
+must keep more than 0.2 N for 3 s.
+
+\paragraph{Limitations.} Three seeds for most configurations; one budget; synergies designed by hand rather than by PCA
+of recorded grasps; no pixel-based policy (S2 observation) and no level C; the 0.95 detector target is not met.
+
+\paragraph{Next steps.} Combine the two best factors (synergy-2 at level B); train longer with more parallel
+environments; an asymmetric critic with privileged state; residual RL on top of the scripted grasp; adversarial
+retraining of the detector on policy-generated frames.
+
+% =====================================================================================================
+\section{Conclusion}
+We built a complete vision-confirmed grasping pipeline with an Allegro hand, three contact detectors, three DRL
+algorithms and the brief's evaluation protocol, and ran all of its experiments. Learned detectors reach F1 0.90 and
+generalize to unseen shapes and lighting. With CV-confirmed contact, SAC grasps as well as with privileged contact, and
+the choice of action space dominates: two coupled synergies reach 49\% ground-truth success, close to the hand-designed
+grasp (55\%), while 16 joint actions do not learn within the budget.
+
+\paragraph{References.}
+{\small Calli et al.\ (2015) The YCB object and model set; Ciocarlie \& Allen (2009) Hand posture subspaces for
+dexterous grasping; Ferrari \& Canny (1992) Planning optimal grasps; Fujimoto et al.\ (2018) TD3; Haarnoja et al.\
+(2018) SAC; Kalashnikov et al.\ (2018) QT-Opt; Mahler et al.\ (2017) Dex-Net 2.0; OpenAI et al.\ (2019) Learning
+dexterous in-hand manipulation; Rajeswaran et al.\ (2018) DAPG; Santello et al.\ (1998) Postural hand synergies;
+Schulman et al.\ (2016) GAE; Schulman et al.\ (2017) PPO; Todorov et al.\ (2012) MuJoCo; Zakka et al.\ (2022) MuJoCo
+Menagerie.\par}
+
+\appendix
+\section{Reproducibility}
+\begin{itemize}
+\item Code: package \texttt{visuograsp/}; 29 pytest tests; configurations and stages in
+\texttt{visuograsp/experiments.py}; stages are run from \texttt{run\_local.ipynb} (live dashboard, resumable).
+\item Seeds: training seeds 0--4 (S1) and 0--2 (S2--S5); validation episodes $10^7+1000k+j$; test episodes
+$2\cdot10^7+1000k+j$; E7/E9 episodes $3\cdot10^7+\dots$, identical for every policy.
+\item Detectors: \texttt{models/d1.pt}, \texttt{models/d2.pt}; patch dataset regenerated with
+\texttt{python -m visuograsp.dataset --patches} (242 MB, not included); the scalar contact dataset
+\texttt{data/contacts\_draft.npz} is included.
+\item Compute: one Apple M1 Pro laptop, 8 parallel processes; stages S1--S5 took 1.7, 1.6, 1.8, 1.7 and 1.5 hours of
+wall-clock time (8.5, 10.0, 7.6, 13.6 and 9.0 core-hours; 48.7 in total). Environment speed about 75 steps/s per core
+with two rendered cameras and the D2 detector.
+\item Videos (\texttt{videos/}): trained synergy-2 policy (\texttt{policy\_A\_M1\_syn2\_*.mp4}), level-B policy
+(\texttt{policy\_B\_M1\_*.mp4}), main configuration (\texttt{policy\_A\_M1\_*.mp4}), scripted claw grasp
+(\texttt{scripted\_*.mp4}) and the gripper variant (\texttt{gripper\_*.mp4}); each shows the showcase view, the palm and
+side cameras with the detected contacts, and successes as well as failures.
+\item Software: Python 3.14, MuJoCo 3.17, PyTorch; assets from MuJoCo Menagerie (BSD) and YCB (CC BY 4.0).
+\end{itemize}
+
+\end{document}

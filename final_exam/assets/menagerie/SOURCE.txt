@@ -1,0 +1,1 @@
+Models from https://github.com/google-deepmind/mujoco_menagerie at commit a662de603224c47123b0783821c58ad4402ad3e3 (BSD licenses in each folder).

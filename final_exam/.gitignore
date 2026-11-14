@@ -1,0 +1,13 @@
+__pycache__/
+.pytest_cache/
+MUJOCO_LOG.TXT
+*.tmp
+# large or regenerated
+data/
+runs/*/seed*/resume.pt
+runs/*/seed*/model_last.pt
+runs/_s0_first/
+runs_smoke/
+figures_smoke/
+results/logs/
+results/eval_progress.json

@@ -1,0 +1,2 @@
+YCB object set, google_16k scans, non-textured meshes only.
+https://www.ycbbenchmarks.com  License: CC BY 4.0

@@ -1,0 +1,2 @@
+final exam is continuation of project 2 part 2!
+yesterday we have defended project 2 part 2 with Beknur and Professor said like: we have to improve project 2 part 2 like agent has to grasp not only object which located in the middle of environment + also object which is located in another location like near angle etc, and overall improvement 
