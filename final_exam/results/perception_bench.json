@@ -1,0 +1,8414 @@
+{
+ "wrist": {
+  "summary": {
+   "n": 100,
+   "success": 0.57,
+   "per_zone": {
+    "corner": 0.5625,
+    "edge": 0.5,
+    "inner": 0.6666666666666666
+   },
+   "per_yaw": {
+    "0": 0.64,
+    "135": 0.48,
+    "45": 0.56,
+    "90": 0.6
+   },
+   "per_family": {
+    "box": 0.9375,
+    "capsule": 0.0625,
+    "cylinder": 0.8125,
+    "ellipsoid": 0.5555555555555556,
+    "sphere": 0.9444444444444444,
+    "torus": 0.0625
+   },
+   "categories": {
+    "dropped": 5,
+    "never_reached": 1,
+    "not_lifted": 9,
+    "off_table": 26,
+    "pushed": 2,
+    "success": 57
+   },
+   "loc_err_t0_median": 0.00238468585212823,
+   "loc_err_hover_median": 0.005033989225731324,
+   "yaw_err_median_deg": 0.15887364401656057,
+   "detectors": {
+    "D0": {
+     "corner": {
+      "precision": 0.8807718814610613,
+      "recall": 0.639,
+      "f1": 0.7406548826427123,
+      "false_contact_rate": 0.030287114845938375
+     },
+     "all": {
+      "precision": 0.8146106736657918,
+      "recall": 0.6942290486131822,
+      "f1": 0.7496175831253522,
+      "false_contact_rate": 0.046343277053626106
+     },
+     "edge": {
+      "precision": 0.7776776054814281,
+      "recall": 0.6975578198285621,
+      "f1": 0.7354420666723506,
+      "false_contact_rate": 0.05237670447304702
+     },
+     "inner": {
+      "precision": 0.8391608391608392,
+      "recall": 0.7114170969592656,
+      "f1": 0.7700269095425378,
+      "false_contact_rate": 0.04328820350919799
+     }
+    },
+    "D2 (run)": {
+     "corner": {
+      "precision": 0.8744588744588745,
+      "recall": 0.909,
+      "f1": 0.8913949497425839,
+      "false_contact_rate": 0.04569327731092437
+     },
+     "all": {
+      "precision": 0.889039039039039,
+      "recall": 0.8829406501640322,
+      "f1": 0.8859793505910519,
+      "false_contact_rate": 0.032324381069022835
+     },
+     "edge": {
+      "precision": 0.8650806322848476,
+      "recall": 0.87627365356623,
+      "f1": 0.8706411698537683,
+      "false_contact_rate": 0.03589482180026337
+     },
+     "inner": {
+      "precision": 0.9252711932503013,
+      "recall": 0.8808567603748326,
+      "f1": 0.9025178798863525,
+      "false_contact_rate": 0.02258514965697286
+     }
+    },
+    "D2 Part 2 (old)": {
+     "corner": {
+      "precision": 0.8744588744588745,
+      "recall": 0.909,
+      "f1": 0.8913949497425839,
+      "false_contact_rate": 0.04569327731092437
+     },
+     "all": {
+      "precision": 0.889039039039039,
+      "recall": 0.8829406501640322,
+      "f1": 0.8859793505910519,
+      "false_contact_rate": 0.032324381069022835
+     },
+     "edge": {
+      "precision": 0.8650806322848476,
+      "recall": 0.87627365356623,
+      "f1": 0.8706411698537683,
+      "false_contact_rate": 0.03589482180026337
+     },
+     "inner": {
+      "precision": 0.9252711932503013,
+      "recall": 0.8808567603748326,
+      "f1": 0.9025178798863525,
+      "false_contact_rate": 0.02258514965697286
+     }
+    }
+   }
+  },
+  "episodes": [
+   {
+    "family": "ellipsoid",
+    "zone": "corner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0,
+    "loc_err_t0": 0.0049,
+    "loc_err_mean": 0.0187,
+    "reach_dist": 0.5096,
+    "obj_xy": [
+     -0.3603,
+     -0.3604
+    ],
+    "steps": 40,
+    "seed": 20000001,
+    "loc_xy_t0": 0.004850448062623894,
+    "yaw_bin": 45,
+    "hover_err": null,
+    "yaw_err": null,
+    "e_true": 0.073,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      0.0,
+      160.0
+     ],
+     "D2 (run)": [
+      0.0,
+      0.0,
+      0.0,
+      160.0
+     ],
+     "D2 Part 2 (old)": [
+      0.0,
+      0.0,
+      0.0,
+      160.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0029,
+    "loc_err_t0": 0.0015,
+    "loc_err_mean": 0.0146,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     -0.36,
+     -0.0
+    ],
+    "steps": 81,
+    "seed": 20000008,
+    "loc_xy_t0": 0.001251115489232428,
+    "yaw_bin": 0,
+    "hover_err": 0.006036345691365393,
+    "yaw_err": 0.0,
+    "e_true": 0.656,
+    "counts": {
+     "D0": [
+      6.0,
+      6.0,
+      24.0,
+      288.0
+     ],
+     "D2 (run)": [
+      17.0,
+      13.0,
+      13.0,
+      281.0
+     ],
+     "D2 Part 2 (old)": [
+      17.0,
+      13.0,
+      13.0,
+      281.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "corner",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1574,
+    "loc_err_t0": 0.0017,
+    "loc_err_mean": 0.0106,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     -0.36,
+     -0.36
+    ],
+    "steps": 132,
+    "seed": 20000000,
+    "loc_xy_t0": 0.0017416262199272932,
+    "yaw_bin": 0,
+    "hover_err": 0.004661202410474312,
+    "yaw_err": null,
+    "e_true": 0.034,
+    "counts": {
+     "D0": [
+      152.0,
+      0.0,
+      16.0,
+      360.0
+     ],
+     "D2 (run)": [
+      157.0,
+      0.0,
+      11.0,
+      360.0
+     ],
+     "D2 Part 2 (old)": [
+      157.0,
+      0.0,
+      11.0,
+      360.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1584,
+    "loc_err_t0": 0.0039,
+    "loc_err_mean": 0.0192,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     -0.36,
+     -0.36
+    ],
+    "steps": 133,
+    "seed": 20000002,
+    "loc_xy_t0": 0.0038881377165399917,
+    "yaw_bin": 90,
+    "hover_err": 0.0068820895207110525,
+    "yaw_err": null,
+    "e_true": 0.025,
+    "counts": {
+     "D0": [
+      120.0,
+      0.0,
+      53.0,
+      359.0
+     ],
+     "D2 (run)": [
+      167.0,
+      4.0,
+      6.0,
+      355.0
+     ],
+     "D2 Part 2 (old)": [
+      167.0,
+      4.0,
+      6.0,
+      355.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 134,
+    "max_height": 0.1594,
+    "loc_err_t0": 0.0024,
+    "loc_err_mean": 0.0178,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.36,
+     -0.18
+    ],
+    "steps": 134,
+    "seed": 20000004,
+    "loc_xy_t0": 0.001535381415653916,
+    "yaw_bin": 0,
+    "hover_err": 0.003800064230601463,
+    "yaw_err": null,
+    "e_true": 0.226,
+    "counts": {
+     "D0": [
+      115.0,
+      0.0,
+      55.0,
+      366.0
+     ],
+     "D2 (run)": [
+      163.0,
+      0.0,
+      7.0,
+      366.0
+     ],
+     "D2 Part 2 (old)": [
+      163.0,
+      0.0,
+      7.0,
+      366.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1552,
+    "loc_err_t0": 0.0019,
+    "loc_err_mean": 0.0133,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.36,
+     -0.18
+    ],
+    "steps": 133,
+    "seed": 20000006,
+    "loc_xy_t0": 0.001677477260195414,
+    "yaw_bin": 90,
+    "hover_err": 0.003515284713897788,
+    "yaw_err": null,
+    "e_true": 0.183,
+    "counts": {
+     "D0": [
+      162.0,
+      26.0,
+      7.0,
+      337.0
+     ],
+     "D2 (run)": [
+      160.0,
+      0.0,
+      9.0,
+      363.0
+     ],
+     "D2 Part 2 (old)": [
+      160.0,
+      0.0,
+      9.0,
+      363.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 166,
+    "max_height": 0.1843,
+    "loc_err_t0": 0.0026,
+    "loc_err_mean": 0.0246,
+    "reach_dist": 0.5092,
+    "obj_xy": [
+     -0.36,
+     -0.36
+    ],
+    "steps": 166,
+    "seed": 20000003,
+    "loc_xy_t0": 0.0025808054563761385,
+    "yaw_bin": 135,
+    "hover_err": 0.006115012846134946,
+    "yaw_err": null,
+    "e_true": 0.26,
+    "counts": {
+     "D0": [
+      18.0,
+      37.0,
+      226.0,
+      383.0
+     ],
+     "D2 (run)": [
+      221.0,
+      105.0,
+      23.0,
+      315.0
+     ],
+     "D2 Part 2 (old)": [
+      221.0,
+      105.0,
+      23.0,
+      315.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0001,
+    "loc_err_t0": 0.0021,
+    "loc_err_mean": 0.0104,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     -0.36,
+     0.0
+    ],
+    "steps": 98,
+    "seed": 20000010,
+    "loc_xy_t0": 0.0018773191401900181,
+    "yaw_bin": 90,
+    "hover_err": 0.0049387237488977154,
+    "yaw_err": 0.0,
+    "e_true": 0.62,
+    "counts": {
+     "D0": [
+      0.0,
+      5.0,
+      5.0,
+      382.0
+     ],
+     "D2 (run)": [
+      0.0,
+      0.0,
+      5.0,
+      387.0
+     ],
+     "D2 Part 2 (old)": [
+      0.0,
+      0.0,
+      5.0,
+      387.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 206,
+    "max_height": 0.165,
+    "loc_err_t0": 0.0033,
+    "loc_err_mean": 0.0119,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.36,
+     -0.18
+    ],
+    "steps": 206,
+    "seed": 20000007,
+    "loc_xy_t0": 0.002838672034859692,
+    "yaw_bin": 135,
+    "hover_err": 0.005210882717951389,
+    "yaw_err": null,
+    "e_true": 0.453,
+    "counts": {
+     "D0": [
+      209.0,
+      17.0,
+      29.0,
+      569.0
+     ],
+     "D2 (run)": [
+      211.0,
+      81.0,
+      27.0,
+      505.0
+     ],
+     "D2 Part 2 (old)": [
+      211.0,
+      81.0,
+      27.0,
+      505.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 134,
+    "max_height": 0.1512,
+    "loc_err_t0": 0.002,
+    "loc_err_mean": 0.0126,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     -0.36,
+     0.0
+    ],
+    "steps": 134,
+    "seed": 20000009,
+    "loc_xy_t0": 0.0009705753502118211,
+    "yaw_bin": 45,
+    "hover_err": 0.00549665735938548,
+    "yaw_err": 0.21423275255532112,
+    "e_true": 0.38,
+    "counts": {
+     "D0": [
+      155.0,
+      84.0,
+      80.0,
+      217.0
+     ],
+     "D2 (run)": [
+      223.0,
+      28.0,
+      12.0,
+      273.0
+     ],
+     "D2 Part 2 (old)": [
+      223.0,
+      28.0,
+      12.0,
+      273.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "edge",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1632,
+    "loc_err_t0": 0.0039,
+    "loc_err_mean": 0.0101,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.36,
+     0.18
+    ],
+    "steps": 132,
+    "seed": 20000012,
+    "loc_xy_t0": 0.003943779888908383,
+    "yaw_bin": 0,
+    "hover_err": 0.004042422705755922,
+    "yaw_err": null,
+    "e_true": 0.028,
+    "counts": {
+     "D0": [
+      127.0,
+      0.0,
+      41.0,
+      360.0
+     ],
+     "D2 (run)": [
+      112.0,
+      0.0,
+      56.0,
+      360.0
+     ],
+     "D2 Part 2 (old)": [
+      112.0,
+      0.0,
+      56.0,
+      360.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 134,
+    "max_height": 0.1516,
+    "loc_err_t0": 0.0043,
+    "loc_err_mean": 0.01,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     -0.36,
+     0.0
+    ],
+    "steps": 134,
+    "seed": 20000011,
+    "loc_xy_t0": 0.004097504159795396,
+    "yaw_bin": 135,
+    "hover_err": 0.005979987438268184,
+    "yaw_err": 0.7658600582542704,
+    "e_true": 0.349,
+    "counts": {
+     "D0": [
+      179.0,
+      32.0,
+      82.0,
+      243.0
+     ],
+     "D2 (run)": [
+      249.0,
+      0.0,
+      12.0,
+      275.0
+     ],
+     "D2 Part 2 (old)": [
+      249.0,
+      0.0,
+      12.0,
+      275.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0,
+    "loc_err_t0": 0.0037,
+    "loc_err_mean": 0.0187,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.36,
+     0.18
+    ],
+    "steps": 38,
+    "seed": 20000015,
+    "loc_xy_t0": 0.0036981730150777107,
+    "yaw_bin": 135,
+    "hover_err": 0.0073357532279778115,
+    "yaw_err": null,
+    "e_true": 0.125,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      0.0,
+      152.0
+     ],
+     "D2 (run)": [
+      0.0,
+      0.0,
+      0.0,
+      152.0
+     ],
+     "D2 Part 2 (old)": [
+      0.0,
+      0.0,
+      0.0,
+      152.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1547,
+    "loc_err_t0": 0.0026,
+    "loc_err_mean": 0.0152,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.36,
+     0.18
+    ],
+    "steps": 133,
+    "seed": 20000013,
+    "loc_xy_t0": 0.002600924741376694,
+    "yaw_bin": 45,
+    "hover_err": 0.006758218459177346,
+    "yaw_err": null,
+    "e_true": 0.104,
+    "counts": {
+     "D0": [
+      91.0,
+      0.0,
+      86.0,
+      355.0
+     ],
+     "D2 (run)": [
+      167.0,
+      0.0,
+      10.0,
+      355.0
+     ],
+     "D2 Part 2 (old)": [
+      167.0,
+      0.0,
+      10.0,
+      355.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.006,
+    "loc_err_t0": 0.0014,
+    "loc_err_mean": 0.0105,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.36,
+     -0.18
+    ],
+    "steps": 250,
+    "seed": 20000005,
+    "loc_xy_t0": 0.001003931545903144,
+    "yaw_bin": 45,
+    "hover_err": 0.004303890269339489,
+    "yaw_err": null,
+    "e_true": 0.126,
+    "counts": {
+     "D0": [
+      53.0,
+      12.0,
+      25.0,
+      910.0
+     ],
+     "D2 (run)": [
+      63.0,
+      19.0,
+      15.0,
+      903.0
+     ],
+     "D2 Part 2 (old)": [
+      63.0,
+      19.0,
+      15.0,
+      903.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1582,
+    "loc_err_t0": 0.0014,
+    "loc_err_mean": 0.0109,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.36,
+     0.18
+    ],
+    "steps": 132,
+    "seed": 20000014,
+    "loc_xy_t0": 0.0012196162573366264,
+    "yaw_bin": 90,
+    "hover_err": 0.004891147208215762,
+    "yaw_err": null,
+    "e_true": 0.033,
+    "counts": {
+     "D0": [
+      157.0,
+      0.0,
+      11.0,
+      360.0
+     ],
+     "D2 (run)": [
+      161.0,
+      0.0,
+      7.0,
+      360.0
+     ],
+     "D2 Part 2 (old)": [
+      161.0,
+      0.0,
+      7.0,
+      360.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "corner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0083,
+    "loc_err_t0": 0.0032,
+    "loc_err_mean": 0.0099,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     -0.36,
+     0.36
+    ],
+    "steps": 64,
+    "seed": 20000019,
+    "loc_xy_t0": 0.0029781723895105344,
+    "yaw_bin": 135,
+    "hover_err": 0.0051260898574611875,
+    "yaw_err": null,
+    "e_true": 0.125,
+    "counts": {
+     "D0": [
+      36.0,
+      6.0,
+      16.0,
+      198.0
+     ],
+     "D2 (run)": [
+      40.0,
+      7.0,
+      12.0,
+      197.0
+     ],
+     "D2 Part 2 (old)": [
+      40.0,
+      7.0,
+      12.0,
+      197.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0009,
+    "loc_err_t0": 0.0029,
+    "loc_err_mean": 0.0128,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.18,
+     -0.36
+    ],
+    "steps": 86,
+    "seed": 20000021,
+    "loc_xy_t0": 0.0028873625866950993,
+    "yaw_bin": 45,
+    "hover_err": 0.006649653995145123,
+    "yaw_err": 0.01670732649232777,
+    "e_true": 0.649,
+    "counts": {
+     "D0": [
+      3.0,
+      3.0,
+      6.0,
+      332.0
+     ],
+     "D2 (run)": [
+      4.0,
+      6.0,
+      5.0,
+      329.0
+     ],
+     "D2 Part 2 (old)": [
+      4.0,
+      6.0,
+      5.0,
+      329.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 134,
+    "max_height": 0.1543,
+    "loc_err_t0": 0.0024,
+    "loc_err_mean": 0.0185,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     -0.36,
+     0.36
+    ],
+    "steps": 134,
+    "seed": 20000016,
+    "loc_xy_t0": 0.0019944489739577554,
+    "yaw_bin": 0,
+    "hover_err": 0.00417234559805411,
+    "yaw_err": null,
+    "e_true": 0.106,
+    "counts": {
+     "D0": [
+      167.0,
+      1.0,
+      1.0,
+      367.0
+     ],
+     "D2 (run)": [
+      166.0,
+      15.0,
+      2.0,
+      353.0
+     ],
+     "D2 Part 2 (old)": [
+      166.0,
+      15.0,
+      2.0,
+      353.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0004,
+    "loc_err_t0": 0.0022,
+    "loc_err_mean": 0.0089,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.18,
+     -0.36
+    ],
+    "steps": 93,
+    "seed": 20000023,
+    "loc_xy_t0": 0.0021522586646552343,
+    "yaw_bin": 135,
+    "hover_err": 0.00525202834835957,
+    "yaw_err": 0.15276080727557875,
+    "e_true": 0.633,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      4.0,
+      368.0
+     ],
+     "D2 (run)": [
+      0.0,
+      6.0,
+      4.0,
+      362.0
+     ],
+     "D2 Part 2 (old)": [
+      0.0,
+      6.0,
+      4.0,
+      362.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 147,
+    "max_height": 0.1551,
+    "loc_err_t0": 0.0034,
+    "loc_err_mean": 0.0207,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     -0.36,
+     0.36
+    ],
+    "steps": 147,
+    "seed": 20000018,
+    "loc_xy_t0": 0.0025069037217927324,
+    "yaw_bin": 90,
+    "hover_err": 0.004256538107021696,
+    "yaw_err": null,
+    "e_true": 0.119,
+    "counts": {
+     "D0": [
+      167.0,
+      0.0,
+      7.0,
+      414.0
+     ],
+     "D2 (run)": [
+      165.0,
+      4.0,
+      9.0,
+      410.0
+     ],
+     "D2 Part 2 (old)": [
+      165.0,
+      4.0,
+      9.0,
+      410.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 150,
+    "max_height": 0.1484,
+    "loc_err_t0": 0.0035,
+    "loc_err_mean": 0.0089,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.18,
+     -0.36
+    ],
+    "steps": 150,
+    "seed": 20000020,
+    "loc_xy_t0": 0.003141971447086241,
+    "yaw_bin": 0,
+    "hover_err": 0.0031261281821808287,
+    "yaw_err": 1.072268562508393,
+    "e_true": 0.281,
+    "counts": {
+     "D0": [
+      242.0,
+      13.0,
+      23.0,
+      322.0
+     ],
+     "D2 (run)": [
+      225.0,
+      0.0,
+      40.0,
+      335.0
+     ],
+     "D2 Part 2 (old)": [
+      225.0,
+      0.0,
+      40.0,
+      335.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 134,
+    "max_height": 0.146,
+    "loc_err_t0": 0.0038,
+    "loc_err_mean": 0.0127,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.18,
+     -0.36
+    ],
+    "steps": 134,
+    "seed": 20000022,
+    "loc_xy_t0": 0.003393638752663462,
+    "yaw_bin": 90,
+    "hover_err": 0.0033809320446112406,
+    "yaw_err": 0.007907505466974177,
+    "e_true": 0.402,
+    "counts": {
+     "D0": [
+      98.0,
+      72.0,
+      168.0,
+      198.0
+     ],
+     "D2 (run)": [
+      256.0,
+      0.0,
+      10.0,
+      270.0
+     ],
+     "D2 Part 2 (old)": [
+      256.0,
+      0.0,
+      10.0,
+      270.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "corner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.1468,
+    "loc_err_t0": 0.0032,
+    "loc_err_mean": 0.011,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     -0.36,
+     0.36
+    ],
+    "steps": 148,
+    "seed": 20000017,
+    "loc_xy_t0": 0.003111676153552971,
+    "yaw_bin": 45,
+    "hover_err": 0.0057762801791067485,
+    "yaw_err": null,
+    "e_true": 0.157,
+    "counts": {
+     "D0": [
+      117.0,
+      6.0,
+      63.0,
+      406.0
+     ],
+     "D2 (run)": [
+      155.0,
+      13.0,
+      25.0,
+      399.0
+     ],
+     "D2 Part 2 (old)": [
+      155.0,
+      13.0,
+      25.0,
+      399.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 128,
+    "max_height": 0.1597,
+    "loc_err_t0": 0.0005,
+    "loc_err_mean": 0.0219,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     -0.18,
+     -0.18
+    ],
+    "steps": 128,
+    "seed": 20000025,
+    "loc_xy_t0": 0.00047155491462118164,
+    "yaw_bin": 45,
+    "hover_err": 0.007223842627146183,
+    "yaw_err": null,
+    "e_true": 0.028,
+    "counts": {
+     "D0": [
+      108.0,
+      0.0,
+      74.0,
+      330.0
+     ],
+     "D2 (run)": [
+      170.0,
+      3.0,
+      12.0,
+      327.0
+     ],
+     "D2 Part 2 (old)": [
+      170.0,
+      3.0,
+      12.0,
+      327.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 147,
+    "max_height": 0.1673,
+    "loc_err_t0": 0.0028,
+    "loc_err_mean": 0.0148,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     -0.18,
+     -0.18
+    ],
+    "steps": 147,
+    "seed": 20000024,
+    "loc_xy_t0": 0.002537875092962437,
+    "yaw_bin": 0,
+    "hover_err": 0.00598472428771938,
+    "yaw_err": 2.174156491140555,
+    "e_true": 0.149,
+    "counts": {
+     "D0": [
+      136.0,
+      12.0,
+      34.0,
+      406.0
+     ],
+     "D2 (run)": [
+      167.0,
+      4.0,
+      3.0,
+      414.0
+     ],
+     "D2 Part 2 (old)": [
+      167.0,
+      4.0,
+      3.0,
+      414.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1586,
+    "loc_err_t0": 0.0027,
+    "loc_err_mean": 0.0198,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     -0.18,
+     -0.18
+    ],
+    "steps": 129,
+    "seed": 20000027,
+    "loc_xy_t0": 0.0027356215651936416,
+    "yaw_bin": 135,
+    "hover_err": 0.006980005413826507,
+    "yaw_err": null,
+    "e_true": 0.03,
+    "counts": {
+     "D0": [
+      93.0,
+      0.0,
+      84.0,
+      339.0
+     ],
+     "D2 (run)": [
+      166.0,
+      0.0,
+      11.0,
+      339.0
+     ],
+     "D2 Part 2 (old)": [
+      166.0,
+      0.0,
+      11.0,
+      339.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1602,
+    "loc_err_t0": 0.0009,
+    "loc_err_mean": 0.0122,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     -0.18,
+     -0.18
+    ],
+    "steps": 129,
+    "seed": 20000026,
+    "loc_xy_t0": 0.0009402522253238383,
+    "yaw_bin": 90,
+    "hover_err": 0.005092427340592353,
+    "yaw_err": null,
+    "e_true": 0.116,
+    "counts": {
+     "D0": [
+      132.0,
+      0.0,
+      38.0,
+      346.0
+     ],
+     "D2 (run)": [
+      164.0,
+      0.0,
+      6.0,
+      346.0
+     ],
+     "D2 Part 2 (old)": [
+      164.0,
+      0.0,
+      6.0,
+      346.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 131,
+    "max_height": 0.1545,
+    "loc_err_t0": 0.0019,
+    "loc_err_mean": 0.0172,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     -0.18,
+     -0.0
+    ],
+    "steps": 131,
+    "seed": 20000029,
+    "loc_xy_t0": 3.5102635559524955e-05,
+    "yaw_bin": 45,
+    "hover_err": 0.003787243991957016,
+    "yaw_err": null,
+    "e_true": 0.114,
+    "counts": {
+     "D0": [
+      165.0,
+      1.0,
+      2.0,
+      356.0
+     ],
+     "D2 (run)": [
+      163.0,
+      0.0,
+      4.0,
+      357.0
+     ],
+     "D2 Part 2 (old)": [
+      163.0,
+      0.0,
+      4.0,
+      357.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 128,
+    "max_height": 0.1532,
+    "loc_err_t0": 0.002,
+    "loc_err_mean": 0.024,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     -0.18,
+     -0.0
+    ],
+    "steps": 128,
+    "seed": 20000031,
+    "loc_xy_t0": 0.0006791721912455583,
+    "yaw_bin": 135,
+    "hover_err": 0.003921129790402624,
+    "yaw_err": null,
+    "e_true": 0.102,
+    "counts": {
+     "D0": [
+      166.0,
+      2.0,
+      1.0,
+      343.0
+     ],
+     "D2 (run)": [
+      165.0,
+      23.0,
+      2.0,
+      322.0
+     ],
+     "D2 Part 2 (old)": [
+      165.0,
+      23.0,
+      2.0,
+      322.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0,
+    "loc_err_t0": 0.0023,
+    "loc_err_mean": 0.0065,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     -0.18,
+     0.18
+    ],
+    "steps": 98,
+    "seed": 20000033,
+    "loc_xy_t0": 0.0020753174376044194,
+    "yaw_bin": 45,
+    "hover_err": 0.0034669421543149616,
+    "yaw_err": 0.004442176216400038,
+    "e_true": 0.679,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      0.0,
+      392.0
+     ],
+     "D2 (run)": [
+      0.0,
+      0.0,
+      0.0,
+      392.0
+     ],
+     "D2 Part 2 (old)": [
+      0.0,
+      0.0,
+      0.0,
+      392.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0,
+    "loc_err_t0": 0.0015,
+    "loc_err_mean": 0.01,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     -0.18,
+     0.18
+    ],
+    "steps": 104,
+    "seed": 20000035,
+    "loc_xy_t0": 0.0009656383172405677,
+    "yaw_bin": 135,
+    "hover_err": 0.005800680458483501,
+    "yaw_err": 0.1617733598814448,
+    "e_true": 0.613,
+    "counts": {
+     "D0": [
+      0.0,
+      4.0,
+      6.0,
+      406.0
+     ],
+     "D2 (run)": [
+      0.0,
+      0.0,
+      6.0,
+      410.0
+     ],
+     "D2 Part 2 (old)": [
+      0.0,
+      0.0,
+      6.0,
+      410.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0041,
+    "loc_err_t0": 0.0019,
+    "loc_err_mean": 0.0127,
+    "reach_dist": 0.4024,
+    "obj_xy": [
+     -0.18,
+     0.3599
+    ],
+    "steps": 84,
+    "seed": 20000036,
+    "loc_xy_t0": 0.0018357997775418893,
+    "yaw_bin": 0,
+    "hover_err": 0.0052449103463704395,
+    "yaw_err": null,
+    "e_true": 0.052,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      3.0,
+      333.0
+     ],
+     "D2 (run)": [
+      1.0,
+      3.0,
+      2.0,
+      330.0
+     ],
+     "D2 Part 2 (old)": [
+      1.0,
+      3.0,
+      2.0,
+      330.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 130,
+    "max_height": 0.1513,
+    "loc_err_t0": 0.0018,
+    "loc_err_mean": 0.0083,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     -0.18,
+     0.18
+    ],
+    "steps": 130,
+    "seed": 20000034,
+    "loc_xy_t0": 0.0009693905330642629,
+    "yaw_bin": 90,
+    "hover_err": 0.002675178315675095,
+    "yaw_err": 0.05698607132056696,
+    "e_true": 0.364,
+    "counts": {
+     "D0": [
+      247.0,
+      47.0,
+      9.0,
+      217.0
+     ],
+     "D2 (run)": [
+      251.0,
+      3.0,
+      5.0,
+      261.0
+     ],
+     "D2 Part 2 (old)": [
+      251.0,
+      3.0,
+      5.0,
+      261.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0109,
+    "loc_err_t0": 0.0056,
+    "loc_err_mean": 0.0102,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.18,
+     0.36
+    ],
+    "steps": 65,
+    "seed": 20000039,
+    "loc_xy_t0": 0.0055807651007112056,
+    "yaw_bin": 135,
+    "hover_err": 0.005124574745123872,
+    "yaw_err": null,
+    "e_true": 0.026,
+    "counts": {
+     "D0": [
+      9.0,
+      3.0,
+      11.0,
+      237.0
+     ],
+     "D2 (run)": [
+      15.0,
+      5.0,
+      5.0,
+      235.0
+     ],
+     "D2 Part 2 (old)": [
+      15.0,
+      5.0,
+      5.0,
+      235.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "inner",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 212,
+    "max_height": 0.1552,
+    "loc_err_t0": 0.0017,
+    "loc_err_mean": 0.0084,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     -0.18,
+     0.18
+    ],
+    "steps": 212,
+    "seed": 20000032,
+    "loc_xy_t0": 0.0009803217203848047,
+    "yaw_bin": 0,
+    "hover_err": 0.0024874666749978135,
+    "yaw_err": 0.0012865165876338237,
+    "e_true": 0.317,
+    "counts": {
+     "D0": [
+      189.0,
+      193.0,
+      99.0,
+      367.0
+     ],
+     "D2 (run)": [
+      193.0,
+      104.0,
+      95.0,
+      456.0
+     ],
+     "D2 Part 2 (old)": [
+      193.0,
+      104.0,
+      95.0,
+      456.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0141,
+    "loc_err_t0": 0.0031,
+    "loc_err_mean": 0.0128,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     -0.18,
+     -0.0
+    ],
+    "steps": 250,
+    "seed": 20000028,
+    "loc_xy_t0": 0.0031127797311825524,
+    "yaw_bin": 0,
+    "hover_err": 0.005832323888157185,
+    "yaw_err": null,
+    "e_true": 0.126,
+    "counts": {
+     "D0": [
+      80.0,
+      13.0,
+      38.0,
+      869.0
+     ],
+     "D2 (run)": [
+      96.0,
+      18.0,
+      22.0,
+      864.0
+     ],
+     "D2 Part 2 (old)": [
+      96.0,
+      18.0,
+      22.0,
+      864.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1559,
+    "loc_err_t0": 0.0031,
+    "loc_err_mean": 0.0156,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.18,
+     0.36
+    ],
+    "steps": 132,
+    "seed": 20000037,
+    "loc_xy_t0": 0.0030802576215918677,
+    "yaw_bin": 45,
+    "hover_err": 0.006714621161974763,
+    "yaw_err": null,
+    "e_true": 0.029,
+    "counts": {
+     "D0": [
+      119.0,
+      0.0,
+      52.0,
+      357.0
+     ],
+     "D2 (run)": [
+      166.0,
+      0.0,
+      5.0,
+      357.0
+     ],
+     "D2 Part 2 (old)": [
+      166.0,
+      0.0,
+      5.0,
+      357.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0076,
+    "loc_err_t0": 0.0029,
+    "loc_err_mean": 0.0131,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     -0.18,
+     0.0
+    ],
+    "steps": 250,
+    "seed": 20000030,
+    "loc_xy_t0": 0.0027677513099012762,
+    "yaw_bin": 90,
+    "hover_err": 0.005033989225731324,
+    "yaw_err": null,
+    "e_true": 0.123,
+    "counts": {
+     "D0": [
+      66.0,
+      10.0,
+      39.0,
+      885.0
+     ],
+     "D2 (run)": [
+      76.0,
+      17.0,
+      29.0,
+      878.0
+     ],
+     "D2 Part 2 (old)": [
+      76.0,
+      17.0,
+      29.0,
+      878.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "edge",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 142,
+    "max_height": 0.1541,
+    "loc_err_t0": 0.0037,
+    "loc_err_mean": 0.0149,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.18,
+     0.36
+    ],
+    "steps": 142,
+    "seed": 20000038,
+    "loc_xy_t0": 0.0037179435394009224,
+    "yaw_bin": 90,
+    "hover_err": 0.005419805586493455,
+    "yaw_err": null,
+    "e_true": 0.211,
+    "counts": {
+     "D0": [
+      126.0,
+      0.0,
+      53.0,
+      389.0
+     ],
+     "D2 (run)": [
+      159.0,
+      0.0,
+      20.0,
+      389.0
+     ],
+     "D2 Part 2 (old)": [
+      159.0,
+      0.0,
+      20.0,
+      389.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 134,
+    "max_height": 0.157,
+    "loc_err_t0": 0.0011,
+    "loc_err_mean": 0.0171,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     -0.0,
+     -0.36
+    ],
+    "steps": 134,
+    "seed": 20000040,
+    "loc_xy_t0": 4.035782092465433e-05,
+    "yaw_bin": 0,
+    "hover_err": 0.0032889004903937967,
+    "yaw_err": null,
+    "e_true": 0.189,
+    "counts": {
+     "D0": [
+      165.0,
+      0.0,
+      7.0,
+      364.0
+     ],
+     "D2 (run)": [
+      168.0,
+      0.0,
+      4.0,
+      364.0
+     ],
+     "D2 Part 2 (old)": [
+      168.0,
+      0.0,
+      4.0,
+      364.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0003,
+    "loc_err_t0": 0.0009,
+    "loc_err_mean": 0.0099,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.0,
+     -0.18
+    ],
+    "steps": 110,
+    "seed": 20000046,
+    "loc_xy_t0": 0.00044604714052650816,
+    "yaw_bin": 90,
+    "hover_err": 0.005550774022718361,
+    "yaw_err": 0.016189776030450773,
+    "e_true": 0.633,
+    "counts": {
+     "D0": [
+      0.0,
+      5.0,
+      4.0,
+      431.0
+     ],
+     "D2 (run)": [
+      0.0,
+      0.0,
+      4.0,
+      436.0
+     ],
+     "D2 Part 2 (old)": [
+      0.0,
+      0.0,
+      4.0,
+      436.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0254,
+    "loc_err_t0": 0.0024,
+    "loc_err_mean": 0.0101,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.0,
+     -0.36
+    ],
+    "steps": 141,
+    "seed": 20000041,
+    "loc_xy_t0": 0.0021623425952831043,
+    "yaw_bin": 45,
+    "hover_err": 0.00522818473488223,
+    "yaw_err": null,
+    "e_true": 0.308,
+    "counts": {
+     "D0": [
+      71.0,
+      11.0,
+      29.0,
+      453.0
+     ],
+     "D2 (run)": [
+      78.0,
+      19.0,
+      22.0,
+      445.0
+     ],
+     "D2 Part 2 (old)": [
+      78.0,
+      19.0,
+      22.0,
+      445.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 134,
+    "max_height": 0.1559,
+    "loc_err_t0": 0.0015,
+    "loc_err_mean": 0.0181,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     -0.0,
+     -0.36
+    ],
+    "steps": 134,
+    "seed": 20000042,
+    "loc_xy_t0": 1.9376383180898228e-05,
+    "yaw_bin": 90,
+    "hover_err": 0.004166237432237396,
+    "yaw_err": null,
+    "e_true": 0.159,
+    "counts": {
+     "D0": [
+      166.0,
+      0.0,
+      4.0,
+      366.0
+     ],
+     "D2 (run)": [
+      162.0,
+      5.0,
+      8.0,
+      361.0
+     ],
+     "D2 Part 2 (old)": [
+      162.0,
+      5.0,
+      8.0,
+      361.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 130,
+    "max_height": 0.1513,
+    "loc_err_t0": 0.0088,
+    "loc_err_mean": 0.0102,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.0,
+     -0.18
+    ],
+    "steps": 130,
+    "seed": 20000045,
+    "loc_xy_t0": 0.0053094888937223715,
+    "yaw_bin": 45,
+    "hover_err": 0.005795496748787349,
+    "yaw_err": 0.1177747687416642,
+    "e_true": 0.376,
+    "counts": {
+     "D0": [
+      127.0,
+      97.0,
+      75.0,
+      221.0
+     ],
+     "D2 (run)": [
+      155.0,
+      58.0,
+      47.0,
+      260.0
+     ],
+     "D2 Part 2 (old)": [
+      155.0,
+      58.0,
+      47.0,
+      260.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1509,
+    "loc_err_t0": 0.0118,
+    "loc_err_mean": 0.0142,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     -0.0,
+     -0.18
+    ],
+    "steps": 129,
+    "seed": 20000047,
+    "loc_xy_t0": 0.007814709480085549,
+    "yaw_bin": 135,
+    "hover_err": 0.00572721440111155,
+    "yaw_err": 0.008004202367048515,
+    "e_true": 0.341,
+    "counts": {
+     "D0": [
+      134.0,
+      80.0,
+      105.0,
+      197.0
+     ],
+     "D2 (run)": [
+      219.0,
+      25.0,
+      20.0,
+      252.0
+     ],
+     "D2 Part 2 (old)": [
+      219.0,
+      25.0,
+      20.0,
+      252.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "inner",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1573,
+    "loc_err_t0": 0.004,
+    "loc_err_mean": 0.0141,
+    "reach_dist": 0.0,
+    "obj_xy": [
+     0.0,
+     0.0
+    ],
+    "steps": 129,
+    "seed": 20000048,
+    "loc_xy_t0": 0.003944212447116342,
+    "yaw_bin": 0,
+    "hover_err": 0.004592912434637331,
+    "yaw_err": null,
+    "e_true": 0.023,
+    "counts": {
+     "D0": [
+      135.0,
+      0.0,
+      34.0,
+      347.0
+     ],
+     "D2 (run)": [
+      148.0,
+      0.0,
+      21.0,
+      347.0
+     ],
+     "D2 Part 2 (old)": [
+      148.0,
+      0.0,
+      21.0,
+      347.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "inner",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 187,
+    "max_height": 0.1641,
+    "loc_err_t0": 0.0037,
+    "loc_err_mean": 0.0172,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.0,
+     -0.18
+    ],
+    "steps": 187,
+    "seed": 20000044,
+    "loc_xy_t0": 0.0035922204819432138,
+    "yaw_bin": 0,
+    "hover_err": 0.005916154806625882,
+    "yaw_err": 0.24755162042685325,
+    "e_true": 0.631,
+    "counts": {
+     "D0": [
+      87.0,
+      84.0,
+      185.0,
+      392.0
+     ],
+     "D2 (run)": [
+      183.0,
+      14.0,
+      89.0,
+      462.0
+     ],
+     "D2 Part 2 (old)": [
+      183.0,
+      14.0,
+      89.0,
+      462.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 128,
+    "max_height": 0.159,
+    "loc_err_t0": 0.0258,
+    "loc_err_mean": 0.0239,
+    "reach_dist": 0.0,
+    "obj_xy": [
+     0.0,
+     0.0
+    ],
+    "steps": 128,
+    "seed": 20000050,
+    "loc_xy_t0": 0.004422586136017936,
+    "yaw_bin": 90,
+    "hover_err": 0.009692976192007312,
+    "yaw_err": null,
+    "e_true": 0.028,
+    "counts": {
+     "D0": [
+      110.0,
+      0.0,
+      81.0,
+      321.0
+     ],
+     "D2 (run)": [
+      178.0,
+      5.0,
+      13.0,
+      316.0
+     ],
+     "D2 Part 2 (old)": [
+      178.0,
+      5.0,
+      13.0,
+      316.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "inner",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.159,
+    "loc_err_t0": 0.0216,
+    "loc_err_mean": 0.0195,
+    "reach_dist": 0.0,
+    "obj_xy": [
+     0.0,
+     0.0
+    ],
+    "steps": 129,
+    "seed": 20000049,
+    "loc_xy_t0": 0.004544694497377264,
+    "yaw_bin": 45,
+    "hover_err": 0.008468039579091362,
+    "yaw_err": 3.582798057134188,
+    "e_true": 0.181,
+    "counts": {
+     "D0": [
+      150.0,
+      0.0,
+      27.0,
+      339.0
+     ],
+     "D2 (run)": [
+      145.0,
+      4.0,
+      32.0,
+      335.0
+     ],
+     "D2 Part 2 (old)": [
+      145.0,
+      4.0,
+      32.0,
+      335.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0013,
+    "loc_err_t0": 0.0022,
+    "loc_err_mean": 0.0102,
+    "reach_dist": 0.0,
+    "obj_xy": [
+     0.0,
+     -0.0
+    ],
+    "steps": 144,
+    "seed": 20000051,
+    "loc_xy_t0": 0.00220417533253146,
+    "yaw_bin": 135,
+    "hover_err": 0.004876142649650851,
+    "yaw_err": 2.796210619095177,
+    "e_true": 0.243,
+    "counts": {
+     "D0": [
+      20.0,
+      8.0,
+      58.0,
+      490.0
+     ],
+     "D2 (run)": [
+      38.0,
+      7.0,
+      40.0,
+      491.0
+     ],
+     "D2 Part 2 (old)": [
+      38.0,
+      7.0,
+      40.0,
+      491.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1529,
+    "loc_err_t0": 0.0178,
+    "loc_err_mean": 0.0138,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     -0.0,
+     0.18
+    ],
+    "steps": 129,
+    "seed": 20000052,
+    "loc_xy_t0": 0.002728919986801258,
+    "yaw_bin": 0,
+    "hover_err": 0.003979833864074174,
+    "yaw_err": null,
+    "e_true": 0.138,
+    "counts": {
+     "D0": [
+      165.0,
+      1.0,
+      2.0,
+      348.0
+     ],
+     "D2 (run)": [
+      164.0,
+      7.0,
+      3.0,
+      342.0
+     ],
+     "D2 Part 2 (old)": [
+      164.0,
+      7.0,
+      3.0,
+      342.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0162,
+    "loc_err_t0": 0.0016,
+    "loc_err_mean": 0.0142,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.0,
+     -0.36
+    ],
+    "steps": 250,
+    "seed": 20000043,
+    "loc_xy_t0": 0.0010514641745423792,
+    "yaw_bin": 135,
+    "hover_err": 0.004864393763445784,
+    "yaw_err": null,
+    "e_true": 0.122,
+    "counts": {
+     "D0": [
+      60.0,
+      12.0,
+      42.0,
+      886.0
+     ],
+     "D2 (run)": [
+      78.0,
+      17.0,
+      24.0,
+      881.0
+     ],
+     "D2 Part 2 (old)": [
+      78.0,
+      17.0,
+      24.0,
+      881.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 130,
+    "max_height": 0.1541,
+    "loc_err_t0": 0.0198,
+    "loc_err_mean": 0.0132,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     -0.0,
+     0.18
+    ],
+    "steps": 130,
+    "seed": 20000054,
+    "loc_xy_t0": 0.003547304797434898,
+    "yaw_bin": 90,
+    "hover_err": 0.00396649891659698,
+    "yaw_err": null,
+    "e_true": 0.139,
+    "counts": {
+     "D0": [
+      164.0,
+      2.0,
+      3.0,
+      351.0
+     ],
+     "D2 (run)": [
+      162.0,
+      4.0,
+      5.0,
+      349.0
+     ],
+     "D2 Part 2 (old)": [
+      162.0,
+      4.0,
+      5.0,
+      349.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0001,
+    "loc_err_t0": 0.0024,
+    "loc_err_mean": 0.0079,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.0,
+     0.36
+    ],
+    "steps": 95,
+    "seed": 20000056,
+    "loc_xy_t0": 0.002348317602382699,
+    "yaw_bin": 0,
+    "hover_err": 0.003698193719033532,
+    "yaw_err": 0.6005825068797955,
+    "e_true": 0.643,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      1.0,
+      379.0
+     ],
+     "D2 (run)": [
+      0.0,
+      0.0,
+      1.0,
+      379.0
+     ],
+     "D2 Part 2 (old)": [
+      0.0,
+      0.0,
+      1.0,
+      379.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0001,
+    "loc_err_t0": 0.0028,
+    "loc_err_mean": 0.0088,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.0,
+     0.36
+    ],
+    "steps": 76,
+    "seed": 20000058,
+    "loc_xy_t0": 0.002784057241686507,
+    "yaw_bin": 90,
+    "hover_err": 0.004523864948545999,
+    "yaw_err": 1.2531039534810366,
+    "e_true": 0.636,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      4.0,
+      300.0
+     ],
+     "D2 (run)": [
+      0.0,
+      0.0,
+      4.0,
+      300.0
+     ],
+     "D2 Part 2 (old)": [
+      0.0,
+      0.0,
+      4.0,
+      300.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0002,
+    "loc_err_t0": 0.0032,
+    "loc_err_mean": 0.0131,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.1801,
+     -0.3599
+    ],
+    "steps": 85,
+    "seed": 20000062,
+    "loc_xy_t0": 0.003190674529101582,
+    "yaw_bin": 90,
+    "hover_err": 0.0051915957810295165,
+    "yaw_err": null,
+    "e_true": 0.127,
+    "counts": {
+     "D0": [
+      14.0,
+      5.0,
+      20.0,
+      301.0
+     ],
+     "D2 (run)": [
+      11.0,
+      7.0,
+      23.0,
+      299.0
+     ],
+     "D2 Part 2 (old)": [
+      11.0,
+      7.0,
+      23.0,
+      299.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0076,
+    "loc_err_t0": 0.0014,
+    "loc_err_mean": 0.0122,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.0,
+     0.18
+    ],
+    "steps": 250,
+    "seed": 20000053,
+    "loc_xy_t0": 0.0006398064787063868,
+    "yaw_bin": 45,
+    "hover_err": 0.004395271719734533,
+    "yaw_err": null,
+    "e_true": 0.125,
+    "counts": {
+     "D0": [
+      67.0,
+      11.0,
+      26.0,
+      896.0
+     ],
+     "D2 (run)": [
+      77.0,
+      15.0,
+      16.0,
+      892.0
+     ],
+     "D2 Part 2 (old)": [
+      77.0,
+      15.0,
+      16.0,
+      892.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1567,
+    "loc_err_t0": 0.0009,
+    "loc_err_mean": 0.0136,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.18,
+     -0.36
+    ],
+    "steps": 133,
+    "seed": 20000061,
+    "loc_xy_t0": 0.0008587420504664226,
+    "yaw_bin": 45,
+    "hover_err": 0.006243681300646845,
+    "yaw_err": null,
+    "e_true": 0.027,
+    "counts": {
+     "D0": [
+      144.0,
+      0.0,
+      28.0,
+      360.0
+     ],
+     "D2 (run)": [
+      167.0,
+      0.0,
+      5.0,
+      360.0
+     ],
+     "D2 Part 2 (old)": [
+      167.0,
+      0.0,
+      5.0,
+      360.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "edge",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1595,
+    "loc_err_t0": 0.0037,
+    "loc_err_mean": 0.0119,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.18,
+     -0.36
+    ],
+    "steps": 132,
+    "seed": 20000063,
+    "loc_xy_t0": 0.003587533259126876,
+    "yaw_bin": 135,
+    "hover_err": 0.004005159888148049,
+    "yaw_err": null,
+    "e_true": 0.026,
+    "counts": {
+     "D0": [
+      113.0,
+      0.0,
+      50.0,
+      365.0
+     ],
+     "D2 (run)": [
+      141.0,
+      0.0,
+      22.0,
+      365.0
+     ],
+     "D2 Part 2 (old)": [
+      141.0,
+      0.0,
+      22.0,
+      365.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "pushed",
+    "steps_to_success": null,
+    "max_height": 0.0062,
+    "loc_err_t0": 0.0025,
+    "loc_err_mean": 0.0104,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.0,
+     0.18
+    ],
+    "steps": 250,
+    "seed": 20000055,
+    "loc_xy_t0": 0.0023533088823974703,
+    "yaw_bin": 135,
+    "hover_err": 0.002955538012600092,
+    "yaw_err": null,
+    "e_true": 0.125,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      30.0,
+      970.0
+     ],
+     "D2 (run)": [
+      20.0,
+      10.0,
+      10.0,
+      960.0
+     ],
+     "D2 Part 2 (old)": [
+      20.0,
+      10.0,
+      10.0,
+      960.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 210,
+    "max_height": 0.1593,
+    "loc_err_t0": 0.0031,
+    "loc_err_mean": 0.018,
+    "reach_dist": 0.4024,
+    "obj_xy": [
+     0.1801,
+     -0.3598
+    ],
+    "steps": 210,
+    "seed": 20000060,
+    "loc_xy_t0": 0.0030768424015587327,
+    "yaw_bin": 0,
+    "hover_err": 0.00814794435729375,
+    "yaw_err": null,
+    "e_true": 0.103,
+    "counts": {
+     "D0": [
+      149.0,
+      6.0,
+      76.0,
+      609.0
+     ],
+     "D2 (run)": [
+      188.0,
+      10.0,
+      37.0,
+      605.0
+     ],
+     "D2 Part 2 (old)": [
+      188.0,
+      10.0,
+      37.0,
+      605.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "edge",
+    "success": false,
+    "cv_success": true,
+    "category": "dropped",
+    "steps_to_success": null,
+    "max_height": 0.1521,
+    "loc_err_t0": 0.0103,
+    "loc_err_mean": 0.0103,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.0,
+     0.36
+    ],
+    "steps": 250,
+    "seed": 20000057,
+    "loc_xy_t0": 0.010106121538835252,
+    "yaw_bin": 45,
+    "hover_err": 0.004899954229022909,
+    "yaw_err": 0.08573619339424227,
+    "e_true": 0.33,
+    "counts": {
+     "D0": [
+      188.0,
+      238.0,
+      55.0,
+      519.0
+     ],
+     "D2 (run)": [
+      194.0,
+      179.0,
+      49.0,
+      578.0
+     ],
+     "D2 Part 2 (old)": [
+      194.0,
+      179.0,
+      49.0,
+      578.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "edge",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 240,
+    "max_height": 0.158,
+    "loc_err_t0": 0.0021,
+    "loc_err_mean": 0.0108,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.0,
+     0.36
+    ],
+    "steps": 240,
+    "seed": 20000059,
+    "loc_xy_t0": 0.0006788428929112683,
+    "yaw_bin": 135,
+    "hover_err": 0.0033211625560124656,
+    "yaw_err": 0.25956657599908695,
+    "e_true": 0.287,
+    "counts": {
+     "D0": [
+      177.0,
+      22.0,
+      86.0,
+      675.0
+     ],
+     "D2 (run)": [
+      219.0,
+      4.0,
+      44.0,
+      693.0
+     ],
+     "D2 Part 2 (old)": [
+      219.0,
+      4.0,
+      44.0,
+      693.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 130,
+    "max_height": 0.1539,
+    "loc_err_t0": 0.0024,
+    "loc_err_mean": 0.0124,
+    "reach_dist": 0.2545,
+    "obj_xy": [
+     0.18,
+     -0.18
+    ],
+    "steps": 130,
+    "seed": 20000065,
+    "loc_xy_t0": 0.0015629145264790937,
+    "yaw_bin": 45,
+    "hover_err": 0.003404783468037245,
+    "yaw_err": null,
+    "e_true": 0.179,
+    "counts": {
+     "D0": [
+      163.0,
+      42.0,
+      3.0,
+      312.0
+     ],
+     "D2 (run)": [
+      161.0,
+      2.0,
+      5.0,
+      352.0
+     ],
+     "D2 Part 2 (old)": [
+      161.0,
+      2.0,
+      5.0,
+      352.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0005,
+    "loc_err_t0": 0.0012,
+    "loc_err_mean": 0.009,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.18,
+     -0.0
+    ],
+    "steps": 99,
+    "seed": 20000069,
+    "loc_xy_t0": 0.0007350197059507567,
+    "yaw_bin": 45,
+    "hover_err": 0.003927371703176165,
+    "yaw_err": 1.2383424698502983,
+    "e_true": 0.638,
+    "counts": {
+     "D0": [
+      0.0,
+      4.0,
+      2.0,
+      390.0
+     ],
+     "D2 (run)": [
+      0.0,
+      0.0,
+      2.0,
+      394.0
+     ],
+     "D2 Part 2 (old)": [
+      0.0,
+      0.0,
+      2.0,
+      394.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1512,
+    "loc_err_t0": 0.002,
+    "loc_err_mean": 0.021,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     0.18,
+     -0.18
+    ],
+    "steps": 129,
+    "seed": 20000067,
+    "loc_xy_t0": 0.0010893951308012606,
+    "yaw_bin": 135,
+    "hover_err": 0.004728749749975602,
+    "yaw_err": null,
+    "e_true": 0.12,
+    "counts": {
+     "D0": [
+      166.0,
+      2.0,
+      6.0,
+      342.0
+     ],
+     "D2 (run)": [
+      170.0,
+      10.0,
+      2.0,
+      334.0
+     ],
+     "D2 Part 2 (old)": [
+      170.0,
+      10.0,
+      2.0,
+      334.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0008,
+    "loc_err_t0": 0.0058,
+    "loc_err_mean": 0.0082,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.18,
+     0.0
+    ],
+    "steps": 102,
+    "seed": 20000071,
+    "loc_xy_t0": 0.005760923235081187,
+    "yaw_bin": 135,
+    "hover_err": 0.004822641750055894,
+    "yaw_err": 0.0372747826453317,
+    "e_true": 0.633,
+    "counts": {
+     "D0": [
+      0.0,
+      3.0,
+      3.0,
+      402.0
+     ],
+     "D2 (run)": [
+      0.0,
+      13.0,
+      3.0,
+      392.0
+     ],
+     "D2 Part 2 (old)": [
+      0.0,
+      13.0,
+      3.0,
+      392.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.161,
+    "loc_err_t0": 0.0022,
+    "loc_err_mean": 0.0089,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.18,
+     -0.0
+    ],
+    "steps": 133,
+    "seed": 20000068,
+    "loc_xy_t0": 0.0001009120216602502,
+    "yaw_bin": 0,
+    "hover_err": 0.002069991490061774,
+    "yaw_err": 0.5715655014230407,
+    "e_true": 0.285,
+    "counts": {
+     "D0": [
+      161.0,
+      10.0,
+      4.0,
+      357.0
+     ],
+     "D2 (run)": [
+      161.0,
+      0.0,
+      4.0,
+      367.0
+     ],
+     "D2 Part 2 (old)": [
+      161.0,
+      0.0,
+      4.0,
+      367.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 130,
+    "max_height": 0.1436,
+    "loc_err_t0": 0.0041,
+    "loc_err_mean": 0.0165,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.18,
+     -0.0
+    ],
+    "steps": 130,
+    "seed": 20000070,
+    "loc_xy_t0": 0.0038277560137567135,
+    "yaw_bin": 90,
+    "hover_err": 0.0031253620665650486,
+    "yaw_err": 0.043225902270287546,
+    "e_true": 0.366,
+    "counts": {
+     "D0": [
+      96.0,
+      68.0,
+      171.0,
+      185.0
+     ],
+     "D2 (run)": [
+      259.0,
+      0.0,
+      8.0,
+      253.0
+     ],
+     "D2 Part 2 (old)": [
+      259.0,
+      0.0,
+      8.0,
+      253.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 135,
+    "max_height": 0.1803,
+    "loc_err_t0": 0.0004,
+    "loc_err_mean": 0.0197,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     0.18,
+     0.18
+    ],
+    "steps": 135,
+    "seed": 20000072,
+    "loc_xy_t0": 0.0003517275143996072,
+    "yaw_bin": 0,
+    "hover_err": 0.006573708968317713,
+    "yaw_err": null,
+    "e_true": 0.322,
+    "counts": {
+     "D0": [
+      152.0,
+      0.0,
+      22.0,
+      366.0
+     ],
+     "D2 (run)": [
+      164.0,
+      0.0,
+      10.0,
+      366.0
+     ],
+     "D2 Part 2 (old)": [
+      164.0,
+      0.0,
+      10.0,
+      366.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0184,
+    "loc_err_t0": 0.0024,
+    "loc_err_mean": 0.008,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     0.18,
+     -0.18
+    ],
+    "steps": 250,
+    "seed": 20000064,
+    "loc_xy_t0": 0.002136937005151786,
+    "yaw_bin": 0,
+    "hover_err": 0.0035549581943480077,
+    "yaw_err": null,
+    "e_true": 0.125,
+    "counts": {
+     "D0": [
+      25.0,
+      3.0,
+      24.0,
+      948.0
+     ],
+     "D2 (run)": [
+      39.0,
+      8.0,
+      10.0,
+      943.0
+     ],
+     "D2 Part 2 (old)": [
+      39.0,
+      8.0,
+      10.0,
+      943.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 128,
+    "max_height": 0.158,
+    "loc_err_t0": 0.0007,
+    "loc_err_mean": 0.0251,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     0.18,
+     0.18
+    ],
+    "steps": 128,
+    "seed": 20000073,
+    "loc_xy_t0": 0.0006362286363487175,
+    "yaw_bin": 45,
+    "hover_err": 0.0077555368381830485,
+    "yaw_err": null,
+    "e_true": 0.034,
+    "counts": {
+     "D0": [
+      104.0,
+      0.0,
+      81.0,
+      327.0
+     ],
+     "D2 (run)": [
+      171.0,
+      3.0,
+      14.0,
+      324.0
+     ],
+     "D2 Part 2 (old)": [
+      171.0,
+      3.0,
+      14.0,
+      324.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "inner",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1595,
+    "loc_err_t0": 0.004,
+    "loc_err_mean": 0.0115,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     0.18,
+     0.18
+    ],
+    "steps": 129,
+    "seed": 20000075,
+    "loc_xy_t0": 0.003934158413099111,
+    "yaw_bin": 135,
+    "hover_err": 0.0036945556875534902,
+    "yaw_err": null,
+    "e_true": 0.026,
+    "counts": {
+     "D0": [
+      115.0,
+      0.0,
+      50.0,
+      351.0
+     ],
+     "D2 (run)": [
+      136.0,
+      0.0,
+      29.0,
+      351.0
+     ],
+     "D2 Part 2 (old)": [
+      136.0,
+      0.0,
+      29.0,
+      351.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1585,
+    "loc_err_t0": 0.0043,
+    "loc_err_mean": 0.0143,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     0.18,
+     0.18
+    ],
+    "steps": 129,
+    "seed": 20000074,
+    "loc_xy_t0": 0.004296782908927288,
+    "yaw_bin": 90,
+    "hover_err": 0.005626356051433578,
+    "yaw_err": null,
+    "e_true": 0.273,
+    "counts": {
+     "D0": [
+      146.0,
+      0.0,
+      33.0,
+      337.0
+     ],
+     "D2 (run)": [
+      167.0,
+      0.0,
+      12.0,
+      337.0
+     ],
+     "D2 Part 2 (old)": [
+      167.0,
+      0.0,
+      12.0,
+      337.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0094,
+    "loc_err_t0": 0.0031,
+    "loc_err_mean": 0.0138,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     0.18,
+     -0.18
+    ],
+    "steps": 250,
+    "seed": 20000066,
+    "loc_xy_t0": 0.0027789288064514407,
+    "yaw_bin": 90,
+    "hover_err": 0.00582086765864063,
+    "yaw_err": null,
+    "e_true": 0.128,
+    "counts": {
+     "D0": [
+      51.0,
+      11.0,
+      56.0,
+      882.0
+     ],
+     "D2 (run)": [
+      78.0,
+      15.0,
+      29.0,
+      878.0
+     ],
+     "D2 Part 2 (old)": [
+      78.0,
+      15.0,
+      29.0,
+      878.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1541,
+    "loc_err_t0": 0.0086,
+    "loc_err_mean": 0.0107,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.18,
+     0.36
+    ],
+    "steps": 133,
+    "seed": 20000077,
+    "loc_xy_t0": 0.0060513728355778154,
+    "yaw_bin": 45,
+    "hover_err": 0.0037338834350906696,
+    "yaw_err": null,
+    "e_true": 0.195,
+    "counts": {
+     "D0": [
+      163.0,
+      74.0,
+      3.0,
+      292.0
+     ],
+     "D2 (run)": [
+      161.0,
+      0.0,
+      5.0,
+      366.0
+     ],
+     "D2 Part 2 (old)": [
+      161.0,
+      0.0,
+      5.0,
+      366.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "corner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0003,
+    "loc_err_t0": 0.0033,
+    "loc_err_mean": 0.0105,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     0.36,
+     -0.36
+    ],
+    "steps": 113,
+    "seed": 20000080,
+    "loc_xy_t0": 0.0032157380796144605,
+    "yaw_bin": 0,
+    "hover_err": 0.005481665477271696,
+    "yaw_err": 0.0,
+    "e_true": 0.635,
+    "counts": {
+     "D0": [
+      1.0,
+      4.0,
+      4.0,
+      443.0
+     ],
+     "D2 (run)": [
+      1.0,
+      6.0,
+      4.0,
+      441.0
+     ],
+     "D2 Part 2 (old)": [
+      1.0,
+      6.0,
+      4.0,
+      441.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "corner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0006,
+    "loc_err_t0": 0.0027,
+    "loc_err_mean": 0.0084,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     0.36,
+     -0.36
+    ],
+    "steps": 116,
+    "seed": 20000082,
+    "loc_xy_t0": 0.002645559166781193,
+    "yaw_bin": 90,
+    "hover_err": 0.00390820731196444,
+    "yaw_err": 1.1370096363232298,
+    "e_true": 0.627,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      4.0,
+      460.0
+     ],
+     "D2 (run)": [
+      0.0,
+      9.0,
+      4.0,
+      451.0
+     ],
+     "D2 Part 2 (old)": [
+      0.0,
+      9.0,
+      4.0,
+      451.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 134,
+    "max_height": 0.1453,
+    "loc_err_t0": 0.0022,
+    "loc_err_mean": 0.0169,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     0.36,
+     -0.36
+    ],
+    "steps": 134,
+    "seed": 20000081,
+    "loc_xy_t0": 0.0011683975213667476,
+    "yaw_bin": 45,
+    "hover_err": 0.004929337568889546,
+    "yaw_err": 25.963539807719073,
+    "e_true": 0.282,
+    "counts": {
+     "D0": [
+      144.0,
+      8.0,
+      15.0,
+      369.0
+     ],
+     "D2 (run)": [
+      157.0,
+      37.0,
+      2.0,
+      340.0
+     ],
+     "D2 Part 2 (old)": [
+      157.0,
+      37.0,
+      2.0,
+      340.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 139,
+    "max_height": 0.1503,
+    "loc_err_t0": 0.002,
+    "loc_err_mean": 0.0126,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     0.36,
+     -0.36
+    ],
+    "steps": 139,
+    "seed": 20000083,
+    "loc_xy_t0": 0.001428751644661538,
+    "yaw_bin": 135,
+    "hover_err": 0.006096092486356134,
+    "yaw_err": 0.1208248089904123,
+    "e_true": 0.42,
+    "counts": {
+     "D0": [
+      120.0,
+      103.0,
+      99.0,
+      234.0
+     ],
+     "D2 (run)": [
+      211.0,
+      41.0,
+      8.0,
+      296.0
+     ],
+     "D2 Part 2 (old)": [
+      211.0,
+      41.0,
+      8.0,
+      296.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1588,
+    "loc_err_t0": 0.0019,
+    "loc_err_mean": 0.0224,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.36,
+     -0.18
+    ],
+    "steps": 132,
+    "seed": 20000084,
+    "loc_xy_t0": 0.0018591516238732277,
+    "yaw_bin": 0,
+    "hover_err": 0.007381604368559808,
+    "yaw_err": null,
+    "e_true": 0.032,
+    "counts": {
+     "D0": [
+      103.0,
+      0.0,
+      80.0,
+      345.0
+     ],
+     "D2 (run)": [
+      172.0,
+      3.0,
+      11.0,
+      342.0
+     ],
+     "D2 Part 2 (old)": [
+      172.0,
+      3.0,
+      11.0,
+      342.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "never_reached",
+    "steps_to_success": null,
+    "max_height": 0.0057,
+    "loc_err_t0": 0.0029,
+    "loc_err_mean": 0.0093,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.18,
+     0.36
+    ],
+    "steps": 250,
+    "seed": 20000076,
+    "loc_xy_t0": 0.0024160628218589902,
+    "yaw_bin": 0,
+    "hover_err": 0.002906726385904448,
+    "yaw_err": null,
+    "e_true": 0.127,
+    "counts": {
+     "D0": [
+      0.0,
+      3.0,
+      15.0,
+      982.0
+     ],
+     "D2 (run)": [
+      10.0,
+      24.0,
+      5.0,
+      961.0
+     ],
+     "D2 Part 2 (old)": [
+      10.0,
+      24.0,
+      5.0,
+      961.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "dropped",
+    "steps_to_success": null,
+    "max_height": 0.1511,
+    "loc_err_t0": 0.0113,
+    "loc_err_mean": 0.0116,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.18,
+     0.36
+    ],
+    "steps": 250,
+    "seed": 20000079,
+    "loc_xy_t0": 0.004967978816871014,
+    "yaw_bin": 135,
+    "hover_err": 0.0029571311677740178,
+    "yaw_err": null,
+    "e_true": 0.191,
+    "counts": {
+     "D0": [
+      61.0,
+      306.0,
+      6.0,
+      627.0
+     ],
+     "D2 (run)": [
+      60.0,
+      154.0,
+      7.0,
+      779.0
+     ],
+     "D2 Part 2 (old)": [
+      60.0,
+      154.0,
+      7.0,
+      779.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 138,
+    "max_height": 0.1757,
+    "loc_err_t0": 0.0029,
+    "loc_err_mean": 0.02,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.36,
+     -0.18
+    ],
+    "steps": 138,
+    "seed": 20000085,
+    "loc_xy_t0": 0.0028964221603505107,
+    "yaw_bin": 45,
+    "hover_err": 0.0060828953302860455,
+    "yaw_err": 8.590188967521483,
+    "e_true": 0.343,
+    "counts": {
+     "D0": [
+      116.0,
+      0.0,
+      58.0,
+      378.0
+     ],
+     "D2 (run)": [
+      166.0,
+      0.0,
+      8.0,
+      378.0
+     ],
+     "D2 Part 2 (old)": [
+      166.0,
+      0.0,
+      8.0,
+      378.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "edge",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 142,
+    "max_height": 0.1586,
+    "loc_err_t0": 0.0023,
+    "loc_err_mean": 0.0155,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.36,
+     -0.18
+    ],
+    "steps": 142,
+    "seed": 20000086,
+    "loc_xy_t0": 0.002175418815050224,
+    "yaw_bin": 90,
+    "hover_err": 0.006322468994984486,
+    "yaw_err": null,
+    "e_true": 0.027,
+    "counts": {
+     "D0": [
+      87.0,
+      0.0,
+      81.0,
+      400.0
+     ],
+     "D2 (run)": [
+      148.0,
+      0.0,
+      20.0,
+      400.0
+     ],
+     "D2 Part 2 (old)": [
+      148.0,
+      0.0,
+      20.0,
+      400.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0035,
+    "loc_err_t0": 0.002,
+    "loc_err_mean": 0.012,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.18,
+     0.36
+    ],
+    "steps": 250,
+    "seed": 20000078,
+    "loc_xy_t0": 0.0015566967747738104,
+    "yaw_bin": 90,
+    "hover_err": 0.00418983189593203,
+    "yaw_err": null,
+    "e_true": 0.125,
+    "counts": {
+     "D0": [
+      35.0,
+      4.0,
+      29.0,
+      932.0
+     ],
+     "D2 (run)": [
+      40.0,
+      9.0,
+      24.0,
+      927.0
+     ],
+     "D2 Part 2 (old)": [
+      40.0,
+      9.0,
+      24.0,
+      927.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0001,
+    "loc_err_t0": 0.005,
+    "loc_err_mean": 0.0088,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.36,
+     0.18
+    ],
+    "steps": 97,
+    "seed": 20000094,
+    "loc_xy_t0": 0.004946364787621296,
+    "yaw_bin": 90,
+    "hover_err": 0.0049681948364204455,
+    "yaw_err": 0.0,
+    "e_true": 0.622,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      4.0,
+      384.0
+     ],
+     "D2 (run)": [
+      0.0,
+      0.0,
+      4.0,
+      384.0
+     ],
+     "D2 Part 2 (old)": [
+      0.0,
+      0.0,
+      4.0,
+      384.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.022,
+    "loc_err_t0": 0.0029,
+    "loc_err_mean": 0.0111,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.36,
+     0.18
+    ],
+    "steps": 150,
+    "seed": 20000092,
+    "loc_xy_t0": 0.0026804965124640244,
+    "yaw_bin": 0,
+    "hover_err": 0.006188609749615798,
+    "yaw_err": 0.15887364401656057,
+    "e_true": 0.622,
+    "counts": {
+     "D0": [
+      18.0,
+      3.0,
+      33.0,
+      546.0
+     ],
+     "D2 (run)": [
+      28.0,
+      4.0,
+      23.0,
+      545.0
+     ],
+     "D2 Part 2 (old)": [
+      28.0,
+      4.0,
+      23.0,
+      545.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1531,
+    "loc_err_t0": 0.0025,
+    "loc_err_mean": 0.0109,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.36,
+     0.18
+    ],
+    "steps": 133,
+    "seed": 20000093,
+    "loc_xy_t0": 0.0022191325386975848,
+    "yaw_bin": 45,
+    "hover_err": 0.005421885496849798,
+    "yaw_err": 0.3881647976358062,
+    "e_true": 0.38,
+    "counts": {
+     "D0": [
+      117.0,
+      47.0,
+      95.0,
+      273.0
+     ],
+     "D2 (run)": [
+      155.0,
+      47.0,
+      57.0,
+      273.0
+     ],
+     "D2 Part 2 (old)": [
+      155.0,
+      47.0,
+      57.0,
+      273.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "dropped",
+    "steps_to_success": null,
+    "max_height": 0.1578,
+    "loc_err_t0": 0.004,
+    "loc_err_mean": 0.0128,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.36,
+     -0.18
+    ],
+    "steps": 250,
+    "seed": 20000087,
+    "loc_xy_t0": 0.003971391944696869,
+    "yaw_bin": 135,
+    "hover_err": 0.0052312746332186496,
+    "yaw_err": null,
+    "e_true": 0.25,
+    "counts": {
+     "D0": [
+      187.0,
+      6.0,
+      142.0,
+      665.0
+     ],
+     "D2 (run)": [
+      311.0,
+      56.0,
+      18.0,
+      615.0
+     ],
+     "D2 Part 2 (old)": [
+      311.0,
+      56.0,
+      18.0,
+      615.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "edge",
+    "success": false,
+    "cv_success": true,
+    "category": "dropped",
+    "steps_to_success": null,
+    "max_height": 0.1557,
+    "loc_err_t0": 0.0022,
+    "loc_err_mean": 0.019,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.36,
+     -0.0
+    ],
+    "steps": 250,
+    "seed": 20000088,
+    "loc_xy_t0": 0.00017158346899703324,
+    "yaw_bin": 0,
+    "hover_err": 0.0031592190422566994,
+    "yaw_err": null,
+    "e_true": 0.225,
+    "counts": {
+     "D0": [
+      160.0,
+      64.0,
+      4.0,
+      772.0
+     ],
+     "D2 (run)": [
+      159.0,
+      51.0,
+      5.0,
+      785.0
+     ],
+     "D2 Part 2 (old)": [
+      159.0,
+      51.0,
+      5.0,
+      785.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "dropped",
+    "steps_to_success": null,
+    "max_height": 0.1527,
+    "loc_err_t0": 0.0014,
+    "loc_err_mean": 0.0205,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.36,
+     -0.0
+    ],
+    "steps": 250,
+    "seed": 20000090,
+    "loc_xy_t0": 0.0002438227455161735,
+    "yaw_bin": 90,
+    "hover_err": 0.0034650928364356333,
+    "yaw_err": null,
+    "e_true": 0.084,
+    "counts": {
+     "D0": [
+      17.0,
+      57.0,
+      4.0,
+      922.0
+     ],
+     "D2 (run)": [
+      17.0,
+      25.0,
+      4.0,
+      954.0
+     ],
+     "D2 Part 2 (old)": [
+      17.0,
+      25.0,
+      4.0,
+      954.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "pushed",
+    "steps_to_success": null,
+    "max_height": 0.0047,
+    "loc_err_t0": 0.0018,
+    "loc_err_mean": 0.0121,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.36,
+     -0.0
+    ],
+    "steps": 250,
+    "seed": 20000089,
+    "loc_xy_t0": 0.0009235503941634296,
+    "yaw_bin": 45,
+    "hover_err": 0.002347194424773413,
+    "yaw_err": null,
+    "e_true": 0.127,
+    "counts": {
+     "D0": [
+      3.0,
+      0.0,
+      40.0,
+      957.0
+     ],
+     "D2 (run)": [
+      33.0,
+      3.0,
+      10.0,
+      954.0
+     ],
+     "D2 Part 2 (old)": [
+      33.0,
+      3.0,
+      10.0,
+      954.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "corner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0061,
+    "loc_err_t0": 0.0027,
+    "loc_err_mean": 0.0144,
+    "reach_dist": 0.5093,
+    "obj_xy": [
+     0.3601,
+     0.3602
+    ],
+    "steps": 82,
+    "seed": 20000097,
+    "loc_xy_t0": 0.0026522093271045774,
+    "yaw_bin": 45,
+    "hover_err": 0.007446374689290705,
+    "yaw_err": 1.9116260474720432,
+    "e_true": 0.235,
+    "counts": {
+     "D0": [
+      23.0,
+      1.0,
+      33.0,
+      271.0
+     ],
+     "D2 (run)": [
+      24.0,
+      2.0,
+      32.0,
+      270.0
+     ],
+     "D2 Part 2 (old)": [
+      24.0,
+      2.0,
+      32.0,
+      270.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 135,
+    "max_height": 0.151,
+    "loc_err_t0": 0.0031,
+    "loc_err_mean": 0.01,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.36,
+     0.18
+    ],
+    "steps": 135,
+    "seed": 20000095,
+    "loc_xy_t0": 0.002804859130907549,
+    "yaw_bin": 135,
+    "hover_err": 0.006079940542396091,
+    "yaw_err": 0.049053093781395565,
+    "e_true": 0.359,
+    "counts": {
+     "D0": [
+      131.0,
+      98.0,
+      70.0,
+      241.0
+     ],
+     "D2 (run)": [
+      157.0,
+      60.0,
+      44.0,
+      279.0
+     ],
+     "D2 Part 2 (old)": [
+      157.0,
+      60.0,
+      44.0,
+      279.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1567,
+    "loc_err_t0": 0.0019,
+    "loc_err_mean": 0.0252,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     0.36,
+     0.36
+    ],
+    "steps": 133,
+    "seed": 20000096,
+    "loc_xy_t0": 0.0017639356100407153,
+    "yaw_bin": 0,
+    "hover_err": 0.007844710096247428,
+    "yaw_err": null,
+    "e_true": 0.035,
+    "counts": {
+     "D0": [
+      97.0,
+      0.0,
+      85.0,
+      350.0
+     ],
+     "D2 (run)": [
+      171.0,
+      5.0,
+      11.0,
+      345.0
+     ],
+     "D2 Part 2 (old)": [
+      171.0,
+      5.0,
+      11.0,
+      345.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "corner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0002,
+    "loc_err_t0": 0.0011,
+    "loc_err_mean": 0.0106,
+    "reach_dist": 0.5093,
+    "obj_xy": [
+     0.3602,
+     0.3601
+    ],
+    "steps": 114,
+    "seed": 20000099,
+    "loc_xy_t0": 0.0009658095530380657,
+    "yaw_bin": 135,
+    "hover_err": 0.005324214228231582,
+    "yaw_err": null,
+    "e_true": 0.09,
+    "counts": {
+     "D0": [
+      9.0,
+      7.0,
+      24.0,
+      416.0
+     ],
+     "D2 (run)": [
+      10.0,
+      8.0,
+      23.0,
+      415.0
+     ],
+     "D2 Part 2 (old)": [
+      10.0,
+      8.0,
+      23.0,
+      415.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1578,
+    "loc_err_t0": 0.0018,
+    "loc_err_mean": 0.0254,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     0.36,
+     0.36
+    ],
+    "steps": 133,
+    "seed": 20000098,
+    "loc_xy_t0": 0.0017624965601939673,
+    "yaw_bin": 90,
+    "hover_err": 0.008079489358338228,
+    "yaw_err": null,
+    "e_true": 0.032,
+    "counts": {
+     "D0": [
+      107.0,
+      0.0,
+      76.0,
+      349.0
+     ],
+     "D2 (run)": [
+      173.0,
+      5.0,
+      10.0,
+      344.0
+     ],
+     "D2 Part 2 (old)": [
+      173.0,
+      5.0,
+      10.0,
+      344.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0072,
+    "loc_err_t0": 0.0018,
+    "loc_err_mean": 0.0103,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.36,
+     0.0
+    ],
+    "steps": 250,
+    "seed": 20000091,
+    "loc_xy_t0": 0.001353565787699805,
+    "yaw_bin": 135,
+    "hover_err": 0.0037905145128310155,
+    "yaw_err": null,
+    "e_true": 0.127,
+    "counts": {
+     "D0": [
+      17.0,
+      4.0,
+      39.0,
+      940.0
+     ],
+     "D2 (run)": [
+      43.0,
+      7.0,
+      13.0,
+      937.0
+     ],
+     "D2 Part 2 (old)": [
+      43.0,
+      7.0,
+      13.0,
+      937.0
+     ]
+    },
+    "side_cam": "wrist"
+   }
+  ],
+  "detector_run": "models/d2_old.pt"
+ },
+ "wrist_noyaw": {
+  "summary": {
+   "n": 100,
+   "success": 0.6,
+   "per_zone": {
+    "corner": 0.625,
+    "edge": 0.5625,
+    "inner": 0.6388888888888888
+   },
+   "per_yaw": {
+    "0": 0.64,
+    "135": 0.56,
+    "45": 0.6,
+    "90": 0.6
+   },
+   "per_family": {
+    "box": 1.0,
+    "capsule": 0.0625,
+    "cylinder": 0.875,
+    "ellipsoid": 0.6111111111111112,
+    "sphere": 1.0,
+    "torus": 0.0
+   },
+   "categories": {
+    "dropped": 6,
+    "never_reached": 1,
+    "not_lifted": 10,
+    "off_table": 21,
+    "pushed": 2,
+    "success": 60
+   },
+   "loc_err_t0_median": 0.00238468585212823,
+   "loc_err_hover_median": 0.004703085102775145,
+   "yaw_err_median_deg": 0.7573298887588018,
+   "detectors": {
+    "D0": {
+     "corner": {
+      "precision": 0.890488110137672,
+      "recall": 0.6831493038886222,
+      "f1": 0.7731594675359956,
+      "false_contact_rate": 0.024288688410825817
+     },
+     "all": {
+      "precision": 0.8562459001030831,
+      "recall": 0.7074171570145555,
+      "f1": 0.7747488023063552,
+      "false_contact_rate": 0.03239293859278655
+     },
+     "edge": {
+      "precision": 0.8232353529294141,
+      "recall": 0.6953217361932106,
+      "f1": 0.75389122871269,
+      "false_contact_rate": 0.03798066595059076
+     },
+     "inner": {
+      "precision": 0.8833497053045186,
+      "recall": 0.7322882736156352,
+      "f1": 0.8007569011576136,
+      "false_contact_rate": 0.02814648020858023
+     }
+    },
+    "D2 (run)": {
+     "corner": {
+      "precision": 0.8732068486811662,
+      "recall": 0.9059049447911666,
+      "f1": 0.8892554194156456,
+      "false_contact_rate": 0.038029146426092994
+     },
+     "all": {
+      "precision": 0.9165740593745039,
+      "recall": 0.8940074326416847,
+      "f1": 0.905150113663087,
+      "false_contact_rate": 0.022193597432215557
+     },
+     "edge": {
+      "precision": 0.9051589369463262,
+      "recall": 0.8800878230028711,
+      "f1": 0.8924473368727521,
+      "false_contact_rate": 0.023458646616541352
+     },
+     "inner": {
+      "precision": 0.9506410256410256,
+      "recall": 0.9057410423452769,
+      "f1": 0.9276480400333611,
+      "false_contact_rate": 0.013688077743541123
+     }
+    }
+   }
+  },
+  "episodes": [
+   {
+    "family": "ellipsoid",
+    "zone": "corner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0,
+    "loc_err_t0": 0.0049,
+    "loc_err_mean": 0.0187,
+    "reach_dist": 0.5096,
+    "obj_xy": [
+     -0.3603,
+     -0.3604
+    ],
+    "steps": 40,
+    "seed": 20000001,
+    "loc_xy_t0": 0.004850448062623894,
+    "yaw_bin": 45,
+    "hover_err": null,
+    "yaw_err": null,
+    "e_true": 0.073,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      0.0,
+      160.0
+     ],
+     "D2 (run)": [
+      0.0,
+      0.0,
+      0.0,
+      160.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0029,
+    "loc_err_t0": 0.0015,
+    "loc_err_mean": 0.0146,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     -0.36,
+     -0.0
+    ],
+    "steps": 81,
+    "seed": 20000008,
+    "loc_xy_t0": 0.001251115489232428,
+    "yaw_bin": 0,
+    "hover_err": 0.006036345691365393,
+    "yaw_err": 0.0,
+    "e_true": 0.656,
+    "counts": {
+     "D0": [
+      6.0,
+      6.0,
+      24.0,
+      288.0
+     ],
+     "D2 (run)": [
+      17.0,
+      13.0,
+      13.0,
+      281.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "corner",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1574,
+    "loc_err_t0": 0.0017,
+    "loc_err_mean": 0.0106,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     -0.36,
+     -0.36
+    ],
+    "steps": 132,
+    "seed": 20000000,
+    "loc_xy_t0": 0.0017416262199272932,
+    "yaw_bin": 0,
+    "hover_err": 0.004661213248902339,
+    "yaw_err": null,
+    "e_true": 0.034,
+    "counts": {
+     "D0": [
+      152.0,
+      0.0,
+      16.0,
+      360.0
+     ],
+     "D2 (run)": [
+      157.0,
+      0.0,
+      11.0,
+      360.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1584,
+    "loc_err_t0": 0.0039,
+    "loc_err_mean": 0.0192,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     -0.36,
+     -0.36
+    ],
+    "steps": 133,
+    "seed": 20000002,
+    "loc_xy_t0": 0.0038881377165399917,
+    "yaw_bin": 90,
+    "hover_err": 0.0068822676016256044,
+    "yaw_err": null,
+    "e_true": 0.025,
+    "counts": {
+     "D0": [
+      120.0,
+      0.0,
+      53.0,
+      359.0
+     ],
+     "D2 (run)": [
+      167.0,
+      4.0,
+      6.0,
+      355.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1602,
+    "loc_err_t0": 0.0024,
+    "loc_err_mean": 0.0171,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.36,
+     -0.18
+    ],
+    "steps": 133,
+    "seed": 20000004,
+    "loc_xy_t0": 0.001535381415653916,
+    "yaw_bin": 0,
+    "hover_err": 0.0035850541306153196,
+    "yaw_err": null,
+    "e_true": 0.237,
+    "counts": {
+     "D0": [
+      114.0,
+      0.0,
+      56.0,
+      362.0
+     ],
+     "D2 (run)": [
+      163.0,
+      0.0,
+      7.0,
+      362.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1553,
+    "loc_err_t0": 0.0019,
+    "loc_err_mean": 0.0131,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.36,
+     -0.18
+    ],
+    "steps": 133,
+    "seed": 20000006,
+    "loc_xy_t0": 0.001677477260195414,
+    "yaw_bin": 90,
+    "hover_err": 0.0035152345113968596,
+    "yaw_err": null,
+    "e_true": 0.185,
+    "counts": {
+     "D0": [
+      162.0,
+      2.0,
+      7.0,
+      361.0
+     ],
+     "D2 (run)": [
+      160.0,
+      0.0,
+      9.0,
+      363.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0222,
+    "loc_err_t0": 0.0014,
+    "loc_err_mean": 0.0099,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.36,
+     -0.18
+    ],
+    "steps": 119,
+    "seed": 20000005,
+    "loc_xy_t0": 0.001003931545903144,
+    "yaw_bin": 45,
+    "hover_err": 0.004334300269488516,
+    "yaw_err": null,
+    "e_true": 0.195,
+    "counts": {
+     "D0": [
+      34.0,
+      11.0,
+      32.0,
+      399.0
+     ],
+     "D2 (run)": [
+      53.0,
+      20.0,
+      13.0,
+      390.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 166,
+    "max_height": 0.1843,
+    "loc_err_t0": 0.0026,
+    "loc_err_mean": 0.0246,
+    "reach_dist": 0.5092,
+    "obj_xy": [
+     -0.36,
+     -0.36
+    ],
+    "steps": 166,
+    "seed": 20000003,
+    "loc_xy_t0": 0.0025808054563761385,
+    "yaw_bin": 135,
+    "hover_err": 0.00611503888536779,
+    "yaw_err": null,
+    "e_true": 0.26,
+    "counts": {
+     "D0": [
+      18.0,
+      37.0,
+      226.0,
+      383.0
+     ],
+     "D2 (run)": [
+      221.0,
+      105.0,
+      23.0,
+      315.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0,
+    "loc_err_t0": 0.0037,
+    "loc_err_mean": 0.0186,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.36,
+     0.18
+    ],
+    "steps": 38,
+    "seed": 20000015,
+    "loc_xy_t0": 0.0036981730150777107,
+    "yaw_bin": 135,
+    "hover_err": 0.006030933319758982,
+    "yaw_err": 0.9528659530145447,
+    "e_true": 0.125,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      0.0,
+      152.0
+     ],
+     "D2 (run)": [
+      0.0,
+      0.0,
+      0.0,
+      152.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0029,
+    "loc_err_t0": 0.0021,
+    "loc_err_mean": 0.0138,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     -0.36,
+     0.0
+    ],
+    "steps": 125,
+    "seed": 20000010,
+    "loc_xy_t0": 0.0018773191401900181,
+    "yaw_bin": 90,
+    "hover_err": 0.004502950461324895,
+    "yaw_err": 0.5325643195812221,
+    "e_true": 0.62,
+    "counts": {
+     "D0": [
+      20.0,
+      9.0,
+      58.0,
+      413.0
+     ],
+     "D2 (run)": [
+      57.0,
+      12.0,
+      21.0,
+      410.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1513,
+    "loc_err_t0": 0.002,
+    "loc_err_mean": 0.0108,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     -0.36,
+     0.0
+    ],
+    "steps": 133,
+    "seed": 20000009,
+    "loc_xy_t0": 0.0009705753502118211,
+    "yaw_bin": 45,
+    "hover_err": 0.0052318643787680275,
+    "yaw_err": 1.0944301241927152,
+    "e_true": 0.346,
+    "counts": {
+     "D0": [
+      106.0,
+      72.0,
+      57.0,
+      297.0
+     ],
+     "D2 (run)": [
+      161.0,
+      10.0,
+      2.0,
+      359.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "edge",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1632,
+    "loc_err_t0": 0.0039,
+    "loc_err_mean": 0.0102,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.36,
+     0.18
+    ],
+    "steps": 132,
+    "seed": 20000012,
+    "loc_xy_t0": 0.003943779888908383,
+    "yaw_bin": 0,
+    "hover_err": 0.004042638452323032,
+    "yaw_err": null,
+    "e_true": 0.028,
+    "counts": {
+     "D0": [
+      126.0,
+      0.0,
+      42.0,
+      360.0
+     ],
+     "D2 (run)": [
+      112.0,
+      0.0,
+      56.0,
+      360.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1499,
+    "loc_err_t0": 0.0043,
+    "loc_err_mean": 0.0084,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     -0.36,
+     0.0
+    ],
+    "steps": 133,
+    "seed": 20000011,
+    "loc_xy_t0": 0.004097504159795396,
+    "yaw_bin": 135,
+    "hover_err": 0.005019896353590674,
+    "yaw_err": 1.6679546854231333,
+    "e_true": 0.371,
+    "counts": {
+     "D0": [
+      158.0,
+      4.0,
+      2.0,
+      368.0
+     ],
+     "D2 (run)": [
+      158.0,
+      2.0,
+      2.0,
+      370.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1547,
+    "loc_err_t0": 0.0026,
+    "loc_err_mean": 0.0152,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.36,
+     0.18
+    ],
+    "steps": 133,
+    "seed": 20000013,
+    "loc_xy_t0": 0.002600924741376694,
+    "yaw_bin": 45,
+    "hover_err": 0.0067582944118062815,
+    "yaw_err": null,
+    "e_true": 0.104,
+    "counts": {
+     "D0": [
+      91.0,
+      0.0,
+      86.0,
+      355.0
+     ],
+     "D2 (run)": [
+      167.0,
+      0.0,
+      10.0,
+      355.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1582,
+    "loc_err_t0": 0.0014,
+    "loc_err_mean": 0.0109,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.36,
+     0.18
+    ],
+    "steps": 132,
+    "seed": 20000014,
+    "loc_xy_t0": 0.0012196162573366264,
+    "yaw_bin": 90,
+    "hover_err": 0.004891253965008394,
+    "yaw_err": null,
+    "e_true": 0.033,
+    "counts": {
+     "D0": [
+      157.0,
+      0.0,
+      11.0,
+      360.0
+     ],
+     "D2 (run)": [
+      161.0,
+      0.0,
+      7.0,
+      360.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "dropped",
+    "steps_to_success": null,
+    "max_height": 0.1315,
+    "loc_err_t0": 0.0033,
+    "loc_err_mean": 0.0095,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.36,
+     -0.18
+    ],
+    "steps": 250,
+    "seed": 20000007,
+    "loc_xy_t0": 0.002838672034859692,
+    "yaw_bin": 135,
+    "hover_err": 0.004703085102775145,
+    "yaw_err": null,
+    "e_true": 0.432,
+    "counts": {
+     "D0": [
+      71.0,
+      22.0,
+      36.0,
+      871.0
+     ],
+     "D2 (run)": [
+      79.0,
+      29.0,
+      28.0,
+      864.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 134,
+    "max_height": 0.1546,
+    "loc_err_t0": 0.0024,
+    "loc_err_mean": 0.0191,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     -0.36,
+     0.36
+    ],
+    "steps": 134,
+    "seed": 20000016,
+    "loc_xy_t0": 0.0019944489739577554,
+    "yaw_bin": 0,
+    "hover_err": 0.004172534556117651,
+    "yaw_err": null,
+    "e_true": 0.093,
+    "counts": {
+     "D0": [
+      167.0,
+      1.0,
+      1.0,
+      367.0
+     ],
+     "D2 (run)": [
+      166.0,
+      16.0,
+      2.0,
+      352.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.1458,
+    "loc_err_t0": 0.0029,
+    "loc_err_mean": 0.0123,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.18,
+     -0.36
+    ],
+    "steps": 104,
+    "seed": 20000021,
+    "loc_xy_t0": 0.0028873625866950993,
+    "yaw_bin": 45,
+    "hover_err": 0.005642778491392839,
+    "yaw_err": 0.044276658219770386,
+    "e_true": 0.657,
+    "counts": {
+     "D0": [
+      33.0,
+      8.0,
+      28.0,
+      347.0
+     ],
+     "D2 (run)": [
+      57.0,
+      30.0,
+      4.0,
+      325.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0054,
+    "loc_err_t0": 0.0022,
+    "loc_err_mean": 0.0105,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.18,
+     -0.36
+    ],
+    "steps": 86,
+    "seed": 20000023,
+    "loc_xy_t0": 0.0021522586646552343,
+    "yaw_bin": 135,
+    "hover_err": 0.004908949243413788,
+    "yaw_err": 0.19709363450785455,
+    "e_true": 0.632,
+    "counts": {
+     "D0": [
+      0.0,
+      4.0,
+      14.0,
+      326.0
+     ],
+     "D2 (run)": [
+      0.0,
+      3.0,
+      14.0,
+      327.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 134,
+    "max_height": 0.1467,
+    "loc_err_t0": 0.0035,
+    "loc_err_mean": 0.0091,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.18,
+     -0.36
+    ],
+    "steps": 134,
+    "seed": 20000020,
+    "loc_xy_t0": 0.003141971447086241,
+    "yaw_bin": 0,
+    "hover_err": 0.0032246456196688136,
+    "yaw_err": 0.5866952299845087,
+    "e_true": 0.329,
+    "counts": {
+     "D0": [
+      252.0,
+      0.0,
+      14.0,
+      270.0
+     ],
+     "D2 (run)": [
+      172.0,
+      0.0,
+      94.0,
+      270.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 134,
+    "max_height": 0.1554,
+    "loc_err_t0": 0.0034,
+    "loc_err_mean": 0.0206,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     -0.36,
+     0.36
+    ],
+    "steps": 134,
+    "seed": 20000018,
+    "loc_xy_t0": 0.0025069037217927324,
+    "yaw_bin": 90,
+    "hover_err": 0.004309221098580746,
+    "yaw_err": null,
+    "e_true": 0.11,
+    "counts": {
+     "D0": [
+      167.0,
+      0.0,
+      2.0,
+      367.0
+     ],
+     "D2 (run)": [
+      164.0,
+      4.0,
+      5.0,
+      363.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 134,
+    "max_height": 0.1462,
+    "loc_err_t0": 0.0038,
+    "loc_err_mean": 0.012,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.18,
+     -0.36
+    ],
+    "steps": 134,
+    "seed": 20000022,
+    "loc_xy_t0": 0.003393638752663462,
+    "yaw_bin": 90,
+    "hover_err": 0.0034546372220691877,
+    "yaw_err": 0.05247551157702984,
+    "e_true": 0.404,
+    "counts": {
+     "D0": [
+      95.0,
+      71.0,
+      171.0,
+      199.0
+     ],
+     "D2 (run)": [
+      254.0,
+      0.0,
+      12.0,
+      270.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0003,
+    "loc_err_t0": 0.0028,
+    "loc_err_mean": 0.0147,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     -0.18,
+     -0.18
+    ],
+    "steps": 115,
+    "seed": 20000024,
+    "loc_xy_t0": 0.002537875092962437,
+    "yaw_bin": 0,
+    "hover_err": 0.005266984039237451,
+    "yaw_err": 4.635858635154633,
+    "e_true": 0.171,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      0.0,
+      460.0
+     ],
+     "D2 (run)": [
+      0.0,
+      12.0,
+      0.0,
+      448.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 128,
+    "max_height": 0.1597,
+    "loc_err_t0": 0.0005,
+    "loc_err_mean": 0.0219,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     -0.18,
+     -0.18
+    ],
+    "steps": 128,
+    "seed": 20000025,
+    "loc_xy_t0": 0.00047155491462118164,
+    "yaw_bin": 45,
+    "hover_err": 0.0072239337924510936,
+    "yaw_err": null,
+    "e_true": 0.028,
+    "counts": {
+     "D0": [
+      108.0,
+      0.0,
+      74.0,
+      330.0
+     ],
+     "D2 (run)": [
+      170.0,
+      3.0,
+      12.0,
+      327.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1602,
+    "loc_err_t0": 0.0009,
+    "loc_err_mean": 0.0122,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     -0.18,
+     -0.18
+    ],
+    "steps": 129,
+    "seed": 20000026,
+    "loc_xy_t0": 0.0009402522253238383,
+    "yaw_bin": 90,
+    "hover_err": 0.005092424860547868,
+    "yaw_err": null,
+    "e_true": 0.116,
+    "counts": {
+     "D0": [
+      132.0,
+      0.0,
+      38.0,
+      346.0
+     ],
+     "D2 (run)": [
+      164.0,
+      0.0,
+      6.0,
+      346.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1586,
+    "loc_err_t0": 0.0027,
+    "loc_err_mean": 0.0198,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     -0.18,
+     -0.18
+    ],
+    "steps": 129,
+    "seed": 20000027,
+    "loc_xy_t0": 0.0027356215651936416,
+    "yaw_bin": 135,
+    "hover_err": 0.00697972551126145,
+    "yaw_err": null,
+    "e_true": 0.03,
+    "counts": {
+     "D0": [
+      93.0,
+      0.0,
+      84.0,
+      339.0
+     ],
+     "D2 (run)": [
+      166.0,
+      0.0,
+      11.0,
+      339.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1542,
+    "loc_err_t0": 0.0019,
+    "loc_err_mean": 0.0171,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     -0.18,
+     -0.0
+    ],
+    "steps": 129,
+    "seed": 20000029,
+    "loc_xy_t0": 3.5102635559524955e-05,
+    "yaw_bin": 45,
+    "hover_err": 0.0039518628616738655,
+    "yaw_err": null,
+    "e_true": 0.13,
+    "counts": {
+     "D0": [
+      165.0,
+      0.0,
+      2.0,
+      349.0
+     ],
+     "D2 (run)": [
+      161.0,
+      0.0,
+      6.0,
+      349.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "corner",
+    "success": false,
+    "cv_success": false,
+    "category": "dropped",
+    "steps_to_success": null,
+    "max_height": 0.1462,
+    "loc_err_t0": 0.0032,
+    "loc_err_mean": 0.011,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     -0.36,
+     0.36
+    ],
+    "steps": 250,
+    "seed": 20000017,
+    "loc_xy_t0": 0.003111676153552971,
+    "yaw_bin": 45,
+    "hover_err": 0.005321193675106525,
+    "yaw_err": null,
+    "e_true": 0.529,
+    "counts": {
+     "D0": [
+      63.0,
+      27.0,
+      54.0,
+      856.0
+     ],
+     "D2 (run)": [
+      83.0,
+      36.0,
+      34.0,
+      847.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "corner",
+    "success": false,
+    "cv_success": false,
+    "category": "dropped",
+    "steps_to_success": null,
+    "max_height": 0.1458,
+    "loc_err_t0": 0.0032,
+    "loc_err_mean": 0.0097,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     -0.36,
+     0.36
+    ],
+    "steps": 250,
+    "seed": 20000019,
+    "loc_xy_t0": 0.0029781723895105344,
+    "yaw_bin": 135,
+    "hover_err": 0.004810905863755462,
+    "yaw_err": null,
+    "e_true": 0.494,
+    "counts": {
+     "D0": [
+      84.0,
+      13.0,
+      39.0,
+      864.0
+     ],
+     "D2 (run)": [
+      93.0,
+      24.0,
+      30.0,
+      853.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0011,
+    "loc_err_t0": 0.0023,
+    "loc_err_mean": 0.0072,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     -0.18,
+     0.18
+    ],
+    "steps": 87,
+    "seed": 20000033,
+    "loc_xy_t0": 0.0020753174376044194,
+    "yaw_bin": 45,
+    "hover_err": 0.0030395517374665563,
+    "yaw_err": 1.9386046359923226,
+    "e_true": 0.679,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      18.0,
+      330.0
+     ],
+     "D2 (run)": [
+      15.0,
+      3.0,
+      3.0,
+      327.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0029,
+    "loc_err_t0": 0.0015,
+    "loc_err_mean": 0.01,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     -0.18,
+     0.18
+    ],
+    "steps": 80,
+    "seed": 20000035,
+    "loc_xy_t0": 0.0009656383172405677,
+    "yaw_bin": 135,
+    "hover_err": 0.005205001440731632,
+    "yaw_err": 0.6855900161837312,
+    "e_true": 0.601,
+    "counts": {
+     "D0": [
+      0.0,
+      4.0,
+      13.0,
+      303.0
+     ],
+     "D2 (run)": [
+      0.0,
+      3.0,
+      13.0,
+      304.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 131,
+    "max_height": 0.1495,
+    "loc_err_t0": 0.0017,
+    "loc_err_mean": 0.0067,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     -0.18,
+     0.18
+    ],
+    "steps": 131,
+    "seed": 20000032,
+    "loc_xy_t0": 0.0009803217203848047,
+    "yaw_bin": 0,
+    "hover_err": 0.002414465292965841,
+    "yaw_err": 2.8561077824246457,
+    "e_true": 0.509,
+    "counts": {
+     "D0": [
+      170.0,
+      0.0,
+      4.0,
+      350.0
+     ],
+     "D2 (run)": [
+      168.0,
+      0.0,
+      6.0,
+      350.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 128,
+    "max_height": 0.1532,
+    "loc_err_t0": 0.002,
+    "loc_err_mean": 0.024,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     -0.18,
+     -0.0
+    ],
+    "steps": 128,
+    "seed": 20000031,
+    "loc_xy_t0": 0.0006791721912455583,
+    "yaw_bin": 135,
+    "hover_err": 0.003921057358240429,
+    "yaw_err": null,
+    "e_true": 0.102,
+    "counts": {
+     "D0": [
+      166.0,
+      2.0,
+      1.0,
+      343.0
+     ],
+     "D2 (run)": [
+      165.0,
+      23.0,
+      2.0,
+      322.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 130,
+    "max_height": 0.1513,
+    "loc_err_t0": 0.0018,
+    "loc_err_mean": 0.0083,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     -0.18,
+     0.18
+    ],
+    "steps": 130,
+    "seed": 20000034,
+    "loc_xy_t0": 0.0009693905330642629,
+    "yaw_bin": 90,
+    "hover_err": 0.002675178315675095,
+    "yaw_err": 0.05698607132056696,
+    "e_true": 0.364,
+    "counts": {
+     "D0": [
+      247.0,
+      47.0,
+      9.0,
+      217.0
+     ],
+     "D2 (run)": [
+      251.0,
+      3.0,
+      5.0,
+      261.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 131,
+    "max_height": 0.1657,
+    "loc_err_t0": 0.0019,
+    "loc_err_mean": 0.0173,
+    "reach_dist": 0.4024,
+    "obj_xy": [
+     -0.18,
+     0.3599
+    ],
+    "steps": 131,
+    "seed": 20000036,
+    "loc_xy_t0": 0.0018357997775418893,
+    "yaw_bin": 0,
+    "hover_err": 0.004968381672317862,
+    "yaw_err": null,
+    "e_true": 0.15,
+    "counts": {
+     "D0": [
+      105.0,
+      0.0,
+      66.0,
+      353.0
+     ],
+     "D2 (run)": [
+      166.0,
+      0.0,
+      5.0,
+      353.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0141,
+    "loc_err_t0": 0.0031,
+    "loc_err_mean": 0.0127,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     -0.18,
+     -0.0
+    ],
+    "steps": 250,
+    "seed": 20000028,
+    "loc_xy_t0": 0.0031127797311825524,
+    "yaw_bin": 0,
+    "hover_err": 0.0058256090619603195,
+    "yaw_err": null,
+    "e_true": 0.126,
+    "counts": {
+     "D0": [
+      79.0,
+      14.0,
+      39.0,
+      868.0
+     ],
+     "D2 (run)": [
+      96.0,
+      19.0,
+      22.0,
+      863.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1559,
+    "loc_err_t0": 0.0031,
+    "loc_err_mean": 0.0156,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.18,
+     0.36
+    ],
+    "steps": 132,
+    "seed": 20000037,
+    "loc_xy_t0": 0.0030802576215918677,
+    "yaw_bin": 45,
+    "hover_err": 0.006714580819174664,
+    "yaw_err": null,
+    "e_true": 0.029,
+    "counts": {
+     "D0": [
+      119.0,
+      0.0,
+      52.0,
+      357.0
+     ],
+     "D2 (run)": [
+      166.0,
+      0.0,
+      5.0,
+      357.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "edge",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1541,
+    "loc_err_t0": 0.0037,
+    "loc_err_mean": 0.0151,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.18,
+     0.36
+    ],
+    "steps": 132,
+    "seed": 20000038,
+    "loc_xy_t0": 0.0037179435394009224,
+    "yaw_bin": 90,
+    "hover_err": 0.005397564908529809,
+    "yaw_err": null,
+    "e_true": 0.212,
+    "counts": {
+     "D0": [
+      127.0,
+      0.0,
+      51.0,
+      350.0
+     ],
+     "D2 (run)": [
+      144.0,
+      0.0,
+      34.0,
+      350.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "edge",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 131,
+    "max_height": 0.1585,
+    "loc_err_t0": 0.0056,
+    "loc_err_mean": 0.0117,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     -0.18,
+     0.36
+    ],
+    "steps": 131,
+    "seed": 20000039,
+    "loc_xy_t0": 0.0055807651007112056,
+    "yaw_bin": 135,
+    "hover_err": 0.004075186589756716,
+    "yaw_err": null,
+    "e_true": 0.024,
+    "counts": {
+     "D0": [
+      113.0,
+      0.0,
+      51.0,
+      360.0
+     ],
+     "D2 (run)": [
+      148.0,
+      0.0,
+      16.0,
+      360.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0081,
+    "loc_err_t0": 0.0029,
+    "loc_err_mean": 0.0119,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     -0.18,
+     0.0
+    ],
+    "steps": 250,
+    "seed": 20000030,
+    "loc_xy_t0": 0.0027677513099012762,
+    "yaw_bin": 90,
+    "hover_err": 0.0049341086164247155,
+    "yaw_err": null,
+    "e_true": 0.123,
+    "counts": {
+     "D0": [
+      70.0,
+      10.0,
+      35.0,
+      885.0
+     ],
+     "D2 (run)": [
+      77.0,
+      16.0,
+      28.0,
+      879.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 134,
+    "max_height": 0.1583,
+    "loc_err_t0": 0.0011,
+    "loc_err_mean": 0.0181,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     -0.0,
+     -0.36
+    ],
+    "steps": 134,
+    "seed": 20000040,
+    "loc_xy_t0": 4.035782092465433e-05,
+    "yaw_bin": 0,
+    "hover_err": 0.003288880415391839,
+    "yaw_err": null,
+    "e_true": 0.182,
+    "counts": {
+     "D0": [
+      136.0,
+      0.0,
+      36.0,
+      364.0
+     ],
+     "D2 (run)": [
+      168.0,
+      0.0,
+      4.0,
+      364.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 134,
+    "max_height": 0.1559,
+    "loc_err_t0": 0.0015,
+    "loc_err_mean": 0.0181,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     -0.0,
+     -0.36
+    ],
+    "steps": 134,
+    "seed": 20000042,
+    "loc_xy_t0": 1.9376383180898228e-05,
+    "yaw_bin": 90,
+    "hover_err": 0.004166237432237396,
+    "yaw_err": null,
+    "e_true": 0.159,
+    "counts": {
+     "D0": [
+      166.0,
+      0.0,
+      4.0,
+      366.0
+     ],
+     "D2 (run)": [
+      162.0,
+      5.0,
+      8.0,
+      361.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0223,
+    "loc_err_t0": 0.0016,
+    "loc_err_mean": 0.0105,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.0,
+     -0.36
+    ],
+    "steps": 131,
+    "seed": 20000043,
+    "loc_xy_t0": 0.0010514641745423792,
+    "yaw_bin": 135,
+    "hover_err": 0.004857978396151658,
+    "yaw_err": null,
+    "e_true": 0.467,
+    "counts": {
+     "D0": [
+      66.0,
+      16.0,
+      35.0,
+      407.0
+     ],
+     "D2 (run)": [
+      77.0,
+      21.0,
+      24.0,
+      402.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 130,
+    "max_height": 0.1507,
+    "loc_err_t0": 0.0088,
+    "loc_err_mean": 0.0093,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.0,
+     -0.18
+    ],
+    "steps": 130,
+    "seed": 20000045,
+    "loc_xy_t0": 0.0053094888937223715,
+    "yaw_bin": 45,
+    "hover_err": 0.005085370940030102,
+    "yaw_err": 0.7532754451805109,
+    "e_true": 0.338,
+    "counts": {
+     "D0": [
+      149.0,
+      91.0,
+      12.0,
+      268.0
+     ],
+     "D2 (run)": [
+      160.0,
+      12.0,
+      1.0,
+      347.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "inner",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1573,
+    "loc_err_t0": 0.004,
+    "loc_err_mean": 0.0141,
+    "reach_dist": 0.0,
+    "obj_xy": [
+     0.0,
+     0.0
+    ],
+    "steps": 129,
+    "seed": 20000048,
+    "loc_xy_t0": 0.003944212447116342,
+    "yaw_bin": 0,
+    "hover_err": 0.004592802303845607,
+    "yaw_err": null,
+    "e_true": 0.023,
+    "counts": {
+     "D0": [
+      135.0,
+      0.0,
+      34.0,
+      347.0
+     ],
+     "D2 (run)": [
+      148.0,
+      0.0,
+      21.0,
+      347.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1518,
+    "loc_err_t0": 0.0118,
+    "loc_err_mean": 0.0123,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     -0.0,
+     -0.18
+    ],
+    "steps": 129,
+    "seed": 20000047,
+    "loc_xy_t0": 0.007814709480085549,
+    "yaw_bin": 135,
+    "hover_err": 0.005190736048705606,
+    "yaw_err": 2.117230025015377,
+    "e_true": 0.365,
+    "counts": {
+     "D0": [
+      151.0,
+      3.0,
+      15.0,
+      347.0
+     ],
+     "D2 (run)": [
+      164.0,
+      12.0,
+      2.0,
+      338.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0041,
+    "loc_err_t0": 0.0009,
+    "loc_err_mean": 0.0119,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.0,
+     -0.18
+    ],
+    "steps": 150,
+    "seed": 20000046,
+    "loc_xy_t0": 0.00044604714052650816,
+    "yaw_bin": 90,
+    "hover_err": 0.004131385993911175,
+    "yaw_err": 0.50106523153879,
+    "e_true": 0.638,
+    "counts": {
+     "D0": [
+      44.0,
+      8.0,
+      26.0,
+      522.0
+     ],
+     "D2 (run)": [
+      60.0,
+      10.0,
+      10.0,
+      520.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "inner",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 187,
+    "max_height": 0.1641,
+    "loc_err_t0": 0.0037,
+    "loc_err_mean": 0.0172,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.0,
+     -0.18
+    ],
+    "steps": 187,
+    "seed": 20000044,
+    "loc_xy_t0": 0.0035922204819432138,
+    "yaw_bin": 0,
+    "hover_err": 0.005916123474589164,
+    "yaw_err": 0.24755162942628997,
+    "e_true": 0.631,
+    "counts": {
+     "D0": [
+      87.0,
+      84.0,
+      185.0,
+      392.0
+     ],
+     "D2 (run)": [
+      183.0,
+      14.0,
+      89.0,
+      462.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1598,
+    "loc_err_t0": 0.0216,
+    "loc_err_mean": 0.0196,
+    "reach_dist": 0.0,
+    "obj_xy": [
+     0.0,
+     0.0
+    ],
+    "steps": 129,
+    "seed": 20000049,
+    "loc_xy_t0": 0.004544694497377264,
+    "yaw_bin": 45,
+    "hover_err": 0.007175174436814007,
+    "yaw_err": 3.7432369752349004,
+    "e_true": 0.174,
+    "counts": {
+     "D0": [
+      96.0,
+      0.0,
+      78.0,
+      342.0
+     ],
+     "D2 (run)": [
+      165.0,
+      0.0,
+      9.0,
+      342.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0108,
+    "loc_err_t0": 0.0024,
+    "loc_err_mean": 0.0115,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.0,
+     -0.36
+    ],
+    "steps": 250,
+    "seed": 20000041,
+    "loc_xy_t0": 0.0021623425952831043,
+    "yaw_bin": 45,
+    "hover_err": 0.004794104551572362,
+    "yaw_err": null,
+    "e_true": 0.125,
+    "counts": {
+     "D0": [
+      66.0,
+      14.0,
+      24.0,
+      896.0
+     ],
+     "D2 (run)": [
+      74.0,
+      20.0,
+      16.0,
+      890.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 128,
+    "max_height": 0.1591,
+    "loc_err_t0": 0.0258,
+    "loc_err_mean": 0.0239,
+    "reach_dist": 0.0,
+    "obj_xy": [
+     0.0,
+     0.0
+    ],
+    "steps": 128,
+    "seed": 20000050,
+    "loc_xy_t0": 0.004422586136017936,
+    "yaw_bin": 90,
+    "hover_err": 0.0070858302476980205,
+    "yaw_err": null,
+    "e_true": 0.031,
+    "counts": {
+     "D0": [
+      131.0,
+      0.0,
+      58.0,
+      323.0
+     ],
+     "D2 (run)": [
+      176.0,
+      5.0,
+      13.0,
+      318.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0098,
+    "loc_err_t0": 0.0022,
+    "loc_err_mean": 0.0097,
+    "reach_dist": 0.0,
+    "obj_xy": [
+     0.0,
+     -0.0
+    ],
+    "steps": 115,
+    "seed": 20000051,
+    "loc_xy_t0": 0.00220417533253146,
+    "yaw_bin": 135,
+    "hover_err": 0.00406215582714664,
+    "yaw_err": 5.500279522739146,
+    "e_true": 0.3,
+    "counts": {
+     "D0": [
+      6.0,
+      13.0,
+      9.0,
+      432.0
+     ],
+     "D2 (run)": [
+      6.0,
+      3.0,
+      9.0,
+      442.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1524,
+    "loc_err_t0": 0.0178,
+    "loc_err_mean": 0.0134,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     -0.0,
+     0.18
+    ],
+    "steps": 129,
+    "seed": 20000052,
+    "loc_xy_t0": 0.002728919986801258,
+    "yaw_bin": 0,
+    "hover_err": 0.003979815131473736,
+    "yaw_err": null,
+    "e_true": 0.135,
+    "counts": {
+     "D0": [
+      165.0,
+      1.0,
+      2.0,
+      348.0
+     ],
+     "D2 (run)": [
+      164.0,
+      7.0,
+      3.0,
+      342.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 130,
+    "max_height": 0.1541,
+    "loc_err_t0": 0.0198,
+    "loc_err_mean": 0.0132,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     -0.0,
+     0.18
+    ],
+    "steps": 130,
+    "seed": 20000054,
+    "loc_xy_t0": 0.003547304797434898,
+    "yaw_bin": 90,
+    "hover_err": 0.0039665381166360016,
+    "yaw_err": null,
+    "e_true": 0.14,
+    "counts": {
+     "D0": [
+      164.0,
+      1.0,
+      3.0,
+      352.0
+     ],
+     "D2 (run)": [
+      162.0,
+      4.0,
+      5.0,
+      349.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0001,
+    "loc_err_t0": 0.0024,
+    "loc_err_mean": 0.0079,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.0,
+     0.36
+    ],
+    "steps": 95,
+    "seed": 20000056,
+    "loc_xy_t0": 0.002348317602382699,
+    "yaw_bin": 0,
+    "hover_err": 0.003698185206990841,
+    "yaw_err": 0.6005825437084432,
+    "e_true": 0.643,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      1.0,
+      379.0
+     ],
+     "D2 (run)": [
+      0.0,
+      0.0,
+      1.0,
+      379.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1519,
+    "loc_err_t0": 0.0103,
+    "loc_err_mean": 0.0083,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.0,
+     0.36
+    ],
+    "steps": 132,
+    "seed": 20000057,
+    "loc_xy_t0": 0.010106121538835252,
+    "yaw_bin": 45,
+    "hover_err": 0.004659719380957132,
+    "yaw_err": 4.254162119651739,
+    "e_true": 0.354,
+    "counts": {
+     "D0": [
+      133.0,
+      117.0,
+      28.0,
+      250.0
+     ],
+     "D2 (run)": [
+      159.0,
+      0.0,
+      2.0,
+      367.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1625,
+    "loc_err_t0": 0.0021,
+    "loc_err_mean": 0.0087,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.0,
+     0.36
+    ],
+    "steps": 132,
+    "seed": 20000059,
+    "loc_xy_t0": 0.0006788428929112683,
+    "yaw_bin": 135,
+    "hover_err": 0.0035279293902022468,
+    "yaw_err": 0.5346290250115395,
+    "e_true": 0.394,
+    "counts": {
+     "D0": [
+      128.0,
+      0.0,
+      34.0,
+      366.0
+     ],
+     "D2 (run)": [
+      160.0,
+      0.0,
+      2.0,
+      366.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0002,
+    "loc_err_t0": 0.0032,
+    "loc_err_mean": 0.0131,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.1801,
+     -0.3599
+    ],
+    "steps": 85,
+    "seed": 20000062,
+    "loc_xy_t0": 0.003190674529101582,
+    "yaw_bin": 90,
+    "hover_err": 0.005191611725436259,
+    "yaw_err": null,
+    "e_true": 0.123,
+    "counts": {
+     "D0": [
+      14.0,
+      5.0,
+      20.0,
+      301.0
+     ],
+     "D2 (run)": [
+      11.0,
+      7.0,
+      23.0,
+      299.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1597,
+    "loc_err_t0": 0.0031,
+    "loc_err_mean": 0.0215,
+    "reach_dist": 0.4024,
+    "obj_xy": [
+     0.1801,
+     -0.3598
+    ],
+    "steps": 132,
+    "seed": 20000060,
+    "loc_xy_t0": 0.0030768424015587327,
+    "yaw_bin": 0,
+    "hover_err": 0.0076267498108174335,
+    "yaw_err": null,
+    "e_true": 0.111,
+    "counts": {
+     "D0": [
+      131.0,
+      5.0,
+      45.0,
+      347.0
+     ],
+     "D2 (run)": [
+      164.0,
+      3.0,
+      12.0,
+      349.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1567,
+    "loc_err_t0": 0.0009,
+    "loc_err_mean": 0.0136,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.18,
+     -0.36
+    ],
+    "steps": 133,
+    "seed": 20000061,
+    "loc_xy_t0": 0.0008587420504664226,
+    "yaw_bin": 45,
+    "hover_err": 0.006243785487482373,
+    "yaw_err": null,
+    "e_true": 0.027,
+    "counts": {
+     "D0": [
+      144.0,
+      0.0,
+      28.0,
+      360.0
+     ],
+     "D2 (run)": [
+      167.0,
+      0.0,
+      5.0,
+      360.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0043,
+    "loc_err_t0": 0.0028,
+    "loc_err_mean": 0.01,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.0,
+     0.36
+    ],
+    "steps": 205,
+    "seed": 20000058,
+    "loc_xy_t0": 0.002784057241686507,
+    "yaw_bin": 90,
+    "hover_err": 0.003416104617905814,
+    "yaw_err": 0.7613843323370928,
+    "e_true": 0.632,
+    "counts": {
+     "D0": [
+      19.0,
+      7.0,
+      43.0,
+      751.0
+     ],
+     "D2 (run)": [
+      49.0,
+      9.0,
+      13.0,
+      749.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0075,
+    "loc_err_t0": 0.0014,
+    "loc_err_mean": 0.0117,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.0,
+     0.18
+    ],
+    "steps": 250,
+    "seed": 20000053,
+    "loc_xy_t0": 0.0006398064787063868,
+    "yaw_bin": 45,
+    "hover_err": 0.004395159659578101,
+    "yaw_err": null,
+    "e_true": 0.125,
+    "counts": {
+     "D0": [
+      66.0,
+      11.0,
+      27.0,
+      896.0
+     ],
+     "D2 (run)": [
+      75.0,
+      16.0,
+      18.0,
+      891.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "edge",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1595,
+    "loc_err_t0": 0.0037,
+    "loc_err_mean": 0.0119,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.18,
+     -0.36
+    ],
+    "steps": 132,
+    "seed": 20000063,
+    "loc_xy_t0": 0.003587533259126876,
+    "yaw_bin": 135,
+    "hover_err": 0.004005111362033471,
+    "yaw_err": null,
+    "e_true": 0.026,
+    "counts": {
+     "D0": [
+      113.0,
+      0.0,
+      50.0,
+      365.0
+     ],
+     "D2 (run)": [
+      141.0,
+      0.0,
+      22.0,
+      365.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "pushed",
+    "steps_to_success": null,
+    "max_height": 0.0062,
+    "loc_err_t0": 0.0025,
+    "loc_err_mean": 0.0105,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.0,
+     0.18
+    ],
+    "steps": 250,
+    "seed": 20000055,
+    "loc_xy_t0": 0.0023533088823974703,
+    "yaw_bin": 135,
+    "hover_err": 0.0024205272253792825,
+    "yaw_err": null,
+    "e_true": 0.124,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      31.0,
+      969.0
+     ],
+     "D2 (run)": [
+      26.0,
+      7.0,
+      5.0,
+      962.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 130,
+    "max_height": 0.1538,
+    "loc_err_t0": 0.0024,
+    "loc_err_mean": 0.012,
+    "reach_dist": 0.2545,
+    "obj_xy": [
+     0.18,
+     -0.18
+    ],
+    "steps": 130,
+    "seed": 20000065,
+    "loc_xy_t0": 0.0015629145264790937,
+    "yaw_bin": 45,
+    "hover_err": 0.0034048424547741076,
+    "yaw_err": null,
+    "e_true": 0.189,
+    "counts": {
+     "D0": [
+      163.0,
+      70.0,
+      4.0,
+      283.0
+     ],
+     "D2 (run)": [
+      162.0,
+      3.0,
+      5.0,
+      350.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0025,
+    "loc_err_t0": 0.0012,
+    "loc_err_mean": 0.0077,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.18,
+     -0.0
+    ],
+    "steps": 120,
+    "seed": 20000069,
+    "loc_xy_t0": 0.0007350197059507567,
+    "yaw_bin": 45,
+    "hover_err": 0.003569978330514165,
+    "yaw_err": 0.6496449649288185,
+    "e_true": 0.644,
+    "counts": {
+     "D0": [
+      0.0,
+      0.0,
+      20.0,
+      460.0
+     ],
+     "D2 (run)": [
+      16.0,
+      2.0,
+      4.0,
+      458.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1514,
+    "loc_err_t0": 0.0022,
+    "loc_err_mean": 0.0061,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.18,
+     -0.0
+    ],
+    "steps": 132,
+    "seed": 20000068,
+    "loc_xy_t0": 0.0001009120216602502,
+    "yaw_bin": 0,
+    "hover_err": 0.0025043155201294786,
+    "yaw_err": 1.3649616741832598,
+    "e_true": 0.405,
+    "counts": {
+     "D0": [
+      142.0,
+      20.0,
+      25.0,
+      341.0
+     ],
+     "D2 (run)": [
+      163.0,
+      0.0,
+      4.0,
+      361.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.151,
+    "loc_err_t0": 0.002,
+    "loc_err_mean": 0.0211,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     0.18,
+     -0.18
+    ],
+    "steps": 129,
+    "seed": 20000067,
+    "loc_xy_t0": 0.0010893951308012606,
+    "yaw_bin": 135,
+    "hover_err": 0.004592097481226259,
+    "yaw_err": null,
+    "e_true": 0.119,
+    "counts": {
+     "D0": [
+      167.0,
+      1.0,
+      6.0,
+      342.0
+     ],
+     "D2 (run)": [
+      170.0,
+      7.0,
+      3.0,
+      336.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 130,
+    "max_height": 0.1436,
+    "loc_err_t0": 0.0041,
+    "loc_err_mean": 0.0163,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.18,
+     -0.0
+    ],
+    "steps": 130,
+    "seed": 20000070,
+    "loc_xy_t0": 0.0038277560137567135,
+    "yaw_bin": 90,
+    "hover_err": 0.0035786509774570993,
+    "yaw_err": 0.001742832424597939,
+    "e_true": 0.365,
+    "counts": {
+     "D0": [
+      96.0,
+      68.0,
+      171.0,
+      185.0
+     ],
+     "D2 (run)": [
+      259.0,
+      0.0,
+      8.0,
+      253.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 128,
+    "max_height": 0.1813,
+    "loc_err_t0": 0.0004,
+    "loc_err_mean": 0.0204,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     0.18,
+     0.18
+    ],
+    "steps": 128,
+    "seed": 20000072,
+    "loc_xy_t0": 0.0003517275143996072,
+    "yaw_bin": 0,
+    "hover_err": 0.005700843105583544,
+    "yaw_err": null,
+    "e_true": 0.312,
+    "counts": {
+     "D0": [
+      153.0,
+      0.0,
+      23.0,
+      336.0
+     ],
+     "D2 (run)": [
+      164.0,
+      0.0,
+      12.0,
+      336.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0166,
+    "loc_err_t0": 0.0024,
+    "loc_err_mean": 0.0105,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     0.18,
+     -0.18
+    ],
+    "steps": 250,
+    "seed": 20000064,
+    "loc_xy_t0": 0.002136937005151786,
+    "yaw_bin": 0,
+    "hover_err": 0.0036571494393424393,
+    "yaw_err": null,
+    "e_true": 0.125,
+    "counts": {
+     "D0": [
+      26.0,
+      8.0,
+      21.0,
+      945.0
+     ],
+     "D2 (run)": [
+      38.0,
+      10.0,
+      9.0,
+      943.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 128,
+    "max_height": 0.158,
+    "loc_err_t0": 0.0007,
+    "loc_err_mean": 0.0251,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     0.18,
+     0.18
+    ],
+    "steps": 128,
+    "seed": 20000073,
+    "loc_xy_t0": 0.0006362286363487175,
+    "yaw_bin": 45,
+    "hover_err": 0.007755636289158556,
+    "yaw_err": null,
+    "e_true": 0.034,
+    "counts": {
+     "D0": [
+      104.0,
+      0.0,
+      81.0,
+      327.0
+     ],
+     "D2 (run)": [
+      171.0,
+      3.0,
+      14.0,
+      324.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "inner",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1595,
+    "loc_err_t0": 0.004,
+    "loc_err_mean": 0.0115,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     0.18,
+     0.18
+    ],
+    "steps": 129,
+    "seed": 20000075,
+    "loc_xy_t0": 0.003934158413099111,
+    "yaw_bin": 135,
+    "hover_err": 0.0036945556875534902,
+    "yaw_err": null,
+    "e_true": 0.026,
+    "counts": {
+     "D0": [
+      115.0,
+      0.0,
+      50.0,
+      351.0
+     ],
+     "D2 (run)": [
+      136.0,
+      0.0,
+      29.0,
+      351.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "inner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 129,
+    "max_height": 0.1584,
+    "loc_err_t0": 0.0043,
+    "loc_err_mean": 0.0143,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     0.18,
+     0.18
+    ],
+    "steps": 129,
+    "seed": 20000074,
+    "loc_xy_t0": 0.004296782908927288,
+    "yaw_bin": 90,
+    "hover_err": 0.005626526065800927,
+    "yaw_err": null,
+    "e_true": 0.274,
+    "counts": {
+     "D0": [
+      146.0,
+      0.0,
+      33.0,
+      337.0
+     ],
+     "D2 (run)": [
+      167.0,
+      0.0,
+      12.0,
+      337.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0071,
+    "loc_err_t0": 0.0031,
+    "loc_err_mean": 0.0124,
+    "reach_dist": 0.2546,
+    "obj_xy": [
+     0.18,
+     -0.18
+    ],
+    "steps": 250,
+    "seed": 20000066,
+    "loc_xy_t0": 0.0027789288064514407,
+    "yaw_bin": 90,
+    "hover_err": 0.005378674492666666,
+    "yaw_err": null,
+    "e_true": 0.128,
+    "counts": {
+     "D0": [
+      61.0,
+      11.0,
+      46.0,
+      882.0
+     ],
+     "D2 (run)": [
+      77.0,
+      19.0,
+      30.0,
+      874.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "inner",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0052,
+    "loc_err_t0": 0.0058,
+    "loc_err_mean": 0.0113,
+    "reach_dist": 0.18,
+    "obj_xy": [
+     0.18,
+     0.0
+    ],
+    "steps": 250,
+    "seed": 20000071,
+    "loc_xy_t0": 0.005760923235081187,
+    "yaw_bin": 135,
+    "hover_err": 0.004394760804217032,
+    "yaw_err": 0.3174501233152818,
+    "e_true": 0.63,
+    "counts": {
+     "D0": [
+      0.0,
+      8.0,
+      38.0,
+      954.0
+     ],
+     "D2 (run)": [
+      4.0,
+      15.0,
+      34.0,
+      947.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.154,
+    "loc_err_t0": 0.0086,
+    "loc_err_mean": 0.0105,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.18,
+     0.36
+    ],
+    "steps": 133,
+    "seed": 20000077,
+    "loc_xy_t0": 0.0060513728355778154,
+    "yaw_bin": 45,
+    "hover_err": 0.0037343669864843554,
+    "yaw_err": null,
+    "e_true": 0.2,
+    "counts": {
+     "D0": [
+      163.0,
+      74.0,
+      3.0,
+      292.0
+     ],
+     "D2 (run)": [
+      161.0,
+      0.0,
+      5.0,
+      366.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "corner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0003,
+    "loc_err_t0": 0.0033,
+    "loc_err_mean": 0.0105,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     0.36,
+     -0.36
+    ],
+    "steps": 113,
+    "seed": 20000080,
+    "loc_xy_t0": 0.0032157380796144605,
+    "yaw_bin": 0,
+    "hover_err": 0.005481665477271696,
+    "yaw_err": 0.0,
+    "e_true": 0.635,
+    "counts": {
+     "D0": [
+      1.0,
+      4.0,
+      4.0,
+      443.0
+     ],
+     "D2 (run)": [
+      1.0,
+      6.0,
+      4.0,
+      441.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1544,
+    "loc_err_t0": 0.0113,
+    "loc_err_mean": 0.0153,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.18,
+     0.36
+    ],
+    "steps": 133,
+    "seed": 20000079,
+    "loc_xy_t0": 0.004967978816871014,
+    "yaw_bin": 135,
+    "hover_err": 0.0033565612439319507,
+    "yaw_err": null,
+    "e_true": 0.207,
+    "counts": {
+     "D0": [
+      163.0,
+      0.0,
+      3.0,
+      366.0
+     ],
+     "D2 (run)": [
+      160.0,
+      0.0,
+      6.0,
+      366.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 134,
+    "max_height": 0.1453,
+    "loc_err_t0": 0.0022,
+    "loc_err_mean": 0.0169,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     0.36,
+     -0.36
+    ],
+    "steps": 134,
+    "seed": 20000081,
+    "loc_xy_t0": 0.0011683975213667476,
+    "yaw_bin": 45,
+    "hover_err": 0.00492930517088166,
+    "yaw_err": 25.963520502528468,
+    "e_true": 0.283,
+    "counts": {
+     "D0": [
+      144.0,
+      8.0,
+      15.0,
+      369.0
+     ],
+     "D2 (run)": [
+      157.0,
+      37.0,
+      2.0,
+      340.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1493,
+    "loc_err_t0": 0.002,
+    "loc_err_mean": 0.0088,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     0.36,
+     -0.36
+    ],
+    "steps": 133,
+    "seed": 20000083,
+    "loc_xy_t0": 0.001428751644661538,
+    "yaw_bin": 135,
+    "hover_err": 0.005348104435472977,
+    "yaw_err": 0.09908125385543617,
+    "e_true": 0.454,
+    "counts": {
+     "D0": [
+      162.0,
+      67.0,
+      3.0,
+      300.0
+     ],
+     "D2 (run)": [
+      163.0,
+      14.0,
+      2.0,
+      353.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "corner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0033,
+    "loc_err_t0": 0.0027,
+    "loc_err_mean": 0.0089,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     0.36,
+     -0.36
+    ],
+    "steps": 155,
+    "seed": 20000082,
+    "loc_xy_t0": 0.002645559166781193,
+    "yaw_bin": 90,
+    "hover_err": 0.0035601073249454224,
+    "yaw_err": 1.6464937091379472,
+    "e_true": 0.625,
+    "counts": {
+     "D0": [
+      2.0,
+      12.0,
+      16.0,
+      590.0
+     ],
+     "D2 (run)": [
+      1.0,
+      10.0,
+      17.0,
+      592.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "never_reached",
+    "steps_to_success": null,
+    "max_height": 0.0061,
+    "loc_err_t0": 0.0029,
+    "loc_err_mean": 0.0099,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.18,
+     0.36
+    ],
+    "steps": 250,
+    "seed": 20000076,
+    "loc_xy_t0": 0.0024160628218589902,
+    "yaw_bin": 0,
+    "hover_err": 0.0028951927886410773,
+    "yaw_err": null,
+    "e_true": 0.129,
+    "counts": {
+     "D0": [
+      0.0,
+      3.0,
+      15.0,
+      982.0
+     ],
+     "D2 (run)": [
+      10.0,
+      24.0,
+      5.0,
+      961.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1588,
+    "loc_err_t0": 0.0019,
+    "loc_err_mean": 0.0224,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.36,
+     -0.18
+    ],
+    "steps": 132,
+    "seed": 20000084,
+    "loc_xy_t0": 0.0018591516238732277,
+    "yaw_bin": 0,
+    "hover_err": 0.0073818969718730835,
+    "yaw_err": null,
+    "e_true": 0.032,
+    "counts": {
+     "D0": [
+      103.0,
+      0.0,
+      80.0,
+      345.0
+     ],
+     "D2 (run)": [
+      172.0,
+      3.0,
+      11.0,
+      342.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "edge",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1588,
+    "loc_err_t0": 0.0023,
+    "loc_err_mean": 0.0152,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.36,
+     -0.18
+    ],
+    "steps": 132,
+    "seed": 20000086,
+    "loc_xy_t0": 0.002175418815050224,
+    "yaw_bin": 90,
+    "hover_err": 0.006098688559556229,
+    "yaw_err": null,
+    "e_true": 0.032,
+    "counts": {
+     "D0": [
+      113.0,
+      0.0,
+      58.0,
+      357.0
+     ],
+     "D2 (run)": [
+      160.0,
+      0.0,
+      11.0,
+      357.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0063,
+    "loc_err_t0": 0.002,
+    "loc_err_mean": 0.0124,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.18,
+     0.36
+    ],
+    "steps": 250,
+    "seed": 20000078,
+    "loc_xy_t0": 0.0015566967747738104,
+    "yaw_bin": 90,
+    "hover_err": 0.0039361739413248924,
+    "yaw_err": null,
+    "e_true": 0.125,
+    "counts": {
+     "D0": [
+      50.0,
+      8.0,
+      23.0,
+      919.0
+     ],
+     "D2 (run)": [
+      51.0,
+      11.0,
+      22.0,
+      916.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "edge",
+    "success": true,
+    "cv_success": false,
+    "category": "success",
+    "steps_to_success": 132,
+    "max_height": 0.1581,
+    "loc_err_t0": 0.004,
+    "loc_err_mean": 0.0156,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.36,
+     -0.18
+    ],
+    "steps": 132,
+    "seed": 20000087,
+    "loc_xy_t0": 0.003971391944696869,
+    "yaw_bin": 135,
+    "hover_err": 0.005097091832693887,
+    "yaw_err": null,
+    "e_true": 0.331,
+    "counts": {
+     "D0": [
+      79.0,
+      0.0,
+      102.0,
+      347.0
+     ],
+     "D2 (run)": [
+      160.0,
+      2.0,
+      21.0,
+      345.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "dropped",
+    "steps_to_success": null,
+    "max_height": 0.1612,
+    "loc_err_t0": 0.0029,
+    "loc_err_mean": 0.0253,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.36,
+     -0.18
+    ],
+    "steps": 250,
+    "seed": 20000085,
+    "loc_xy_t0": 0.0028964221603505107,
+    "yaw_bin": 45,
+    "hover_err": 0.006703875854111426,
+    "yaw_err": 4.057940190657612,
+    "e_true": 0.331,
+    "counts": {
+     "D0": [
+      92.0,
+      50.0,
+      75.0,
+      783.0
+     ],
+     "D2 (run)": [
+      126.0,
+      158.0,
+      41.0,
+      675.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1523,
+    "loc_err_t0": 0.0025,
+    "loc_err_mean": 0.0093,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.36,
+     0.18
+    ],
+    "steps": 133,
+    "seed": 20000093,
+    "loc_xy_t0": 0.0022191325386975848,
+    "yaw_bin": 45,
+    "hover_err": 0.004716850962573154,
+    "yaw_err": 2.5078008576698,
+    "e_true": 0.338,
+    "counts": {
+     "D0": [
+      86.0,
+      140.0,
+      79.0,
+      227.0
+     ],
+     "D2 (run)": [
+      163.0,
+      0.0,
+      2.0,
+      367.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "dropped",
+    "steps_to_success": null,
+    "max_height": 0.149,
+    "loc_err_t0": 0.0022,
+    "loc_err_mean": 0.0083,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.36,
+     -0.0
+    ],
+    "steps": 250,
+    "seed": 20000088,
+    "loc_xy_t0": 0.00017158346899703324,
+    "yaw_bin": 0,
+    "hover_err": 0.00306415022715941,
+    "yaw_err": null,
+    "e_true": 0.168,
+    "counts": {
+     "D0": [
+      16.0,
+      152.0,
+      5.0,
+      827.0
+     ],
+     "D2 (run)": [
+      17.0,
+      69.0,
+      4.0,
+      910.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.022,
+    "loc_err_t0": 0.0029,
+    "loc_err_mean": 0.0109,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.36,
+     0.18
+    ],
+    "steps": 150,
+    "seed": 20000092,
+    "loc_xy_t0": 0.0026804965124640244,
+    "yaw_bin": 0,
+    "hover_err": 0.006188609749615798,
+    "yaw_err": 0.15887364401656057,
+    "e_true": 0.621,
+    "counts": {
+     "D0": [
+      18.0,
+      3.0,
+      33.0,
+      546.0
+     ],
+     "D2 (run)": [
+      28.0,
+      4.0,
+      23.0,
+      545.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "cylinder",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "dropped",
+    "steps_to_success": null,
+    "max_height": 0.1548,
+    "loc_err_t0": 0.0014,
+    "loc_err_mean": 0.0198,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.36,
+     -0.0
+    ],
+    "steps": 250,
+    "seed": 20000090,
+    "loc_xy_t0": 0.0002438227455161735,
+    "yaw_bin": 90,
+    "hover_err": 0.00335032689438475,
+    "yaw_err": null,
+    "e_true": 0.253,
+    "counts": {
+     "D0": [
+      47.0,
+      65.0,
+      7.0,
+      881.0
+     ],
+     "D2 (run)": [
+      43.0,
+      58.0,
+      11.0,
+      888.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "pushed",
+    "steps_to_success": null,
+    "max_height": 0.005,
+    "loc_err_t0": 0.0018,
+    "loc_err_mean": 0.0122,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.36,
+     -0.0
+    ],
+    "steps": 250,
+    "seed": 20000089,
+    "loc_xy_t0": 0.0009235503941634296,
+    "yaw_bin": 45,
+    "hover_err": 0.002332257231603021,
+    "yaw_err": null,
+    "e_true": 0.127,
+    "counts": {
+     "D0": [
+      3.0,
+      0.0,
+      41.0,
+      956.0
+     ],
+     "D2 (run)": [
+      33.0,
+      3.0,
+      11.0,
+      953.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "box",
+    "zone": "edge",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1496,
+    "loc_err_t0": 0.0031,
+    "loc_err_mean": 0.0079,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.36,
+     0.18
+    ],
+    "steps": 133,
+    "seed": 20000095,
+    "loc_xy_t0": 0.002804859130907549,
+    "yaw_bin": 135,
+    "hover_err": 0.005413194669474214,
+    "yaw_err": 1.2368918577387507,
+    "e_true": 0.43,
+    "counts": {
+     "D0": [
+      158.0,
+      6.0,
+      2.0,
+      366.0
+     ],
+     "D2 (run)": [
+      158.0,
+      11.0,
+      2.0,
+      361.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "capsule",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0015,
+    "loc_err_t0": 0.005,
+    "loc_err_mean": 0.0113,
+    "reach_dist": 0.4025,
+    "obj_xy": [
+     0.36,
+     0.18
+    ],
+    "steps": 250,
+    "seed": 20000094,
+    "loc_xy_t0": 0.004946364787621296,
+    "yaw_bin": 90,
+    "hover_err": 0.004399158408954848,
+    "yaw_err": 2.762528627761906,
+    "e_true": 0.623,
+    "counts": {
+     "D0": [
+      0.0,
+      5.0,
+      46.0,
+      949.0
+     ],
+     "D2 (run)": [
+      6.0,
+      11.0,
+      40.0,
+      943.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "torus",
+    "zone": "edge",
+    "success": false,
+    "cv_success": false,
+    "category": "not_lifted",
+    "steps_to_success": null,
+    "max_height": 0.0072,
+    "loc_err_t0": 0.0018,
+    "loc_err_mean": 0.0129,
+    "reach_dist": 0.36,
+    "obj_xy": [
+     0.36,
+     0.0
+    ],
+    "steps": 250,
+    "seed": 20000091,
+    "loc_xy_t0": 0.001353565787699805,
+    "yaw_bin": 135,
+    "hover_err": 0.003584120936803878,
+    "yaw_err": null,
+    "e_true": 0.128,
+    "counts": {
+     "D0": [
+      21.0,
+      5.0,
+      26.0,
+      948.0
+     ],
+     "D2 (run)": [
+      36.0,
+      8.0,
+      11.0,
+      945.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1567,
+    "loc_err_t0": 0.0019,
+    "loc_err_mean": 0.0252,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     0.36,
+     0.36
+    ],
+    "steps": 133,
+    "seed": 20000096,
+    "loc_xy_t0": 0.0017639356100407153,
+    "yaw_bin": 0,
+    "hover_err": 0.007844608268276286,
+    "yaw_err": null,
+    "e_true": 0.035,
+    "counts": {
+     "D0": [
+      97.0,
+      0.0,
+      86.0,
+      349.0
+     ],
+     "D2 (run)": [
+      171.0,
+      5.0,
+      12.0,
+      344.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 135,
+    "max_height": 0.1507,
+    "loc_err_t0": 0.0027,
+    "loc_err_mean": 0.0184,
+    "reach_dist": 0.5093,
+    "obj_xy": [
+     0.3601,
+     0.3602
+    ],
+    "steps": 135,
+    "seed": 20000097,
+    "loc_xy_t0": 0.0026522093271045774,
+    "yaw_bin": 45,
+    "hover_err": 0.007297007229214621,
+    "yaw_err": 1.1394686643328769,
+    "e_true": 0.334,
+    "counts": {
+     "D0": [
+      139.0,
+      0.0,
+      43.0,
+      358.0
+     ],
+     "D2 (run)": [
+      166.0,
+      0.0,
+      16.0,
+      358.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "sphere",
+    "zone": "corner",
+    "success": true,
+    "cv_success": true,
+    "category": "success",
+    "steps_to_success": 133,
+    "max_height": 0.1578,
+    "loc_err_t0": 0.0018,
+    "loc_err_mean": 0.0254,
+    "reach_dist": 0.5091,
+    "obj_xy": [
+     0.36,
+     0.36
+    ],
+    "steps": 133,
+    "seed": 20000098,
+    "loc_xy_t0": 0.0017624965601939673,
+    "yaw_bin": 90,
+    "hover_err": 0.008079529019619234,
+    "yaw_err": null,
+    "e_true": 0.032,
+    "counts": {
+     "D0": [
+      107.0,
+      0.0,
+      76.0,
+      349.0
+     ],
+     "D2 (run)": [
+      173.0,
+      5.0,
+      10.0,
+      344.0
+     ]
+    },
+    "side_cam": "wrist"
+   },
+   {
+    "family": "ellipsoid",
+    "zone": "corner",
+    "success": false,
+    "cv_success": false,
+    "category": "off_table",
+    "steps_to_success": null,
+    "max_height": 0.0005,
+    "loc_err_t0": 0.0011,
+    "loc_err_mean": 0.0107,
+    "reach_dist": 0.5093,
+    "obj_xy": [
+     0.3602,
+     0.3601
+    ],
+    "steps": 147,
+    "seed": 20000099,
+    "loc_xy_t0": 0.0009658095530380657,
+    "yaw_bin": 135,
+    "hover_err": 0.004458491897527964,
+    "yaw_err": null,
+    "e_true": 0.073,
+    "counts": {
+     "D0": [
+      0.0,
+      6.0,
+      26.0,
+      556.0
+     ],
+     "D2 (run)": [
+      4.0,
+      8.0,
+      22.0,
+      554.0
+     ]
+    },
+    "side_cam": "wrist"
+   }
+  ],
+  "detector_run": "models/d2_old.pt"
+ }
+}
