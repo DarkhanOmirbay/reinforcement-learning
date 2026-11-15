@@ -162,9 +162,31 @@ def build_xml(obj, obj_xy=(0.0, 0.0), obj_yaw=0.0, cam_res=128, wrist_cam_pos=(-
 </mujoco>"""
 
 
+TOUCH_SENSORS = [f"{b}_touch" for b in TIP_BODIES]
+
+
+def add_force_sensors(spec):
+    """Force sensing of a real hand: a touch sensor on every fingertip pad (normal force of all contacts inside a site
+    3 mm larger than the pad capsule) and a force sensor between the wrist and the hand (the hand's weight, plus the
+    weight of a lifted object)."""
+    for b in TIP_BODIES:
+        body = spec.body(b)
+        pad = [g for g in body.geoms if g.type == mujoco.mjtGeom.mjGEOM_CAPSULE][0]
+        body.add_site(name=f"{b}_touch", type=mujoco.mjtGeom.mjGEOM_CAPSULE, pos=list(pad.pos), quat=list(pad.quat),
+                      size=[pad.size[0] + 0.003, pad.size[1] + 0.003, 0.0], group=5)
+        spec.add_sensor(name=f"{b}_touch", type=mujoco.mjtSensor.mjSENS_TOUCH, objtype=mujoco.mjtObj.mjOBJ_SITE,
+                        objname=f"{b}_touch")
+    spec.body("mount").add_site(name="wrist_ft", pos=[0.0, 0.0, 0.0], group=5)
+    spec.add_sensor(name="wrist_force", type=mujoco.mjtSensor.mjSENS_FORCE, objtype=mujoco.mjtObj.mjOBJ_SITE,
+                    objname="wrist_ft")
+
+
 def compile_scene(obj, finger_kp=3.0, **kw):
-    """Compile the scene; scale the object's mass and inertia to the sampled mass; stiffen the finger servos."""
-    model = mujoco.MjModel.from_xml_string(build_xml(obj, **kw))
+    """Compile the scene (with the force sensors); scale the object's mass and inertia to the sampled mass; stiffen
+    the finger servos."""
+    spec = mujoco.MjSpec.from_string(build_xml(obj, **kw))
+    add_force_sensors(spec)
+    model = spec.compile()
     b = model.body("object").id
     ratio = obj["mass"] / model.body_mass[b]
     model.body_mass[b] *= ratio

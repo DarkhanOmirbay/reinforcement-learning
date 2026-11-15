@@ -54,7 +54,8 @@ def record(env, ep, policy, max_steps=None):
     obs = env.reset(seed=ep["seed"], obj=episode_object(ep), xy=ep["xy"], yaw=ep["yaw"], start=ep["start"])
     policy.begin(env)
     rec = {"obj": env.obj, "scene_kw": dict(env.scene_kw), "qpos": [], "frames": [], "pads_px": [], "gt": [],
-           "confirmed": [], "height": [], "phase": [], "est": [], "top": None}
+           "confirmed": [], "height": [], "phase": [], "est": [], "top": None, "touch": [], "load": [], "held": [],
+           "grasp": []}
     rec["top"] = env.frames.get("top_cam")
     done, t = False, 0
     while not done and (max_steps is None or t < max_steps):
@@ -70,6 +71,10 @@ def record(env, ep, policy, max_steps=None):
         ctl = getattr(policy, "ctl", None) or getattr(getattr(policy, "res", None), "base", None)
         rec["phase"].append(ctl.phase if ctl is not None else "")
         rec["est"].append(None if env.tracker.pos is None else env.tracker.pos.copy())
+        rec["touch"].append(info["touch"].copy())
+        rec["load"].append(info["load_gain"])
+        rec["held"].append(info["held_confirmed"])
+        rec["grasp"].append(info["force_grasp"])
     rec.update(success=bool(env.ever_success), cv_success=bool(env.ever_cv_success), zone=env.zone,
                category=env.failure_category(), family=env.obj["family"])
     return rec
@@ -143,9 +148,13 @@ def episode_frames(rec, title):
         body = np.concatenate([big, right], axis=1)
         cv = "".join("X" if c else "." for c in rec["confirmed"][t])
         gt = "".join("X" if g else "." for g in rec["gt"][t])
+        f = rec["touch"][t]
+        force = (f"force sensors: fingertips ff {f[0]:4.1f} mf {f[1]:4.1f} rf {f[2]:4.1f} th {f[3]:4.1f} N | wrist load "
+                 f"{rec['load'][t]:+5.2f} N | grasp {'CONFIRMED' if rec['grasp'][t] else '-'} | held (weight felt) "
+                 f"{'CONFIRMED' if rec['held'][t] else '-'}")
         bar = text_bar(body.shape[1], [f"{title}   t = {t / 20:4.1f} s   object height {100 * rec['height'][t]:5.1f} cm",
                                        f"contact ff mf rf th: CV-confirmed [{cv}]  ground truth [{gt}]   "
-                                       f"(filled circle = CV-confirmed, white dot = ground truth)"])
+                                       f"(filled circle = CV-confirmed, white dot = ground truth)", force], height=62)
         out.append(np.concatenate([bar, body], axis=0))
     return out
 
@@ -314,6 +323,21 @@ def policy_videos(runs="runs", smoke=False):
                            f"Same corner episode: {ep['family']} at ({ep['xy'][0]:+.2f}, {ep['xy'][1]:+.2f}) m")
         made.append(path.name)
         print("video", path.name, flush=True)
+    fin_dir = best_seed("residual_force", runs)
+    if fin_dir is not None:                    # the final DRL agent: grasp confirmed by the force sensors
+        cfg_f, pol_f = load_policy(fin_dir)
+        rows_f = json.loads((fin_dir / "final.json").read_text())["episodes"]
+        env = AnyGraspEnv(EnvConfig(**cfg_f["env"]))
+        for tag, n in (("corner", 2), ("edge", 1), ("inner", 1)):
+            for k, ep in enumerate(pick(rows_f, eps, lambda ep, z=tag: ep["zone"] == z, n)):
+                rec = record(env, ep, pol_f)
+                path = VID / f"final_{tag}_{k}_{ep['family']}.mp4"
+                episode_video(rec, path, f"Final agent (residual SAC, force-confirmed grasp): {ep['family']} at "
+                                         f"({ep['xy'][0]:+.2f}, {ep['xy'][1]:+.2f}) m ({tag}), "
+                                         f"{'success' if rec['success'] else rec['category']}")
+                made.append(path.name)
+                print("video", path.name, flush=True)
+        env.cams.close()
     res_dir = best_seed("residual", runs)
     if res_dir is not None:
         cfg_r, pol_r = load_policy(res_dir)

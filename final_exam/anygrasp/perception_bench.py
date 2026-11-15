@@ -38,7 +38,7 @@ def _episode(args):
 
     ep, side_cam, main_det, extra, use_yaw = args
     env = AnyGraspEnv(EnvConfig(detector="D2", detector_path=main_det, features=True, side_cam_mode=side_cam,
-                                stop_on_success=True))
+                                stop_on_success=True, confirm="cv+force"))
     others = {name: (LearnedDetector(ROOT / p), Confirmation()) for name, p in extra}
     d0_conf = Confirmation()
     obs = env.reset(seed=ep["seed"], obj=episode_object(ep), xy=ep["xy"], yaw=ep["yaw"], start=ep["start"])
@@ -91,7 +91,13 @@ def summarize(rows):
     loc0 = [r["loc_xy_t0"] for r in rows if r["loc_xy_t0"] is not None]
     hov = [r["hover_err"] for r in rows if r["hover_err"] is not None]
     yaw = [r["yaw_err"] for r in rows if r["yaw_err"] is not None]
+    pinch = {k: np.sum([r["pinch"][k] for r in rows], axis=0) for k in ("cv", "force", "cv+force")}
+    fs = np.array([r["force_success"] for r in rows])
+    gs = np.array([r["success"] for r in rows])
     return {"n": len(rows), "success": float(np.mean([r["success"] for r in rows])), "per_zone": _rate(rows, "zone"),
+            "force_success": float(fs.mean()), "force_vs_gt": {"both": int((fs & gs).sum()), "gt_only": int((gs & ~fs).sum()),
+                                                               "force_only": int((fs & ~gs).sum())},
+            "pinch": {k: _f1(v) for k, v in pinch.items()},
             "per_yaw": _rate(rows, "yaw_bin"), "per_family": _rate(rows, "family"),
             "categories": {c: sum(r["category"] == c for r in rows) for c in sorted({r["category"] for r in rows})},
             "loc_err_t0_median": float(np.median(loc0)) if loc0 else None,
@@ -145,6 +151,15 @@ def report(results):
              ", ".join(f"{k}°: {100 * v:.0f}%" for k, v in s["per_yaw"].items()) + ".",
              "Per family: " + ", ".join(f"{k} {100 * v:.0f}%" for k, v in s["per_family"].items()) + ".",
              "Outcomes: " + ", ".join(f"{k} {v}" for k, v in s["categories"].items()) + ".", "",
+             "Grasp confirmation (thumb + at least one finger holding the object, every decision; against ground truth):",
+             "", "| confirmed by | precision | recall | F1 |", "|---|---|---|---|"] + [
+             f"| {name} | {s['pinch'][k]['precision']:.3f} | {s['pinch'][k]['recall']:.3f} | {s['pinch'][k]['f1']:.3f} |"
+             for k, name in (("cv", "CV (D2 + confirmation)"), ("force", "fingertip force sensors"),
+                             ("cv+force", "CV and force sensors"))] + [
+             "", f"Force-confirmed success (force sensors feel the grasp and the wrist feels the weight for 3 s): "
+                 f"{100 * s['force_success']:.0f}% against {100 * s['success']:.0f}% ground truth (both "
+                 f"{s['force_vs_gt']['both']}, ground truth only {s['force_vs_gt']['gt_only']}, force only "
+                 f"{s['force_vs_gt']['force_only']} episodes).", "",
              f"Localisation (x, y): median error {1000 * (s['loc_err_t0_median'] or 0):.1f} mm at t = 0, "
              f"{1000 * (s['loc_err_hover_median'] or 0):.1f} mm while hovering; narrow-axis error "
              f"{s['yaw_err_median_deg'] or float('nan'):.1f}° (elongated objects).", "",
@@ -171,7 +186,10 @@ def report(results):
               ("localisation (x, y) < 1 cm at t = 0", (s["loc_err_t0_median"] or 1) < 0.01),
               ("localisation (x, y) < 1 cm while hovering", (s["loc_err_hover_median"] or 1) < 0.01),
               ("narrow axis < 15 degrees", (s["yaw_err_median_deg"] or 90) < 15),
-              ("detector F1 >= 0.85 in every zone", all(run.get(k, {"f1": 0})["f1"] >= 0.85 for k in ZONES))]
+              ("detector F1 >= 0.85 in every zone", all(run.get(k, {"f1": 0})["f1"] >= 0.85 for k in ZONES)),
+              ("force-sensor grasp confirmation F1 >= 0.85", s["pinch"]["force"]["f1"] >= 0.85),
+              ("force-confirmed success agrees with ground truth in >= 90 % of episodes",
+               (s["force_vs_gt"]["gt_only"] + s["force_vs_gt"]["force_only"]) <= 0.1 * s["n"])]
     lines += ["", "G0 checks:"] + [f"- {'PASS' if ok else 'FAIL'}: {name}" for name, ok in checks]
     lines.append(f"\nG0 verdict: {'PASS' if all(ok for _, ok in checks) else 'FAIL (send this output to Claude)'}")
     return "\n".join(lines)

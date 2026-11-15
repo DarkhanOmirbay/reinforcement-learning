@@ -8,6 +8,12 @@ starts at HOME, at a random pose or where the curriculum puts it.
 Policy at 20 Hz (25 physics steps of 2 ms), horizon 250 steps (12.5 s). Contact modes: M0 privileged simulator
 contact, M1 CV-confirmed contact (D0/D1/D2 on the palm and wrist-mounted side cameras + K-frame confirmation).
 
+Force sensing (MuJoCo sensors, with noise): a touch sensor on every fingertip pad and a force sensor between the wrist
+and the hand. CV confirms the contacts; with ``confirm="cv+force"`` the grasp is confirmed only when the fingertip
+force sensors also feel the thumb and a finger pressing; the hold (reward and the robot's own success judgement
+``force_success``) is confirmed by the force sensors alone: thumb and a finger pressing, and the wrist feels the
+object's weight, for 3 s above 10 cm. Ground-truth success is unchanged.
+
 The actor observation contains only camera-based estimates and proprioception (``obs_parts``); ``self.priv`` holds
 privileged simulator state for the asymmetric critic (never given to the actor). Reward: the brief's terms (contact,
 opposition and hold on CV-confirmed contact; lift, drop, effort) plus potential-based reach and yaw-alignment shaping
@@ -16,6 +22,7 @@ object leaves the table. Success: ground truth (>= 10 cm for 3 s with >= 2 pads 
 """
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -27,7 +34,7 @@ from .objects import TEST2_FAMILIES, TRAIN_FAMILIES, object_parts, sample_object
 from .perception import (Cameras, Confirmation, DepthGapDetector, backproject, fingertip_pads, object_mask,
                          pad_normal_forces)
 from .placement import HOME_START, max_xy, nearest_yaw, random_start, sample_uniform_xy, zone_of
-from .scene import FINGERS, HOME, TABLE_HALF, YAW_LIMIT, Z_RANGE, compile_scene
+from .scene import FINGERS, HOME, TABLE_HALF, TOUCH_SENSORS, YAW_LIMIT, Z_RANGE, compile_scene
 
 ROOT = Path(__file__).resolve().parent.parent
 FINGER_STEP = 0.10                              # rad per decision at action = 1 (joint actions)
@@ -87,6 +94,13 @@ class EnvConfig:
     mass_scale: float = 1.0
     friction_scale: float = 1.0
     features: bool = False           # compute learned-detector features even with D0 (dataset)
+    # force sensing: a touch sensor on every fingertip pad and a force sensor between the wrist and the hand
+    confirm: str = "cv"              # grasp confirmation: "cv" (thumb + finger CV-confirmed) | "cv+force" (and the
+                                     # fingertip force sensors feel the thumb and a finger pressing)
+    force_obs: bool = False          # put the force readings and confirmations in the observation
+    force_noise: float = 0.05        # N, Gaussian noise of every force reading
+    touch_threshold: float = 0.3     # N, fingertip force that counts as pressing
+    load_threshold: float = 0.3      # N, extra wrist load that counts as holding a lifted object (about 30 g)
     # reward weights
     w_contact: float = 0.1
     w_opposition: float = 0.2
@@ -177,6 +191,14 @@ class AnyGraspEnv:
         b = m.body("object").id
         self.obj_qadr = m.jnt_qposadr[m.body_jntadr[b]]
         self.obj_vadr = m.jnt_dofadr[m.body_jntadr[b]]
+        self.touch_adr = np.array([m.sensor(n).adr[0] for n in TOUCH_SENSORS])
+        self.ft_adr = m.sensor("wrist_force").adr[0]
+        self.ft_site = m.site("wrist_ft").id
+
+    def wrist_load(self):
+        """Vertical force the wrist sensor measures (N): the hand's weight, plus a held object's weight."""
+        f = self.data.sensordata[self.ft_adr:self.ft_adr + 3]
+        return float((self.data.site_xmat[self.ft_site].reshape(3, 3) @ f)[2])
 
     def synergy_targets(self, s):
         b = self.syn_basis
@@ -264,6 +286,10 @@ class AnyGraspEnv:
         self.rest_pos = self.obj_pos()
         self.rest_z = float(self.rest_pos[2])
         self.confirm = Confirmation(4, c.k_on, c.m_off, c.p_on, c.p_off)
+        self.force_conf = Confirmation(4, c.k_on, c.m_off, c.p_on, c.p_off)
+        self.load0 = self.wrist_load()                               # the free hand's weight (sensor tare)
+        self.load_hist = deque(maxlen=5)
+        self.force_success_steps, self.ever_force_success = 0, False
         self.tracker.reset()
         self.t, self.prev_action = 0, np.zeros(self.n_act)
         self.lifted, self.hold_steps, self.hold_paid = False, 0, False
@@ -273,7 +299,8 @@ class AnyGraspEnv:
         self.last_top = -10
         self.stats = {"min_dist_xy": np.inf, "reached": False, "max_height": 0.0, "displacement": 0.0,
                       "ever_gt2": False, "off_table": False, "loc_err_sum": 0.0, "loc_err_n": 0, "loc_err_t0": None,
-                      "steps_to_success": None}
+                      "steps_to_success": None,
+                      "pinch": {k: np.zeros(4, int) for k in ("cv", "force", "cv+force")}}   # tp, fp, fn, tn
         obs = self._observe(render_top=True)
         est = self.tracker.pos
         self.stats["loc_err_t0"] = None if est is None else float(np.linalg.norm(est - self.obj_pos()))
@@ -307,6 +334,19 @@ class AnyGraspEnv:
         self.cv_confirmed = self.confirm.update(self.cv_prob)
         self.pad_force = pad_normal_forces(self.model, self.data)
         self.gt_contact = self.pad_force > 0.2
+        # force sensors: fingertip touch (all contacts at the pad, not only the object) and the wrist load
+        noise = self.rng.normal(0.0, c.force_noise, 5) if c.sensor_noise else np.zeros(5)
+        self.touch = np.maximum(self.data.sensordata[self.touch_adr] + noise[:4], 0.0)
+        self.load_hist.append(self.wrist_load() + noise[4])
+        self.load_gain = float(np.mean(self.load_hist)) - self.load0
+        self.force_contact = self.force_conf.update((self.touch > c.touch_threshold).astype(float))
+        cv = self.cv_confirmed
+        self.cv_pinch = bool(cv[3] and cv[:3].any())
+        self.force_grasp = bool(self.force_contact[3] and self.force_contact[:3].any())
+        # CV confirms the contacts (lift decision: CV pinch, and with "cv+force" the force sensors must agree); the force
+        # sensors confirm the grasp and the hold: thumb + finger pressing, and the wrist feels the object's weight
+        self.grasp_confirmed = self.cv_pinch and (self.force_grasp if c.confirm == "cv+force" else True)
+        self.held_confirmed = self.force_grasp and self.load_gain > c.load_threshold
         self.gaps = gaps
         hand_pts = np.vstack([clouds[k] for k in HAND_CAMS]) if any(len(clouds[k]) for k in HAND_CAMS) else None
         top_pts = None
@@ -348,6 +388,9 @@ class AnyGraspEnv:
                                np.log1p(tr.n_pts) / 7.0]),
             "time": np.array([self.t / c.horizon]),
         }
+        if c.force_obs:
+            parts["force"] = np.concatenate([np.log1p(self.touch), [np.clip(self.load_gain, -5.0, 5.0) / 2.0,
+                                                                   float(self.force_grasp), float(self.held_confirmed)]])
         self.obs_parts = parts
         # privileged state (asymmetric critic, shaping, evaluation)
         pos = self.obj_pos()
@@ -393,7 +436,9 @@ class AnyGraspEnv:
         obs = self._observe(render_top=top)
         r, info, term = self._reward(a)
         self.prev_action = a
-        trunc = self.t >= c.horizon or (c.stop_on_success and self.ever_success)
+        st = self.stats["steps_to_success"]
+        trunc = self.t >= c.horizon or (c.stop_on_success and self.ever_success and
+                                        (self.ever_force_success or self.t - st >= 30))   # give the force check time
         return obs, r, term, trunc, info
 
     # ------------------------------------------------------------------ reward
@@ -428,7 +473,8 @@ class AnyGraspEnv:
                      "pad": -c.w_pad * min(pad, c.pad_clip), "shaping": c.shaping_gamma * phi - self.phi_prev,
                      "lift": c.w_lift * float(np.clip(height / 0.10, 0.0, 1.0)), "hold": 0.0, "drop": 0.0}
             self.phi_prev = phi
-            self.hold_steps = self.hold_steps + 1 if (height > 0.10 and n >= 2) else 0
+            held = self.force_grasp if c.confirm == "cv+force" else n >= 2      # force-confirmed grasp
+            self.hold_steps = self.hold_steps + 1 if (height > 0.10 and held) else 0
             if self.hold_steps >= 60 and not self.hold_paid:            # 3 s at 20 Hz
                 terms["hold"] = c.w_hold
                 self.hold_paid = True
@@ -448,6 +494,14 @@ class AnyGraspEnv:
             self.stats["steps_to_success"] = self.t
         self.ever_success = self.ever_success or self.success_steps >= 60
         self.ever_cv_success = self.ever_cv_success or self.cv_success_steps >= 60
+        # the robot's own judgement of success: force-confirmed grasp + the wrist feels the weight, 3 s above 10 cm
+        self.force_success_steps = self.force_success_steps + 1 if (height > 0.10 and self.held_confirmed) else 0
+        self.ever_force_success = self.ever_force_success or self.force_success_steps >= 60
+        gt_pinch = bool(gt[3] and gt[:3].any())
+        for key, val in (("cv", self.cv_pinch), ("force", self.force_grasp),
+                         ("cv+force", self.cv_pinch and self.force_grasp)):
+            self.stats["pinch"][key] += [val and gt_pinch, val and not gt_pinch, gt_pinch and not val,
+                                         not val and not gt_pinch]
         # episode statistics (privileged; analysis only)
         st, tcp = self.stats, self.tcp()
         dxy = float(np.hypot(*(tcp[:2] - pos[:2])))
@@ -463,7 +517,10 @@ class AnyGraspEnv:
             st["loc_err_n"] += 1
         info = {"height": height, "gt_contact": gt.copy(), "cv_confirmed": cv.copy(), "cv_prob": self.cv_prob.copy(),
                 "success": self.ever_success, "cv_success": self.ever_cv_success, "hold_bonus_paid": self.hold_paid,
-                "family": self.obj["family"], "reward_terms": terms, "off_table": off_table, "zone": self.zone}
+                "family": self.obj["family"], "reward_terms": terms, "off_table": off_table, "zone": self.zone,
+                "touch": self.touch.copy(), "load_gain": self.load_gain, "force_grasp": self.force_grasp,
+                "grasp_confirmed": self.grasp_confirmed, "held_confirmed": self.held_confirmed,
+                "force_success": self.ever_force_success}
         return float(r), info, off_table
 
     # ------------------------------------------------------------------ episode summary
@@ -489,7 +546,9 @@ class AnyGraspEnv:
                 "loc_err_t0": None if st["loc_err_t0"] is None else round(st["loc_err_t0"], 4),
                 "loc_err_mean": round(st["loc_err_sum"] / st["loc_err_n"], 4) if st["loc_err_n"] else None,
                 "reach_dist": round(float(np.linalg.norm(self.start[:2] - self.rest_pos[:2])), 4),
-                "obj_xy": [round(float(v), 4) for v in self.rest_pos[:2]], "steps": self.t}
+                "obj_xy": [round(float(v), 4) for v in self.rest_pos[:2]], "steps": self.t,
+                "force_success": bool(self.ever_force_success),
+                "pinch": {k: v.tolist() for k, v in st["pinch"].items()}}
 
     def ideal_yaw(self):
         """Hand yaw that closes across the object's narrow axis (true geometry; scripted start sampling only)."""

@@ -3,7 +3,10 @@
 * ``main``: Part 2's SAC agent (two finger synergies, CV-confirmed contact) with the 4-DoF wrist over the whole
   table, learning everything (reach, turn, grasp, lift), 500k steps;
 * ``residual``: residual RL (Part 2's stated next step): SAC learns corrections (at most +-0.5) on top of the scripted
-  reach-and-grasp controller, 250k steps, learning rate 1e-4, validation every 25k steps.
+  reach-and-grasp controller, 250k steps, learning rate 1e-4, validation every 25k steps;
+* ``residual_force`` (the final DRL agent, after the professor's official task): residual RL with smaller corrections
+  (at most +-0.2, so the claw's squeeze and lift are not disturbed), the fingertip and wrist force sensors in the
+  observation, and the grasp confirmed by the force sensors (CV confirms the contacts); 200k steps.
 
 ``config(name)`` merges a configuration over ``BASE``. The other configurations are kept for completeness.
 """
@@ -43,6 +46,9 @@ CONFIGS = {
     "main": {},
     "residual": {**RESIDUAL, "steps": 250_000, "eval_every": 25_000, "checkpoint_every": 25_000,
                  "agent": {"lr": 1e-4}},
+    "residual_force": {**RESIDUAL, "residual_beta": 0.2, "steps": 200_000, "eval_every": 25_000,
+                       "checkpoint_every": 25_000, "agent": {"lr": 1e-4},
+                       "env": {"confirm": "cv+force", "force_obs": True}},
     # not run in the final exam (kept, tested)
     # "anywhere" questions
     "center_only": {"env": {"placement": "center"}},          # objects only at the centre +-2 cm (Part 2)
@@ -55,7 +61,9 @@ CONFIGS = {
 }
 
 STAGES = {"main": {"title": "full RL: SAC over the whole table, 1 run, 500k steps", "jobs": [("main", 0)]},
-          "residual": {"title": "residual RL on the scripted controller, 1 run, 250k steps", "jobs": [("residual", 0)]}}
+          "residual": {"title": "residual RL on the scripted controller, 1 run, 250k steps", "jobs": [("residual", 0)]},
+          "residual_force": {"title": "residual RL with force-sensor grasp confirmation, 1 run, 200k steps",
+                             "jobs": [("residual_force", 0)]}}
 
 
 def _merge(base, over):

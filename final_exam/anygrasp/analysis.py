@@ -31,17 +31,18 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 RUNS, RES, FIG = ROOT / "runs", ROOT / "results", ROOT / "figures"
 LABEL = {"main": "full RL (SAC, asym. critic + demos + curriculum)", "residual": "residual RL on the controller",
+         "residual_force": "residual RL + force-sensor grasp confirmation",
          "scripted": "scripted controller (vision only)", "scripted_noyaw": "scripted controller, no wrist yaw",
          "center_only": "trained on centred objects only",
          "no_yaw": "no wrist yaw (3-DoF)", "no_curr": "no curriculum", "no_demo": "no demonstrations",
          "no_asym": "no asymmetric critic", "M0": "privileged contact (M0)"}
-ORDER = ["main", "residual", "scripted", "scripted_noyaw", "center_only", "no_yaw", "no_curr", "no_demo", "no_asym",
+ORDER = ["residual_force", "main", "residual", "scripted", "scripted_noyaw", "center_only", "no_yaw", "no_curr", "no_demo", "no_asym",
          "M0"]
 ABLATIONS = ["center_only", "no_yaw", "no_curr", "no_demo", "no_asym", "M0"]
 ZONES = ("inner", "edge", "corner")
 ELONGATED = ("box", "capsule", "ellipsoid")
 CATS = ["success", "never_reached", "pushed", "off_table", "no_grasp", "not_lifted", "dropped"]
-COLORS = {"main": "tab:blue", "residual": "tab:orange", "scripted": "tab:gray", "scripted_noyaw": "silver",
+COLORS = {"main": "tab:blue", "residual": "tab:orange", "residual_force": "tab:green", "scripted": "tab:gray", "scripted_noyaw": "silver",
           "center_only": "tab:red",
           "no_yaw": "tab:purple", "no_curr": "tab:green", "no_demo": "tab:brown", "no_asym": "tab:pink",
           "M0": "tab:olive"}
@@ -167,7 +168,7 @@ def load_eval_runs():
 # ----------------------------------------------------------------------------------------------- figures
 def fig_heatmaps(runs, path):
     from .placement import GRID
-    names = [n for n in ("scripted", "main", "residual", "center_only") if n in runs]
+    names = [n for n in ("scripted", "main", "residual", "residual_force", "center_only") if n in runs]
     if not names:
         return
     fig, axes = plt.subplots(1, len(names), figsize=(3.6 * len(names), 3.6), squeeze=False)
@@ -283,7 +284,7 @@ def fig_bars(groups, series, path, ylabel, title):
 
 
 def fig_reach(runs, path):
-    names = [n for n in ("scripted", "main", "residual", "center_only") if n in runs]
+    names = [n for n in ("scripted", "main", "residual", "residual_force", "center_only") if n in runs]
     if not names:
         return
     bins = np.array([0.0, 0.15, 0.25, 0.35, 0.45, 0.6])
@@ -306,7 +307,7 @@ def fig_reach(runs, path):
 
 
 def fig_failures(runs, path):
-    names = [n for n in ("scripted", "main", "residual", "center_only") if n in runs]
+    names = [n for n in ("scripted", "main", "residual", "residual_force", "center_only") if n in runs]
     if not names:
         return
     fig, axes = plt.subplots(1, len(names), figsize=(3.4 * len(names), 3.2), sharey=True, squeeze=False)
@@ -345,7 +346,7 @@ def main(argv=None):
     # main table
     md += ["## Test grid (100 episodes per seed: 5 x 5 positions x 4 object yaws, hand starts at the centre)", "",
            "| configuration | seeds | success % [95 % CI] | inner | edge | corner | elongated 45/90° | CV success | "
-           "false-confirmed episodes |", "|---|---|---|---|---|---|---|---|---|"]
+           "force-confirmed success | false-confirmed episodes |", "|---|---|---|---|---|---|---|---|---|---|"]
     for n in names:
         allr = grid_rows(runs, n)
         row = {"seeds": len(allr), "success": hier_boot(allr)}
@@ -357,13 +358,18 @@ def main(argv=None):
         fc = [np.mean([r.get("false_confirmed_episode", False) for r in s["final"]["episodes"]])
               for s in runs[n].values()]
         row["cv_success"], row["false_confirmed"] = float(np.mean(cv)), float(np.mean(fc))
+        eps_all = [r for s in runs[n].values() for r in s["final"]["episodes"]]
+        row["force_success"] = (float(np.mean([r["force_success"] for r in eps_all]))
+                                if eps_all and all("force_success" in r for r in eps_all) else float("nan"))
         out["table"][n] = row
         md.append(f"| {LABEL[n]} | {row['seeds']} | {pct(*row['success'])} | {pct(row['inner'][0])} | "
                   f"{pct(row['edge'][0])} | {pct(row['corner'][0])} | {pct(row['elongated_rot'][0])} | "
-                  f"{pct(row['cv_success'])} | {pct(row['false_confirmed'])} |")
+                  f"{pct(row['cv_success'])} | {pct(row['force_success'])} | {pct(row['false_confirmed'])} |")
     # primary comparisons (paired over the shared test-grid episodes)
     elong = lambda r: r["family"] in ELONGATED and r.get("yaw_bin") in (45, 90)
-    prim = [("main", "scripted", "all test episodes", lambda r: True),
+    prim = [("residual_force", "scripted", "all test episodes", lambda r: True),
+            ("residual_force", "main", "all test episodes", lambda r: True),
+            ("main", "scripted", "all test episodes", lambda r: True),
             ("residual", "scripted", "all test episodes", lambda r: True),
             ("residual", "main", "all test episodes", lambda r: True),
             ("scripted", "scripted_noyaw", "elongated objects at 45/90°", elong),
@@ -418,7 +424,8 @@ def main(argv=None):
         md.append(f"| {LABEL[n]} | " + " | ".join(pct(hier_boot(grid_rows(runs, n, lambda r, f=f: r["family"] == f))[0])
                                                 for f in fams) + " |")
     yaw_series = {n: [hier_boot(grid_rows(runs, n, lambda r, y=y: r["family"] in ELONGATED and r.get("yaw_bin") == y))
-                      for y in (0, 45, 90, 135)] for n in ("main", "residual", "scripted", "scripted_noyaw", "no_yaw")
+                      for y in (0, 45, 90, 135)] for n in ("main", "residual", "residual_force", "scripted",
+                                                           "scripted_noyaw", "no_yaw")
                   if n in runs}
     fig_bars(["0°", "45°", "90°", "135°"], yaw_series, FIG / "yaw_bins.png", "success (%)",
              "Elongated objects (box, capsule, ellipsoid) by object yaw")
@@ -431,6 +438,29 @@ def main(argv=None):
         rows = [r for s in runs[n].values() for r in s["final"]["episodes"]]
         cnt = Counter(r["category"] for r in rows)
         md.append(f"| {LABEL[n]} | " + " | ".join(f"{100 * cnt[c] / max(len(rows), 1):.0f}" for c in CATS) + " |")
+    # force-sensor grasp confirmation (runs and scripted episodes that recorded it)
+    fnames = [n for n in names if all("pinch" in r for s in runs[n].values() for r in s["final"]["episodes"])]
+    if fnames:
+        md += ["", "## Grasp confirmation: CV and force sensors (every decision of the test episodes, against ground "
+                   "truth: thumb and a finger holding the object)", "",
+               "| policy | CV: precision / recall / F1 | force sensors: precision / recall / F1 | CV and force: "
+               "precision / recall / F1 | force-confirmed vs true success (both / true only / force only) |",
+               "|---|---|---|---|---|"]
+        out["force"] = {}
+        for n in fnames:
+            rows = [r for s in runs[n].values() for r in s["final"]["episodes"]]
+            cells = []
+            for k in ("cv", "force", "cv+force"):
+                tp, fp, fn, tn = np.sum([r["pinch"][k] for r in rows], axis=0)
+                pr, rc = tp / max(tp + fp, 1), tp / max(tp + fn, 1)
+                f1 = 2 * tp / max(2 * tp + fp + fn, 1)
+                cells.append(f"{pr:.2f} / {rc:.2f} / {f1:.2f}")
+                out["force"].setdefault(n, {})[k] = [float(pr), float(rc), float(f1)]
+            fs = np.array([r["force_success"] for r in rows])
+            gs = np.array([r["success"] for r in rows])
+            agree = f"{int((fs & gs).sum())} / {int((gs & ~fs).sum())} / {int((fs & ~gs).sum())}"
+            out["force"][n]["agreement"] = [int((fs & gs).sum()), int((gs & ~fs).sum()), int((fs & ~gs).sum())]
+            md.append(f"| {LABEL[n]} | " + " | ".join(cells) + f" | {agree} |")
     # E7 / E9 / E4
     ev = load_eval_runs()
     if ev:
@@ -472,7 +502,7 @@ def main(argv=None):
         d = json.loads(dec.read_text())
         md += ["", "Pilot decision: " + "; ".join(d.get("notes", []))]
     fig_heatmaps(runs, FIG / "heatmaps.png")
-    fig_curves(runs, ["main", "residual", "center_only", "no_yaw", "no_curr", "no_demo", "no_asym", "M0"],
+    fig_curves(runs, ["main", "residual", "residual_force", "center_only", "no_yaw", "no_curr", "no_demo", "no_asym", "M0"],
                FIG / "learning_curves.png")
     fig_reach(runs, FIG / "reach_distance.png")
     fig_failures(runs, FIG / "failures.png")

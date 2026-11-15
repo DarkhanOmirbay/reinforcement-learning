@@ -226,7 +226,10 @@ def test_training_resumes_from_its_checkpoint():
 
 
 def test_registry():
-    assert {k: v["jobs"] for k, v in STAGES.items()} == {"main": [("main", 0)], "residual": [("residual", 0)]}
+    assert {k: v["jobs"] for k, v in STAGES.items()} == {"main": [("main", 0)], "residual": [("residual", 0)],
+                                                         "residual_force": [("residual_force", 0)]}
+    fin = config("residual_force")
+    assert fin["residual_beta"] == 0.2 and fin["env"]["confirm"] == "cv+force" and fin["env"]["force_obs"]
     res = config("residual")
     assert res["algo"] == "sac_residual" and res["steps"] == 250_000 and res["agent"]["lr"] == 1e-4
     assert res["demo_episodes"] == 0 and not res["curriculum"] and res["eval_every"] == 25_000
@@ -236,3 +239,22 @@ def test_registry():
     assert main["steps"] == 500_000 and main["algo"] == "sac" and main["env"]["action"] == "synergy2"
     assert main["env"]["mode"] == "M1" and main["env"]["detector"] == "D2" and main["env"]["placement"] == "anywhere"
     json.dumps(main)
+
+
+def test_force_sensors_confirm_the_grasp_and_feel_the_weight():
+    e = env(confirm="cv+force", force_obs=True)
+    obj = sample_object(np.random.default_rng(8), "cylinder")
+    o = e.reset(seed=8, obj=obj, xy=(-0.36, 0.36), yaw=0.0, start=HOME_START)
+    assert o.shape == (74,) and np.allclose(e.touch, 0.0, atol=0.25) and abs(e.load_gain) < 0.3   # free hand
+    ctl = ReachGraspController(e)
+    loads, done = [], False
+    while not done:
+        o, r, term, trunc, info = e.step(ctl(o))
+        if info["held_confirmed"]:
+            loads.append(info["load_gain"])
+        done = term or trunc or info["force_success"]
+    assert info["success"] and info["force_success"]
+    assert abs(np.median(loads) - obj["mass"] * 9.81) < 0.2 * obj["mass"] * 9.81      # the wrist feels the weight
+    s = e.episode_summary()
+    tp, fp, fn, tn = s["pinch"]["force"]
+    assert 2 * tp / (2 * tp + fp + fn) > 0.8                                          # force grasp agrees with truth

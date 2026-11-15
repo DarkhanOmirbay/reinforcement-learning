@@ -11,7 +11,8 @@ Phases:
   preshape thumb under the palm, fingers pre-curled (Part 2 claw posture)
   descend  vertically to the grasp height (TCP at half the object height), correcting x, y
   close    the Part-2 closing schedule (synergy-2: closing amount 0 -> 1 over 20 decisions)
-  lift     15 cm, as soon as >= 2 pads including the thumb are confirmed (or the closing schedule has ended)
+  lift     15 cm, as soon as the grasp is confirmed: thumb + finger CV-confirmed (and, with confirm="cv+force", felt by
+           the fingertip force sensors)
   hold     keep the pose; if the object is lost (no confirmed contact and the estimate stays low) the controller
            opens the hand and retries once from ``transit``.
 Wrist actions are computed from the error between the goal and the *commanded* target (which leads the measured pose
@@ -124,7 +125,8 @@ class ReachGraspController:
                 self._go("close")
             return self._action(goal, self.goal_yaw, self._syn(1, 0))
         conf = e.gt_contact if self.contacts == "gt" else e.cv_confirmed
-        grasped = bool(conf[3] and conf[:3].sum() >= 1)
+        # grasp confirmed: thumb + finger CV-confirmed (and felt by the fingertip force sensors with confirm="cv+force")
+        grasped = bool(conf[3] and conf[:3].sum() >= 1) if self.contacts == "gt" else e.grasp_confirmed
         if self.phase == "close":
             close = min(1.0, self.k / self.close_steps)
             if grasped and self.k >= self.close_steps + 3:           # squeeze settled with a thumb-finger pinch
