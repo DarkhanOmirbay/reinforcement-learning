@@ -1,0 +1,16 @@
+{
+ "step": 250000,
+ "total": 250000,
+ "wall": 5202,
+ "eta": 0,
+ "recent_return": 170.25869298924758,
+ "recent_success": 0.3,
+ "eval_success": 0.5277777777777778,
+ "curriculum_level": null,
+ "critic_loss": 3.532,
+ "q_mean": 19.6494,
+ "critic_grad": 201.481,
+ "actor_loss": -19.3385,
+ "entropy": -5.816,
+ "alpha": 0.0065
+}

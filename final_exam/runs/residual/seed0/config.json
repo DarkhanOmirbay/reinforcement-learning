@@ -1,0 +1,41 @@
+{
+  "algo": "sac_residual",
+  "steps": 250000,
+  "warmup": 5000,
+  "asym": true,
+  "demo_episodes": 0,
+  "demo_noise": 0.1,
+  "demo_noise_frac": 0.5,
+  "demo_frac": 0.2,
+  "demo_frac_until": 1000000000,
+  "bc_weight": 0.0,
+  "bc_until": 150000,
+  "curriculum": false,
+  "curriculum_cfg": {
+    "p_final": 0.2,
+    "window": 100,
+    "threshold": 0.25,
+    "step_cap": 60000
+  },
+  "residual_beta": 0.5,
+  "critic_warmup_updates": 10000,
+  "eval_every": 25000,
+  "val_episodes": 36,
+  "checkpoint_every": 25000,
+  "final_episodes": 100,
+  "agent": {
+    "reward_scale": 0.2,
+    "layer_norm": true,
+    "grad_clip": 10.0,
+    "lr": 0.0001
+  },
+  "env": {
+    "level": "W",
+    "mode": "M1",
+    "action": "synergy2",
+    "detector": "D2",
+    "placement": "anywhere"
+  },
+  "name": "residual",
+  "seed": 0
+}

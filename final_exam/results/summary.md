@@ -5,21 +5,25 @@
 | configuration | seeds | success % [95 % CI] | inner | edge | corner | elongated 45/90° | CV success | false-confirmed episodes |
 |---|---|---|---|---|---|---|---|---|
 | full RL (SAC, asym. critic + demos + curriculum) | 1 | 11 [5, 17] | 19 | 8 | 0 | 8 | 12 | 4 |
+| residual RL on the controller | 1 | 43 [33, 53] | 58 | 38 | 25 | 52 | 39 | 1 |
 | scripted controller (vision only) | 1 | 57 [47, 67] | 67 | 50 | 56 | 52 | 48 | 0 |
-| scripted controller, no wrist yaw | 1 | 60 [51, 69] | 64 | 56 | 62 | 56 | 50 | 0 |
+| scripted controller, no wrist yaw | 1 | 60 [50, 69] | 64 | 56 | 62 | 56 | 50 | 0 |
 
 ## Primary comparisons (pre-declared; paired sign-flip test over the shared grid episodes, Holm-corrected)
 
 | comparison | subset (episodes) | difference (points) [95 % CI] | p | p (Holm) |
 |---|---|---|---|---|
-| full RL (SAC, asym. critic + demos + curriculum) vs scripted controller (vision only) | all test episodes (100) | -46 [-57, -35] | 0.0000 | 0.0000 |
+| full RL (SAC, asym. critic + demos + curriculum) vs scripted controller (vision only) | all test episodes (100) | -46 [-57, -34] | 0.0000 | 0.0000 |
+| residual RL on the controller vs scripted controller (vision only) | all test episodes (100) | -14 [-28, +0] | 0.0063 | 0.0127 |
+| residual RL on the controller vs full RL (SAC, asym. critic + demos + curriculum) | all test episodes (100) | +32 [+21, +43] | 0.0000 | 0.0000 |
 | scripted controller (vision only) vs scripted controller, no wrist yaw | elongated objects at 45/90° (25) | -4 [-32, +24] | 1.0000 | 1.0000 |
 
 ## Differences to full RL (effect sizes, 95 % hierarchical bootstrap; paired p unadjusted)
 
 | configuration | overall (points) [95 % CI] | corner | paired p |
 |---|---|---|---|
-| scripted controller (vision only) | +46 [+35, +57] | +56 [+31, +81] | 0.0000 |
+| residual RL on the controller | +32 [+21, +43] | +25 [+6, +44] | 0.0000 |
+| scripted controller (vision only) | +46 [+34, +57] | +56 [+31, +81] | 0.0000 |
 
 Part 2 reference (centre placement, hand started above the object): level B (wrist control) 32%, best level A 49%, scripted claw 55%. Ours, inner zone (hand starts at the centre, must reach): 19%; whole table: 11%.
 
@@ -28,6 +32,7 @@ Part 2 reference (centre placement, hand started above the object): level B (wri
 | configuration | box | capsule | cylinder | ellipsoid | sphere | torus |
 |---|---|---|---|---|---|---|
 | full RL (SAC, asym. critic + demos + curriculum) | 25 | 0 | 25 | 6 | 6 | 6 |
+| residual RL on the controller | 81 | 6 | 44 | 61 | 61 | 0 |
 | scripted controller (vision only) | 94 | 6 | 81 | 56 | 94 | 6 |
 | scripted controller, no wrist yaw | 100 | 6 | 88 | 61 | 100 | 0 |
 
@@ -36,6 +41,7 @@ Part 2 reference (centre placement, hand started above the object): level B (wri
 | configuration | success | never reached | pushed | off table | no grasp | not lifted | dropped |
 |---|---|---|---|---|---|---|---|
 | full RL (SAC, asym. critic + demos + curriculum) | 11 | 11 | 5 | 46 | 0 | 16 | 11 |
+| residual RL on the controller | 43 | 1 | 1 | 28 | 0 | 13 | 14 |
 | scripted controller (vision only) | 57 | 1 | 2 | 26 | 0 | 9 | 5 |
 | scripted controller, no wrist yaw | 60 | 1 | 2 | 21 | 0 | 10 | 6 |
 
