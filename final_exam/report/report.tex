@@ -253,6 +253,18 @@ successes are force-confirmed and it never claims a success that did not happen;
 with 4 claimed successes in which the object was lifted about 15\,cm and the wrist felt its weight, but the thumb was
 not on the object. A fingertip sensor also responds when fingertips press each other, which it cannot tell from
 pressing the object; the final agent's corrections cause this more often, hence its lower force precision (0.78).
+Figure~\ref{fig:force} shows the sensors through one grasp of the final DRL agent in a corner.
+
+\begin{figure}[!htb]
+\centering
+\fig{force_timeline.png}{0.9}
+\caption{Force sensing through one grasp of the final DRL agent (a sphere in a corner). Middle: the fingertip forces
+rise as the claw closes; the grasp is confirmed by force (green) when the thumb and a finger press above 0.3\,N, and
+vision confirms the thumb--finger contact (blue bar). Bottom: the wrist load drops below zero while the hand presses
+on the table during the closing, and after the lift it settles exactly on the object's true weight (dashed line), so
+the hold is confirmed (orange) for the rest of the episode.}
+\label{fig:force}
+\end{figure}
 
 % =====================================================================================================
 \section{Learning problem and training}
@@ -410,7 +422,17 @@ its observation and the hold bonus paid only for force-confirmed grasps, the age
 below the controller ($-24$ points, $p<10^{-4}$): on the same episodes it lost 26 of the controller's successes and
 gained 2. Its training success stayed at 42--48\% throughout, and its best validation score (56\% at 75k steps) is
 again below the vision-only controller's 64\% on the same episodes. The learned corrections, even at a fifth of the action range, mostly disturbed the
-lift (dropped 14\% against 2\%) and pushed objects off the table more often (34 against 25\%).
+lift (dropped 14\% against 2\%) and pushed objects off the table more often (34 against 25\%). When it succeeds,
+it does the whole task over the table: Fig.~\ref{fig:filmstrip} shows it finding a sphere in a corner with the
+overhead camera, closing until the force sensors confirm the grasp, lifting and holding it.
+
+\begin{figure}[!htb]
+\centering
+\fig{filmstrip_final.png}{1.0}
+\caption{The final DRL agent on a corner test episode, seen by a camera that follows the hand (the same episode as
+Fig.~\ref{fig:force}).}
+\label{fig:filmstrip}
+\end{figure}
 
 \begin{figure}[t]
 \centering
@@ -574,6 +596,8 @@ force sensors; full RL 2\,h\,53\,min, residual RL 1\,h\,30\,min, final agent 1\,
 force confirmation in the caption), the full-RL agent in corners, on edges, in the centre, on rotated and unseen
 objects, the residual agent and the scripted controller in a corner; each shows the whole table, a view following
 the hand, and the palm and side cameras with the detected contacts.
+\item Figures: \texttt{python -m anygrasp.analysis} (tables and result figures) and
+\texttt{python -m anygrasp.media --figures} (system figure, force timeline and film strip).
 \item Software: Python 3.14, MuJoCo 3.17, PyTorch; assets from MuJoCo Menagerie (BSD) and YCB (CC BY 4.0).
 \end{itemize}
 

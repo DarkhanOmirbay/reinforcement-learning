@@ -370,6 +370,87 @@ def scripted_video(seed=3):
     print("video", path.name, flush=True)
 
 
+def force_timeline_figure(rec, weight, path, title):
+    """Height, fingertip forces and wrist load through one grasp, with the vision and force confirmations."""
+    n = len(rec["height"])
+    t = np.arange(n) / 20
+    touch = np.array(rec["touch"])
+    conf = np.array(rec["confirmed"])
+    cv_pinch = conf[:, 3] & conf[:, :3].any(axis=1)
+    grasp, held = np.array(rec["grasp"]), np.array(rec["held"])
+    fig, ax = plt.subplots(3, 1, figsize=(10, 6.6), sharex=True, gridspec_kw={"height_ratios": [1, 1.3, 1.1]})
+    ax[0].plot(t, 100 * np.array(rec["height"]), color="k")
+    ax[0].axhline(10, color="0.5", ls=":", lw=1)
+    ax[0].set_ylabel("object height\n(cm)")
+    phases = rec["phase"]
+    for k in range(1, n):
+        if phases[k] != phases[k - 1] and phases[k] in ("hover", "close", "lift", "hold"):
+            for a in ax:
+                a.axvline(t[k], color="0.75", lw=0.8)
+            ax[0].text(t[k] + 0.05, ax[0].get_ylim()[1] * 0.85, phases[k], fontsize=8, color="0.35")
+    for i, name in enumerate(("ff", "mf", "rf", "th")):
+        ax[1].plot(t, touch[:, i], color=FINGER_COLORS[i], lw=1.2, label=f"{name} fingertip")
+    ax[1].axhline(0.3, color="0.4", ls="--", lw=0.8, label="0.3 N threshold")
+    ax[1].fill_between(t, 0, 1, where=grasp, transform=ax[1].get_xaxis_transform(), color="tab:green", alpha=0.12,
+                       label="grasp confirmed by force", step="post")
+    ax[1].fill_between(t, 0.93, 1.0, where=cv_pinch, transform=ax[1].get_xaxis_transform(), color="tab:blue",
+                       alpha=0.5, label="thumb + finger confirmed by vision", step="post")
+    ax[1].set_ylabel("fingertip force\n(N)")
+    ax[1].legend(fontsize=7, ncol=3, loc="upper left")
+    ax[2].plot(t, rec["load"], color="tab:purple", lw=1.2, label="wrist load above the free hand's weight")
+    ax[2].axhline(weight, color="k", ls="--", lw=0.9, label=f"object's true weight ({weight:.2f} N)")
+    ax[2].fill_between(t, 0, 1, where=held, transform=ax[2].get_xaxis_transform(), color="tab:orange", alpha=0.15,
+                       label="hold confirmed (force grasp + weight felt)", step="post")
+    ax[2].set_ylabel("wrist load\n(N)")
+    ax[2].set_xlabel("time (s)")
+    ax[2].legend(fontsize=7, loc="upper left")
+    fig.suptitle(title, fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def filmstrip_figure(rec, path, title):
+    """Five moments of an episode from the camera that follows the hand."""
+    frames = replay(rec, "follow_cam", 320, 240)
+    phases = rec["phase"]
+    first = lambda p, extra=0: min(len(frames) - 1, next((k for k, q in enumerate(phases) if q == p), 0) + extra)
+    picks = [(0, "start (hand at the table centre)"), (first("hover"), "above the object (found by the overhead camera)"),
+             (first("close", 12), "closing; grasp confirmed by force"), (first("lift", 8), "lifting"),
+             (min(len(frames) - 1, first("hold", 40)), "holding; weight felt at the wrist")]
+    fig, ax = plt.subplots(1, len(picks), figsize=(3.2 * len(picks), 2.9))
+    for a, (k, label) in zip(ax, picks):
+        a.imshow(frames[k])
+        a.set_title(f"t = {k / 20:.1f} s: {label}", fontsize=8)
+        a.axis("off")
+    fig.suptitle(title, fontsize=10)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def final_agent_figures(runs="runs"):
+    """Force timeline and film strip of the final DRL agent on a corner test episode that it grasps."""
+    d = best_seed("residual_force", runs)
+    if d is None:
+        print("no final agent yet: run cell 3c first")
+        return
+    cfg, pol = load_policy(d)
+    rows = json.loads((d / "final.json").read_text())["episodes"]
+    ep = pick(rows, grid_episodes(), lambda e: e["zone"] == "corner", 1)[0]
+    env = AnyGraspEnv(EnvConfig(**cfg["env"]))
+    rec = record(env, ep, pol)
+    weight = env.obj["mass"] * 9.81
+    env.cams.close()
+    where = f"{ep['family']} in a corner at ({ep['xy'][0]:+.2f}, {ep['xy'][1]:+.2f}) m"
+    force_timeline_figure(rec, weight, FIG / "force_timeline.png",
+                          f"Final DRL agent, {where}: vision confirms the contacts, the force sensors the grasp and "
+                          f"the hold ({'success' if rec['success'] else rec['category']})")
+    filmstrip_figure(rec, FIG / "filmstrip_final.png", f"Final DRL agent (residual SAC with force-confirmed grasp), "
+                                                       f"{where}")
+    print("figures force_timeline.png, filmstrip_final.png", flush=True)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--figures", action="store_true")
@@ -382,6 +463,7 @@ def main(argv=None):
     if a.figures:
         system_figure(FIG / "system.png")
         print("figure system.png", flush=True)
+        final_agent_figures(a.runs)
     if a.scripted:
         scripted_video()
     if a.videos:
