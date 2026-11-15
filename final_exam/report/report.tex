@@ -17,7 +17,8 @@
   \fbox{\parbox{\dimexpr#2\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\vspace{1.2cm}\textcolor{black!50}{%
   \textit{\detokenize{#1}: produced by the results cell of \texttt{train\_final.ipynb}}}\vspace{1.2cm}}}}}
 
-\title{\textbf{VisuoGrasp-Anywhere: Grasping Objects Anywhere on the Table\\ with Vision-Confirmed Contact}\\[2pt]
+\title{\textbf{VisuoGrasp-Anywhere: Grasping Objects Anywhere on the Table\\ with Vision-Confirmed Contact and
+Force-Confirmed Grasps}\\[2pt]
 \large Final exam project (continuation of Project 2, Part 2), Track M (MuJoCo)}
 \author{Darkhan Omirbay, Beknur Yerzhanov}
 \date{November 2026}
@@ -26,23 +27,21 @@
 \maketitle
 
 \begin{abstract}
-In Project 2 Part 2 (VisuoGrasp) a 16-DoF Allegro hand learned to grasp with contact signals from computer vision,
-but every object lay at the centre of the table and the hand started right above it. Following the feedback at the
-defense, we extend the system so that objects can lie \emph{anywhere} on a 90\,cm table, including edges and corners,
-at any orientation. The hand now sits on a 4-DoF wrist (x, y, z and a yaw that turns about the pinch point), an
-overhead RGB-D camera locates the object on the whole table, a side camera mounted on the wrist keeps the contact
-detector's view of the fingertips identical everywhere, and the lighting is made uniform. A camera-based tracker
-estimates the object's position (median error 2.4\,mm) and orientation (0.2$^\circ$), and Part 2's contact detector
-transfers unchanged (F1 0.87--0.90 in every zone). With this system a vision-only scripted reach-and-grasp controller
-grasps \textbf{57\%} of the objects of a fixed 100-episode test grid with \textbf{no loss in the corners} (inner 67\%,
-edge 50\%, corner 56\%), as well as Part 2's scripted grasp did with centred objects. Learning everything end to end
-is much harder: Part 2's SAC agent, given wrist control, demonstrations, a reach curriculum and an asymmetric critic,
-reached about 30\% during training and then collapsed when its critic diverged; its best checkpoint grasps 11\% of the
-test objects (inner 19\%, corner 0\%), almost only within 20\,cm of its start. Residual RL, which learns bounded
-corrections on top of the controller, keeps most of its ability (43\%, corner 25\%; 32 points above full RL) but in
-250k steps it did not improve on it: its corrections made the lift less secure (three times as many dropped
-objects), 14 points below the controller. For grasping anywhere, the engineered system with its vision-only
-controller is the strongest result; learning on top of it remains the open problem.
+The final exam asks us to extend Project 2 Part 2 (VisuoGrasp, a 16-DoF Allegro hand that grasps with
+vision-confirmed contact) so that the hand grasps objects \emph{at any place}, contact is confirmed with computer
+vision, grasping works with deep RL, and the grasp is confirmed with a force sensor. In Part 2 every object lay at the
+centre of the table and the hand started right above it. We give the hand a 4-DoF wrist that reaches the whole 90\,cm
+table (x, y, z and a yaw about the pinch point), an overhead RGB-D camera, a side camera mounted on the wrist, uniform
+lighting and a camera-based object tracker (position error 2.4\,mm), and we add force sensing: a touch sensor on every
+fingertip and a force sensor in the wrist. Part 2's learned vision detector confirms the contacts everywhere on the
+table (F1 0.87--0.90 in every zone); the fingertip sensors confirm the grasp (F1 0.94) and the wrist sensor weighs a
+held object to within 0.004\,N, so the robot's own force-confirmed judgement of success agrees with the truth in 98\%
+of the test episodes. With this system a scripted reach-and-grasp controller that uses only vision and force grasps
+\textbf{61\%} of the objects of a fixed 100-episode test grid, as well in the corners (69\%) as in the middle (67\%).
+Three deep-RL agents (SAC) also grasp over the whole table, but less reliably: residual RL on top of the controller
+43\% (corners 25\%), the final agent with force-confirmed grasps 37\% (corners 31\%), and an agent that learns
+everything from scratch 11\%, after its critic diverged. Moving to the whole table was mostly an engineering problem
+that the new system solves; making the learned agent better than the hand-designed controller remains open.
 \end{abstract}
 
 % =====================================================================================================
@@ -50,10 +49,15 @@ controller is the strongest result; learning on top of it remains the open probl
 
 Part 2 asked whether a deep RL agent can grasp when the contact signal in its reward, observation and success check
 comes from vision rather than from the physics engine. The answer was yes: with two coupled finger synergies SAC
-reached 49\% ground-truth success with CV-confirmed contact, close to a hand-designed claw grasp (55\%), and it did
-not exploit detector errors. At the defense the professor pointed out the main limitation: \emph{the object was
-always in the middle of the table}. A useful grasping agent must find and grasp an object wherever it is, near an
-edge, in a corner, and at any angle.
+reached 49\% ground-truth success with CV-confirmed contact, close to a hand-designed claw grasp (55\%), and it did not
+exploit detector errors. At the defense the professor pointed out the main limitation, the object was always in the
+middle of the table, and set the final-exam task:
+
+\begin{quote}
+\emph{``You should develop your hand manipulation so that it can grasp objects at any place, and contact should be
+confirmed with the help of CV, grasping should work using DRL. Also, grasp confirmation should be done with a force
+sensor.''}
+\end{quote}
 
 \paragraph{Why Part 2 could only grasp in the middle.} (1) Objects were placed at the table centre $\pm2$\,cm and the
 hand started directly above them (level B added only $\pm3$\,cm). (2) The wrist slides reached only $\pm15$\,cm
@@ -61,28 +65,32 @@ around that start, so a corner of the 90\,cm table was physically out of reach. 
 re-aimed at the true object position at every episode, which is privileged information and breaks down away from the
 centre (a corner object shrinks threefold in its image). (4) Both lights were 45$^\circ$ spotlights aimed at the
 centre: corners received about 34--54\% of the light, and the colour threshold that segments objects depends on
-brightness. (5) The level-B demonstrations never moved the wrist and so never succeeded.
+brightness. (5) The level-B demonstrations never moved the wrist and so never succeeded. (6) The hand had no force
+sensing; ``success'' was read from the simulator.
 
-\paragraph{Questions.} In addition to Part 2's RQ1--RQ5 (Section~\ref{sec:part2}):
+\paragraph{Questions.} Following the task, in addition to Part 2's RQ1--RQ5 (Section~\ref{sec:part2}):
 \begin{itemize}
-\item \textbf{RQ6 (anywhere):} with a wrist that reaches the whole table and cameras that see it, can objects be
-grasped everywhere, and does success drop near edges and in corners?
-\item \textbf{RQ7 (any angle):} does turning the wrist to the object's orientation help?
-\item \textbf{RQ8 (learning):} can Part 2's SAC agent learn to reach, turn, grasp and lift on its own (full RL), and
-does learning corrections on top of the scripted controller (residual RL) do better?
+\item \textbf{RQ6 (any place):} can objects be grasped everywhere on the table, and does success drop near edges
+and in corners? \textbf{RQ7 (any angle):} does turning the wrist to the object's orientation help?
+\item \textbf{RQ8 (contact by CV, grasp by force):} does Part 2's vision detector confirm contacts everywhere, and
+can force sensors confirm the grasp and the hold?
+\item \textbf{RQ9 (grasping with DRL):} can deep RL grasp anywhere, learning everything (full RL) or learning
+corrections on top of a controller (residual RL), with force-confirmed grasps?
 \end{itemize}
 
 \paragraph{Contributions.}
 \begin{itemize}
 \item A grasp-anywhere system: 4-DoF wrist with the yaw axis through the pinch point, uniform placement over the
 table at any yaw, overhead and wrist-mounted cameras, uniform lighting, an object tracker with a min-width
-orientation estimator, and a vision-only scripted reach-and-grasp controller (Section~\ref{sec:system}).
-\item Perception everywhere on the table: localisation and contact detection per zone (Section~\ref{sec:cv}).
-\item Part 2's SAC agent extended to reach and turn, trained with demonstrations, a reach curriculum,
-potential-based shaping and an asymmetric critic, and residual SAC on the controller; resumable training
+orientation estimator, and a scripted reach-and-grasp controller that uses only vision and force
+(Section~\ref{sec:system}).
+\item Force sensing: fingertip touch sensors and a wrist force sensor; contacts confirmed by vision, grasp and hold
+confirmed by force, with measured accuracy (Section~\ref{sec:confirm}).
+\item Three SAC agents (full RL, residual RL, and the final residual agent with force-confirmed grasps), trained with
+demonstrations, a reach curriculum, potential-based shaping and an asymmetric critic as needed; resumable training
 (Section~\ref{sec:learning}).
-\item Two training runs and a fixed 100-episode test grid over the table, with episode-by-episode comparisons
-(Sections~\ref{sec:exp}--\ref{sec:results}), plus generalisation and robustness tests.
+\item A fixed 100-episode test grid over the table with episode-by-episode comparisons, plus generalisation and
+robustness tests (Sections~\ref{sec:exp}--\ref{sec:results}).
 \end{itemize}
 
 \begin{table}[h]
@@ -99,11 +107,11 @@ Hand start & right above the object (level B: $\pm3$\,cm) & centre of the table 
 Wrist & 3 slides, $\pm15$\,cm around the start & 3 slides over the whole table + yaw ($\pm2$\,rad) about the pinch point\\
 Cameras & palm; side camera aimed at the true object & palm; side camera on the wrist; overhead camera (whole table)\\
 Lighting & two spotlights aimed at the centre & two directional lights; no clipping from 0.4$\times$ to 1.8$\times$\\
-Object estimate & median of all object points & tracker: overhead/close-up fusion, orientation, staleness\\
-Controller & scripted claw grasp (hand placed above the object) & vision-only scripted reach-and-grasp controller\\
-Agent & SAC, synergy-2, D2-confirmed contact & the same plus wrist actions, demonstrations, curriculum, asymmetric
-critic (full RL); residual SAC on the controller\\
-Training & 120k--200k steps per run, restart after interruption & two runs (500k and 250k steps), resumable\\
+Force sensing & none & touch sensor on every fingertip; force sensor in the wrist\\
+Confirmation & contact by CV & contact by CV; grasp and hold by the force sensors\\
+Controller & scripted claw grasp (hand placed above the object) & scripted reach-and-grasp (vision + force)\\
+DRL agents & SAC, synergy-2, D2-confirmed contact & full RL; residual RL; final residual agent with force\\
+Training & 120k--200k steps per run, restart after interruption & three runs (500k, 250k, 200k steps), resumable\\
 Test & 60 episodes at the centre & 100-episode grid over the whole table (corners, edges, centre; 4 angles)\\
 \bottomrule
 \end{tabularx}
@@ -166,27 +174,41 @@ orient a square, whose second moments are equal in every direction, while the wi
 comes only from the overhead view or from the palm camera when hovering right above the object, never from oblique
 hand-camera views (from afar they made a sphere look elongated).
 
-\paragraph{Scripted reach-and-grasp controller.} Vision and proprioception only: (1) travel at a safe height (6\,cm
-above the object's top) while turning hand-x onto the narrow axis (the yaw equivalent modulo $\pi$ closest to the
-current one, with hysteresis), (2) hover and refine from the palm camera, (3) pre-shape (Part 2's claw), (4) descend
-to half the object's height, (5) close with Part 2's schedule, (6) lift at 0.75\,cm per decision once the thumb and a
-finger are confirmed, (7) hold, or re-open and retry once. It is the reference baseline, the demonstrator for full RL
-and the base of residual RL.
+\paragraph{Force sensors.} Every fingertip pad carries a MuJoCo touch sensor: the summed normal force of all
+contacts inside a site 3\,mm larger than the pad's collision capsule (the object, but also the table, so it is a real
+sensor, not a contact oracle). A force sensor between the wrist and the hand measures the load the wrist carries: the
+hand's own weight (6.3\,N, tared at the start of every episode) plus anything the hand holds. Every reading gets
+Gaussian noise ($\sigma=0.05$\,N) and the wrist load is averaged over five decisions.
+
+\paragraph{Confirmation: contact by vision, grasp by force.} \emph{Contact} (per fingertip) is confirmed by Part 2's
+vision detector D2 with its three-frame confirmation. The \emph{grasp} is confirmed by the force sensors: the thumb
+and at least one finger press with more than 0.3\,N for three consecutive decisions (same hysteresis). The
+\emph{hold} is confirmed when, in addition, the wrist feels the object's weight (load above the tare by more than
+0.3\,N, about 30\,g). The controller lifts only when vision and force agree on the grasp; the final DRL agent is paid
+its hold bonus only for a force-confirmed grasp; and \emph{force-confirmed success}, the robot's own judgement, is a
+force-confirmed hold for 3\,s with the object above 10\,cm. Ground-truth success is unchanged.
+
+\paragraph{Scripted reach-and-grasp controller.} Vision, force and proprioception only: (1) travel at a safe height
+(6\,cm above the object's top) while turning hand-x onto the narrow axis (the yaw equivalent modulo $\pi$ closest to
+the current one, with hysteresis), (2) hover and refine from the palm camera, (3) pre-shape (Part 2's claw), (4)
+descend to half the object's height, (5) close with Part 2's schedule, (6) lift at 0.75\,cm per decision once the
+grasp is confirmed by vision and force, (7) hold, or re-open and retry once. It is the reference baseline, the
+demonstrator for full RL and the base of residual RL.
 
 % =====================================================================================================
-\section{Vision-based contact detection}
-\label{sec:cv}
+\section{Contact and grasp confirmation: vision and force}
+\label{sec:confirm}
 
-The detectors are Part 2's (summary in Section~\ref{sec:part2}): \emph{D0} measures the gap between each fingertip
-capsule (forward kinematics) and the nearest back-projected object point; \emph{D2} is a CNN on $24\times24$ RGB,
-mask and relative-depth crops around each fingertip in the palm and side cameras, plus proprioceptive scalars over
-five frames. Contact is confirmed after 3 frames above 0.5 and released after 3 frames below 0.3. One fix: crops of
-fingertips up to half a patch outside the image are now kept (Part 2 dropped them through negative indexing).
+The vision detectors are Part 2's (summary in Section~\ref{sec:part2}): \emph{D0} measures the gap between each
+fingertip capsule (forward kinematics) and the nearest back-projected object point; \emph{D2} is a CNN on $24\times24$
+RGB, mask and relative-depth crops around each fingertip in the palm and side cameras, plus proprioceptive scalars
+over five frames. One fix: crops of fingertips up to half a patch outside the image are now kept (Part 2 dropped them
+through negative indexing).
 
-\begin{table}[t]
+\begin{table}[!htb]
 \centering
-\caption{Perception on the 100-episode test grid with the scripted controller (confirmed contact versus ground
-truth, every decision of every episode).}
+\caption{Vision-confirmed contact per fingertip on the 100-episode test grid with the scripted controller (every
+decision of every episode, against ground truth).}
 \label{tab:perception}
 \small
 \begin{tabular}{@{}lcccccc@{}}
@@ -199,29 +221,59 @@ D2 (Part 2 weights, used by all policies) & 0.903 & 0.871 & 0.891 & 0.889 & 0.88
 \end{tabular}
 \end{table}
 
-Part 2's D2 transfers to the whole table without retraining (F1 0.87--0.90 in every zone; Table~\ref{tab:perception}),
-because the wrist-mounted side camera keeps its hand-relative view. Localisation: median $x,y$ error 2.4\,mm at
-$t=0$ (overhead) and 5.0\,mm while hovering; orientation error 0.2$^\circ$ for elongated objects.
+\begin{table}[!htb]
+\centering
+\caption{Grasp confirmation (thumb and at least one finger holding the object) at every decision of the 100 test
+episodes, against ground truth; and the robot's force-confirmed success against true success (episodes).}
+\label{tab:force}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{grasp confirmed by: precision / recall / F1} & \multicolumn{2}{c}{force-confirmed success}\\
+Policy & vision (D2) & force sensors & vision and force & agrees & disagrees\\
+\midrule
+Scripted controller & 0.95 / 0.86 / 0.91 & 0.91 / 0.98 / \textbf{0.94} & 0.98 / 0.86 / 0.92 & 98 & 2\\
+Final DRL agent & 0.89 / 0.89 / 0.89 & 0.78 / 0.97 / 0.87 & 0.95 / 0.88 / 0.91 & 95 & 5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Vision confirms the contacts everywhere (RQ8).} Part 2's D2 transfers to the whole table without
+retraining (F1 0.87--0.90 in every zone; Table~\ref{tab:perception}), because the wrist-mounted side camera keeps its
+hand-relative view. The tracker localises the object to 2.4\,mm (median $x,y$ error at $t=0$, overhead camera) and
+5.0\,mm while hovering, and its orientation to 0.2$^\circ$ for elongated objects.
+
+\paragraph{Force confirms the grasp and the hold (RQ8).} The fingertip sensors confirm the grasp more reliably than
+vision (F1 0.94 against 0.91 for the controller; recall 0.98, since force is not hidden by occlusion, while vision
+misses pinches when the thumb is out of view, as already seen in Part 2). Requiring both gives the highest
+precision (0.98): a lift starts only when the grasp is real. The wrist sensor weighs a held object almost exactly:
+over 27 held objects of 0.49--2.88\,N the reading differs from the true weight by 0.004\,N on average (at most
+0.011\,N, 0.3\%). The robot's own force-confirmed success therefore matches the truth: 59 of the controller's 61
+successes are force-confirmed and it never claims a success that did not happen; for the final DRL agent 36 of 37,
+with 4 claimed successes in which the object was lifted about 15\,cm and the wrist felt its weight, but the thumb was
+not on the object. A fingertip sensor also responds when fingertips press each other, which it cannot tell from
+pressing the object; the final agent's corrections cause this more often, hence its lower force precision (0.78).
 
 % =====================================================================================================
 \section{Learning problem and training}
 \label{sec:learning}
 
-\paragraph{Observation (67 dimensions).} Finger joint angles (0.005\,rad noise) and scaled velocities, the previous
-action, the commanded synergy state, the wrist target minus the measured pose, the TCP position and the sine and
-cosine of the wrist yaw, the four confirmed contacts, and from the tracker: the object position relative to the TCP in
-the hand's yaw frame, its top height, narrow and wide width, the alignment code $(e\cos2\delta, e\sin2\delta, e)$
-with $\delta$ the angle between the narrow axis and hand-x, the estimate's age, source and point count, and $t/T$.
-Everything is camera-based or proprioceptive.
+\paragraph{Observation (67 dimensions, 74 with force).} Finger joint angles (0.005\,rad noise) and scaled velocities,
+the previous action, the commanded synergy state, the wrist target minus the measured pose, the TCP position and the
+sine and cosine of the wrist yaw, the four CV-confirmed contacts, and from the tracker: the object position relative
+to the TCP in the hand's yaw frame, its top height, narrow and wide width, the alignment code
+$(e\cos2\delta, e\sin2\delta, e)$ with $\delta$ the angle between the narrow axis and hand-x, the estimate's age,
+source and point count, and $t/T$. The final agent also sees the four fingertip forces, the wrist load above the
+tare, and the force-confirmed grasp and hold flags. Everything is camera-based, force-based or proprioceptive.
 
 \paragraph{Actions (6).} Part 2's two finger synergies (pre-shape and closing) and four wrist deltas: $\pm2$\,cm in
 the hand's x and y, $\pm1.5$\,cm in z and $\pm0.08$\,rad yaw per decision.
 
 \paragraph{Reward.} Part 2's terms are kept: CV-confirmed contacts ($0.1n_t$), an opposition bonus ($0.2$), a lift
-term (up to 2 at 10\,cm), a one-time hold bonus (5), drop ($-2$) and effort. Approaching across the whole table needs
-a different shaping signal: Part 2's mean fingertip distance would cost about $-0.4$ per step at 85\,cm. We use
-potential-based shaping, $F_t=\gamma\Phi(s_{t+1})-\Phi(s_t)$, which leaves the optimal policy unchanged (Ng et al.,
-1999), with
+term (up to 2 at 10\,cm), a one-time hold bonus (5; for the final agent only with a force-confirmed grasp), drop
+($-2$) and effort. Approaching across the whole table needs a different shaping signal: Part 2's mean fingertip
+distance would cost about $-0.4$ per step at 85\,cm. We use potential-based shaping,
+$F_t=\gamma\Phi(s_{t+1})-\Phi(s_t)$, which leaves the optimal policy unchanged (Ng et al., 1999), with
 \begin{equation}
 \Phi = -5\,\min(\lVert \bm p_{\text{TCP}}-\bm o\rVert, 1) - \frac{w_{\text{close}}-w_{\min}}{w_{\max}},
 \end{equation}
@@ -229,26 +281,26 @@ where $w_{\text{close}}$ is the object's footprint width along the hand's closin
 narrowest and widest widths (the alignment part is frozen once the object is lifted), plus the fingertip distance
 clipped at 10\,cm as a local closing signal. These terms use the true object pose, like Part 2's height term:
 training-only shaping, documented. An object that leaves the table ends the episode with $-10$, chosen so that
-pushing an object off the edge never pays. Success is unchanged: at least 10\,cm up for 3\,s with at least two
-fingertips including the thumb in ground-truth contact.
+pushing an object off the edge never pays.
 
 \paragraph{Full RL: Part 2's SAC with three training aids.} Part 2's SAC (two layers of 256, Adam $3\cdot10^{-4}$,
 $\gamma=0.99$, $\tau=0.005$, batch 256, rewards $\times0.2$). Reaching anywhere is much harder to discover by
 exploration than closing a hand around an object right below it, so: (1) \emph{demonstrations}: 100 controller
 episodes (half with action noise; 62\% successful) in a separate buffer that supplies 20\% of every batch
-(Ve\v{c}er\'ik et al., 2017); in Part 2 ten demonstrations sat in the ordinary buffer and were washed out. (2) A
-\emph{reach curriculum}: objects are always uniform over the table; at least 20\% of the episodes start from the final
-distribution, the others start within a radius of the object that grows from 3\,cm to 50\,cm (with a growing
-start-yaw error) when the success of the last 100 curriculum episodes reaches 25\%, and at the latest every 60k steps.
-(3) An \emph{asymmetric critic} (Pinto et al., 2018): the critics also see 34 numbers of simulator state (true object
+(Ve\v{c}er\'ik et al., 2017); (2) a \emph{reach curriculum}: objects are always uniform over the table; at least 20\%
+of the episodes start from the final distribution, the others start within a radius of the object that grows from
+3\,cm to 50\,cm when the success of the last 100 curriculum episodes reaches 25\%, and at the latest every 60k steps;
+(3) an \emph{asymmetric critic} (Pinto et al., 2018): the critics also see 34 numbers of simulator state (true object
 pose and velocity, true contacts and forces, mass, friction, distance to the edge), with LayerNorm and gradient
-clipping. The actor never sees them, so the trained policy uses only vision and proprioception.
+clipping. The actor never sees them, so the trained policy uses only its own sensors.
 
-\paragraph{Residual RL.} The executed action is $\mathrm{clip}(\bm a_{\text{ctrl}}+0.5\,\bm a_{\text{res}})$: SAC learns
-a bounded correction to the scripted controller (Johannink et al., 2019; Silver et al., 2018). The actor also sees the
-controller's action and phase; its last layer starts near zero, the first 5k steps use small random residuals and the
-first 10k updates train only the critic, so learning starts from the controller's behaviour. Same SAC and critic as
-above, learning rate $10^{-4}$, no demonstrations or curriculum (the controller already reaches everywhere).
+\paragraph{Residual RL.} The executed action is $\mathrm{clip}(\bm a_{\text{ctrl}}+\beta\,\bm a_{\text{res}})$: SAC
+learns a bounded correction to the scripted controller (Johannink et al., 2019; Silver et al., 2018). The actor also
+sees the controller's action and phase; its last layer starts near zero, the first 5k steps use small random
+residuals and the first 10k updates train only the critic, so learning starts from the controller's behaviour.
+Learning rate $10^{-4}$; no demonstrations or curriculum (the controller already reaches everywhere). Two runs: the
+first with $\beta=0.5$; the \emph{final agent}, after the force sensors were added, with smaller corrections
+($\beta=0.2$), the force readings in its observation and force-confirmed holds in its reward.
 
 \paragraph{Protocol.} The deterministic policy is evaluated on 36 fixed validation episodes (6 families $\times$ 3
 zones $\times$ 2 yaw ranges) every 50k steps (full RL) or 25k steps (residual RL); the best checkpoint is saved and
@@ -259,15 +311,17 @@ random-number generators, curriculum) is saved at the same interval, so an inter
 \section{Experiment}
 \label{sec:exp}
 
-Two training runs, one seed each, on one laptop core: full RL (500k steps, 2\,h\,53\,min) and residual RL (250k
-steps, 1\,h\,30\,min). Both trained policies and two scripted controllers (with and without turning the wrist, no
-training) are tested on the same 100 grid episodes. Success rates are given with 95\% bootstrap intervals over the
-test episodes; policies are compared episode by episode with a paired sign-flip permutation test, Holm-corrected over
-the comparisons in Table~\ref{tab:primary}. With a single training seed these intervals describe the test episodes,
-not the variation between training runs. Generalisation (E7: test-1 with 3 and 9\,cm objects and extreme aspect
-ratios; test-2 with cone, hexagonal prism, L-shape, mug, bottle; 12 YCB scans) and robustness (E9: sensor noise
-$\times2$, dim and bright light, hand-camera and overhead-camera calibration errors, mass $\times2$, friction
-$\times0.5$, a random hand start) use 40 episodes per condition with uniform placements.
+Three training runs, one seed each, on one laptop core: full RL (500k steps, 2\,h\,53\,min), residual RL ($\beta=0.5$,
+250k steps, 1\,h\,30\,min) and the final agent (residual RL with force, $\beta=0.2$, 200k steps, 1\,h\,9\,min). The
+trained policies and three scripted controllers (vision only; vision and force; vision and force without turning the
+wrist; no training) are tested on the same 100 grid episodes. Success rates are given with 95\% bootstrap intervals
+over the test episodes; policies are compared episode by episode with a paired sign-flip permutation test,
+Holm-corrected over the comparisons in Table~\ref{tab:primary}. With a single training seed these intervals describe
+the test episodes, not the variation between training runs. Generalisation (E7: test-1 with 3 and 9\,cm objects and
+extreme aspect ratios; test-2 with cone, hexagonal prism, L-shape, mug, bottle; 12 YCB scans) and robustness (E9:
+sensor noise $\times2$, dim and bright light, hand- and overhead-camera calibration errors, mass $\times2$, friction
+$\times0.5$, a random hand start) use 40 episodes per condition with uniform placements; they were run for the
+vision-only controller and full RL.
 
 % =====================================================================================================
 \section{Results}
@@ -276,20 +330,23 @@ $\times0.5$, a random hand start) use 40 episodes per condition with uniform pla
 \begin{table}[t]
 \centering
 \caption{Ground-truth success on the 100-episode test grid (\%, 95\% bootstrap interval over episodes). Elongated:
-box, capsule and ellipsoid at object yaw 45 or 90$^\circ$ (25 episodes). CV success uses confirmed instead of true
-contact.}
+box, capsule and ellipsoid at object yaw 45 or 90$^\circ$ (25 episodes). CV / force: success judged with
+CV-confirmed contacts / with the force-confirmed hold.}
 \label{tab:main}
 \small
-\begin{tabular}{@{}lccccccc@{}}
+\begin{tabular}{@{}lcccccccc@{}}
 \toprule
-Policy & training & all & inner & edge & corner & elongated & CV success\\
+Policy & steps & all & inner & edge & corner & elongated & CV & force\\
 \midrule
-Scripted controller & none & 57 [47, 67] & 67 & 50 & 56 & 52 & 48\\
-Scripted controller, no wrist yaw & none & 60 [51, 69] & 64 & 56 & 62 & 56 & 50\\
-Full RL (SAC) & 500k steps & 11 [5, 17] & 19 & 8 & 0 & 8 & 12\\
-Residual RL (SAC on the controller) & 250k steps & 43 [33, 53] & 58 & 38 & 25 & 52 & 39\\
+Scripted controller, vision + force & none & \textbf{61} [51, 70] & 67 & 54 & \textbf{69} & 52 & 45 & 59\\
+Scripted controller, vision only & none & 57 [47, 67] & 67 & 50 & 56 & 52 & 48 & --\\
+Scripted, vision + force, no wrist yaw & none & 60 [50, 69] & 61 & 58 & 62 & 56 & 50 & 59\\
 \midrule
-\multicolumn{8}{@{}l}{\footnotesize Part 2, object at the centre, hand above it: level B (wrist) 32, level A
+Residual RL ($\beta=0.5$) & 250k & 43 [33, 53] & 58 & 38 & 25 & 52 & 39 & --\\
+Final agent: residual + force ($\beta=0.2$) & 200k & 37 [27, 46] & 53 & 27 & 31 & 32 & 37 & 40\\
+Full RL (SAC) & 500k & 11 [5, 17] & 19 & 8 & 0 & 8 & 12 & --\\
+\midrule
+\multicolumn{9}{@{}l}{\footnotesize Part 2, object at the centre, hand above it: level B (wrist) 32, level A
 (synergy-2) 49, scripted claw 55.}\\
 \bottomrule
 \end{tabular}
@@ -302,127 +359,128 @@ Residual RL (SAC on the controller) & 250k steps & 43 [33, 53] & 58 & 38 & 25 & 
 \label{fig:heatmaps}
 \end{figure}
 
-\subsection{Grasping anywhere (RQ6)}
-With the new wrist, cameras and lighting, the vision-only scripted controller grasps \textbf{57\%} of the test
-objects and is \emph{as good in the corners as in the middle}: inner 67\%, edge 50\%, corner 56\%
-(Table~\ref{tab:main}, Fig.~\ref{fig:heatmaps}). This is the level of Part 2's scripted claw grasp (55\%), which only
-ever had centred objects with the hand placed above them; here the controller must first find the object and travel
-up to 51\,cm to it. Its failures are the claw's, not the reach's: it grasps boxes and spheres 94\% of the time and
-cylinders 81\%, but lying capsules and rings (low, flat objects that the thumb closes above) only 6\%, exactly as in
-Part 2 (capsule and ring 10\%). When a grasp fails near an edge the object is often pushed off the table (26\% of the
-episodes; Fig.~\ref{fig:failures}). Only one of 100 episodes never reached the object.
-
-The learned full-RL agent does not grasp anywhere: \textbf{11\%} overall, 19\% in the inner zone, 8\% on the edges
-and \textbf{0\%} in the corners, 46 points below the controller on the same episodes ($p<10^{-4}$,
-Table~\ref{tab:primary}). Success depends on the distance it has to travel (Fig.~\ref{fig:reach}): 30\% for objects
-within 20\,cm of its start, 6\% beyond. Its episodes mostly end with the object pushed off the table (46\%), lifted
-but dropped (11\%), not lifted (16\%) or never reached (11\%).
+\subsection{Grasping at any place (RQ6)}
+With the new wrist, cameras, lighting and force sensors, the scripted controller grasps \textbf{61\%} of the test
+objects and is \emph{as good in the corners as in the middle}: inner 67\%, edge 54\%, corner 69\%
+(Table~\ref{tab:main}, Fig.~\ref{fig:heatmaps}). This is above Part 2's scripted claw grasp (55\%), which only ever had
+centred objects with the hand placed above them; here the controller must first find the object and travel up to
+51\,cm to it. Its failures are the claw's, not the reach's: it grasps boxes 94\%, spheres 100\% and cylinders 81\% of
+the time, but lying capsules and rings (low, flat objects that the thumb closes above) only 6 and 19\%, as in Part 2
+(capsule and ring 10\%). When a grasp fails near an edge the object is often pushed off the table (25\% of the
+episodes; Fig.~\ref{fig:failures}); only one of 100 episodes never reached the object. Adding the force check to the
+lift decision raised success from 57 to 61\% and cut dropped objects from 5 to 2\% (paired difference $+4$ points,
+$p=0.39$, within noise). All three DRL agents also grasp over the whole table, though less often; residual RL and
+the final agent reach the corners (25 and 31\%), full RL does not (Section~\ref{sec:drl}).
 
 \begin{figure}[t]
 \centering
-\fig{failures.png}{0.62}\hfill\fig{reach_distance.png}{0.37}
+\fig{failures.png}{0.66}\hfill\fig{reach_distance.png}{0.33}
 \caption{Left: how test episodes end, per zone. Right: success against the distance from the hand's start to the
 object.}
 \label{fig:failures}\label{fig:reach}
 \end{figure}
 
-\subsection{Why full RL fell short: learning curve}
-The agent did learn (Fig.~\ref{fig:curves}): from the demonstrations and the curriculum its training success rose to
-about 30\% at 100--150k steps (35\% on episodes that start from the test distribution, at 100--150k), and its
-validation success peaked at 31\% at 50k steps (inner 42\%, edge and corner 25\%). After about 150k steps it
-degraded steadily, to 6\% at 500k. Three observations explain this. (1) \emph{Critic divergence}: at the end the
-critic's loss was about 97 and its gradient norm about 1400 (clipped to 10); once the value estimates are wrong the
-policy follows them, as in Part 2, where success also ``appeared early and then oscillated''. (2) \emph{The agent
-stopped approaching}: episodes that never reached the object rose from 2\% (50--100k) to 34\% (450--500k), while those
-ending with the object off the table fell from 39\% to 21\%: with a $-10$ penalty for pushing an object off and rare
-successes, staying away became the safer value estimate. (3) \emph{Checkpoint selection}: the best validation score
-came at 50k steps, when the curriculum was still starting most episodes close to the object; that checkpoint scored
-31\% on 36 validation episodes but 11\% on the 100 test episodes. Choosing the best of nine noisy validation scores
-inflates it, and this early policy had barely practised long reaches.
+\subsection{Grasping with deep RL (RQ9)}
+\label{sec:drl}
+
+\paragraph{Full RL.} The agent that learns everything grasps 11\% of the test objects (inner 19\%, edge 8\%, corner
+0\%), 50 points below the controller ($p<10^{-4}$; Table~\ref{tab:primary}); it succeeds on 30\% of the objects
+within 20\,cm of its start and 6\% beyond (Fig.~\ref{fig:reach}). It did learn (Fig.~\ref{fig:curves}): from the
+demonstrations and the curriculum its training success rose to about 30\% at 100--150k steps, and its validation
+success peaked at 31\% at 50k steps. After about 150k steps it degraded steadily, to 6\% at 500k, for three reasons.
+(1) \emph{Critic divergence}: at the end the critic's loss was about 97 and its gradient norm about 1400 (clipped to
+10), as in Part 2, where success also ``appeared early and then oscillated''. (2) \emph{It stopped approaching}:
+episodes that never reached the object rose from 2\% (50--100k) to 34\% (450--500k) while those ending with the object
+off the table fell from 39\% to 21\%: with a $-10$ penalty for pushing an object off and rare successes, staying away
+became the safer value estimate. (3) \emph{Checkpoint selection}: the best validation score came at 50k steps, when
+the curriculum still started most episodes close to the object; that checkpoint had barely practised long reaches.
+
+\paragraph{Residual RL.} Learning corrections on top of the controller is far better than learning from scratch: 43\%
+(inner 58\%, edge 38\%, corner 25\%), 32 points above full RL ($p<10^{-4}$), and stable (final critic loss 3.5). But
+it did \emph{not} improve the controller: training success started at the controller's level (about 50\% with
+exploration noise), fell to about 36\% in the first 50k steps and then fluctuated between 36 and 50\%, never above
+where it started; its best validation score (61\% at 175k) is below the vision-only controller's 64\% on the same
+36 episodes.
+Most lost episodes were lifts that went wrong (dropped objects 14\% against 2--5\%).
+
+\paragraph{Final agent with force-confirmed grasps.} With corrections limited to $\beta=0.2$, the force readings in
+its observation and the hold bonus paid only for force-confirmed grasps, the agent grasps 37\% (inner 53\%, edge
+27\%, corner 31\%; more in the corners than the first residual agent), its grasps are confirmed by its force sensors
+(force-confirmed success 40\%, agreeing with the truth in 95 of 100 episodes; Table~\ref{tab:force}), but it is again
+below the controller ($-24$ points, $p<10^{-4}$): on the same episodes it lost 26 of the controller's successes and
+gained 2. Its training success stayed at 42--48\% throughout, and its best validation score (56\% at 75k steps) is
+again below the vision-only controller's 64\% on the same episodes. The learned corrections, even at a fifth of the action range, mostly disturbed the
+lift (dropped 14\% against 2\%) and pushed objects off the table more often (34 against 25\%).
 
 \begin{figure}[t]
 \centering
 \fig{learning_curves.png}{1.0}
-\caption{Learning curves. Left: training success (200-episode mean; curriculum starts included). Right: validation
-success (36 fixed episodes from the table centre).}
+\caption{Learning curves of the three DRL agents. Left: training success (200-episode mean; full RL includes
+curriculum starts). Right: validation success (36 fixed episodes from the table centre); the vision-only scripted
+controller scores 64\% on these episodes.}
 \label{fig:curves}
 \end{figure}
 
-\subsection{Any angle (RQ7)}
-Turning the wrist did not help the scripted controller on our objects: without yaw it grasps 60\% (inner 64\%, edge
-56\%, corner 62\%), and on elongated objects at 45 and 90$^\circ$ 56\% without and 52\% with turning (difference
-$-4$ points, 95\% interval $[-32, +24]$, $p=1.0$; Fig.~\ref{fig:yaw}). The reason is the claw's geometry: it opens
-about 15\,cm along hand-x and closes from both sides, while most training objects are 4--8\,cm across (lying
-capsules up to about 12\,cm long), so their orientation rarely matters; the controller even grasps the 17.8\,cm YCB
-banana in 3 of 4 episodes (82\% on all YCB objects). The tracker's orientation estimate is accurate (0.2$^\circ$), so turning is available when it
-matters (long objects, narrow grippers); for this hand and object set it is not what limits success. The full-RL
-agent is weakest at 45$^\circ$ (0\% of elongated objects), which suggests it did not learn to use the yaw.
-
-\begin{figure}[t]
+\begin{table}[!htb]
 \centering
-\fig{yaw_bins.png}{0.49}\hfill\fig{zones.png}{0.49}
-\caption{Left: elongated objects (box, capsule, ellipsoid) by object yaw. Right: success per zone.}
-\label{fig:yaw}
-\end{figure}
-
-\subsection{Residual RL (RQ8)}
-Learning corrections on top of the controller is far better than learning from scratch: residual RL grasps
-\textbf{43\%} of the test objects (inner 58\%, edge 38\%, corner 25\%; Table~\ref{tab:main}, Fig.~\ref{fig:heatmaps}),
-32 points above full RL ($p<10^{-4}$; Table~\ref{tab:primary}), and it never collapsed (final critic loss 3.5 against
-97 for full RL). But it did \emph{not} improve the controller: on the same episodes it is 14 points below it
-($-14$ [$-28$, $0$], $p=0.013$ after Holm correction). The learning curve (Fig.~\ref{fig:curves}) shows why. Training
-starts at the controller's level (about 50\% with exploration noise), falls to about 36\% within the first 50k steps
-as the first corrections are learned, and then fluctuates between about 36 and 50\% for the rest of the run, never
-above where it started. Its best
-validation score, 61\% at 175k steps, looks like an improvement but is not: the controller itself scores 64\% on the
-same 36 validation episodes. Episode by episode, the residual agent succeeded in 5 test episodes that the controller
-failed, and failed 19 that the controller grasped. Most of the lost episodes are lifts that went wrong: objects
-dropped after lifting rose from 5 to 14\% (cylinders 81$\to$44\%), and more spheres were pushed off the table
-(94$\to$61\%); it did slightly better on ellipsoids (56$\to$61\%). The corrections were allowed to change every action
-by up to half its range ($\beta=0.5$), which is enough to loosen the claw's carefully timed squeeze and lift; with
-one run of 250k steps and noisy 36-episode validation, the learner found no correction that helps on average.
-
-\begin{table}[t]
-\centering
-\caption{Comparisons on the same test episodes (paired sign-flip permutation test, Holm-corrected).}
+\caption{Comparisons on the same 100 test episodes (paired sign-flip permutation test, Holm-corrected over the six
+comparisons). The controller is the vision + force controller.}
 \label{tab:primary}
 \small
 \begin{tabular}{@{}llccc@{}}
 \toprule
 Comparison & episodes & difference (points) [95\%] & $p$ & $p$ (Holm)\\
 \midrule
-Full RL vs scripted controller & all (100) & $-46$ [$-57$, $-35$] & $<10^{-4}$ & $<10^{-4}$\\
-Scripted, with vs without wrist yaw & elongated, 45/90$^\circ$ (25) & $-4$ [$-32$, $+24$] & 1.00 & 1.00\\
-Residual RL vs scripted controller & all (100) & $-14$ [$-28$, $0$] & 0.006 & 0.013\\
+Final agent vs scripted controller & all (100) & $-24$ [$-37$, $-10$] & $<10^{-4}$ & $<10^{-4}$\\
+Final agent vs full RL & all (100) & $+26$ [$+15$, $+37$] & $<10^{-4}$ & $<10^{-4}$\\
+Residual RL vs scripted controller & all (100) & $-18$ [$-31$, $-4$] & 0.001 & 0.002\\
 Residual RL vs full RL & all (100) & $+32$ [$+21$, $+43$] & $<10^{-4}$ & $<10^{-4}$\\
+Full RL vs scripted controller & all (100) & $-50$ [$-61$, $-38$] & $<10^{-4}$ & $<10^{-4}$\\
+Scripted, with vs without wrist yaw & elongated, 45/90$^\circ$ (25) & $-4$ [$-32$, $+24$] & 1.00 & 1.00\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Unseen objects, robustness and exploitation (E7, E9, E4)}
-The controller generalises to unseen objects at random places on the table: 40\% on test-1 (3 and 9\,cm, extreme
-aspect ratios), 45\% on test-2 (unseen shapes) and 82\% on the YCB scans, which are mostly round and compact. It is
-robust to every test-time shift (50--65\%; Fig.~\ref{fig:e7e9}): sensor noise $\times2$ costs the most (50\% against
-65\% nominal); a 3\,mm / 1$^\circ$ or even 3\,cm / 2$^\circ$ error in the overhead camera's calibration costs only
-5--8 points (57--60\%), because the hand cameras take over close to the object. The full-RL agent stays at 8--25\% under every condition. Neither policy
-exploits the contact detector: episodes that are successful by CV contact but not in reality are 2.9\% (full RL) and
-1.7\% (controller). These tests were not run for the residual agent.
+\subsection{Any angle (RQ7)}
+Turning the wrist did not help the controller on our objects: without yaw it grasps 60\% (inner 61\%, edge 58\%,
+corner 62\%), and elongated objects at 45 and 90$^\circ$ 56\% without and 52\% with turning ($-4$ points, 95\%
+interval $[-32, +24]$, $p=1.0$; Fig.~\ref{fig:yaw}). The reason is the claw's geometry: it opens about 15\,cm along
+hand-x and closes from both sides, while most training objects are 4--8\,cm across (lying capsules up to about 12\,cm
+long), so their orientation rarely matters; the vision-only controller even grasps the 17.8\,cm YCB banana in 3 of 4
+episodes. The tracker's orientation estimate is accurate (0.2$^\circ$), so turning is available when it matters (long
+objects, narrow grippers); for this hand and object set it is not what limits success.
 
-\begin{figure}[t]
+\begin{figure}[!htb]
+\centering
+\fig{yaw_bins.png}{0.49}\hfill\fig{zones.png}{0.49}
+\caption{Left: elongated objects (box, capsule, ellipsoid) by object yaw. Right: success per zone.}
+\label{fig:yaw}
+\end{figure}
+
+\subsection{Unseen objects, robustness and exploitation (E7, E9, E4)}
+The vision-only controller generalises to unseen objects at random places on the table: 40\% on test-1 (3 and 9\,cm,
+extreme aspect ratios), 45\% on test-2 (unseen shapes) and 82\% on the YCB scans, which are mostly round and compact.
+It is robust to every test-time shift (50--65\%; Fig.~\ref{fig:e7e9}): sensor noise $\times2$ costs the most (50\%
+against 65\% nominal); a 3\,mm / 1$^\circ$ or even 3\,cm / 2$^\circ$ error in the overhead camera's calibration costs
+only 5--8 points (57--60\%), because the hand cameras take over close to the object. Full RL stays at 8--25\% under
+every condition. Neither policy exploits the contact detector: episodes that are successful by CV contact but not in
+reality are 2.9\% (full RL) and 1.7\% (controller).
+
+\begin{figure}[!htb]
 \centering
 \fig{e7_e9.png}{1.0}
 \caption{E7 (unseen objects) and E9 (test-time shifts): 40 episodes each, uniform placements, hand starting at the
-centre (random start in the last condition).}
+centre (random start in the last condition); vision-only controller and full RL.}
 \label{fig:e7e9}
 \end{figure}
 
 \subsection{Compared with Part 2}
 In Part 2 the object was always at the centre and the hand started above it: level A (the wrist lifted by script)
 reached 49\% and level B (the agent also moved the wrist, $\pm3$\,cm) 32\%. Now the hand starts at the table centre and
-the object can be up to 51\,cm away. The scripted controller keeps Part 2's level (57\% against 55\%) over the whole
-table. The residual agent reaches 58\% in the inner zone and 43\% over the whole table, more than Part 2's best
-learned policy (49\%), which did not have to reach at all; the full-RL agent reaches 19\% in the inner zone and 11\%
-overall. (The test objects and episodes differ from Part 2's, so these numbers are indicative.)
+the object can be up to 51\,cm away. The controller grasps 61\% over the whole table (Part 2's scripted claw: 55\% at
+the centre). Of the DRL agents, residual RL reaches 58\% in the inner zone and 43\% over the whole table, above Part
+2's best learned policy (49\%) which did not have to reach at all; the final agent 53\% and 37\%; full RL 19\% and
+11\%. (Test objects and episodes differ from Part 2's, so these numbers are indicative.)
 
 % =====================================================================================================
 \section{Part 2 baseline study (summary)}
@@ -450,47 +508,47 @@ critic, and residual RL on top of the scripted grasp.
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{Moving from the centre to the whole table was mostly engineering.} Part 2's centre bias came from where
-the robot could reach, where the cameras looked and how the scene was lit, not from the learning algorithm. With a
-TCP-centred 4-DoF wrist, a high overhead camera, a hand-mounted side camera and uniform lighting, a vision-only
-controller grasps as well in the corners as in the middle, perception is as accurate in the corners as at the
-centre, and Part 2's contact detector works everywhere without retraining.
+\paragraph{Grasping at any place was mostly engineering.} Part 2's centre bias came from where the robot could
+reach, where the cameras looked and how the scene was lit, not from the learning algorithm. With a TCP-centred 4-DoF
+wrist, a high overhead camera, a hand-mounted side camera and uniform lighting, a controller that uses only vision and
+force grasps as well in the corners as in the middle, and Part 2's contact detector works everywhere without
+retraining.
 
-\paragraph{Learning the reach end to end is the hard part.} The full-RL agent had to discover a sequence the
-controller encodes by hand: travel up to half a metre, hover, pre-shape, descend, close, lift. With demonstrations
-and a curriculum it learned this for nearby objects (30\% within 20\,cm), but within 500k steps (a tenth to a fifth of the
-brief's suggested 2--5 million) and with an unstable critic it never mastered long reaches, and longer training made it
-worse. The negative off-table penalty probably contributed by making approaches look risky.
+\paragraph{Force sensing makes the robot's own judgement trustworthy.} Vision is good at telling which fingertip
+touches the object but loses the thumb behind the hand; fingertip forces see every pinch, and the wrist load tells
+whether the object really left the table. Combined, the robot knows when it holds an object: its force-confirmed
+success agreed with the truth in 98\% of the controller's episodes, and the force check in the lift decision halved
+the dropped objects.
 
-\paragraph{Learning on top of a good controller is not automatically better.} Residual RL removed the hard part
-(the controller already reaches, turns and grasps everywhere) and was stable, so it ended far above full RL. Yet a
-bounded correction of up to half the action range was enough to disturb the controller's squeeze-and-lift timing,
-and 250k steps were not enough to learn corrections that help. Smaller corrections ($\beta=0.1$--$0.2$), corrections
-only to the wrist during the approach, or a reward closer to the success criterion are the natural next attempts.
-Selecting checkpoints on 36 episodes was misleading for both runs: the selected checkpoints scored 31\% and 61\% in
-validation but 11\% and 43\% on the test grid.
+\paragraph{Deep RL grasps anywhere, but has not yet beaten the controller.} The full-RL agent had to discover the
+whole reach-turn-pinch-lift sequence; within 500k steps (a tenth to a fifth of the brief's suggested 2--5 million) and
+with an unstable critic it learned only nearby grasps, and longer training made it worse. Residual RL removed the hard
+part and was stable, so both residual agents grasp over the whole table, corners included, but their learned
+corrections disturbed the controller's carefully timed squeeze and lift: with $\beta=0.5$ and even with $\beta=0.2$
+they lost more grasps than they gained. A maximum-entropy learner with a noisy critic drifts away from a good initial
+behaviour unless it is held near it; a penalty on the size of the correction, corrections only during the approach,
+or a reward closer to the success criterion are the natural next attempts. Selecting checkpoints on 36 episodes was
+misleading for all three runs (validation 31, 61 and 56\% against 11, 43 and 37\% on the test grid).
 
-\paragraph{Limitations.} One training run per method: the results show what these runs learned, not the spread
+\paragraph{Limitations.} One training run per agent: the results show what these runs learned, not the spread
 between runs. Reach and alignment shaping and the off-table termination use simulator state (training only; the
-policy never sees it). The claw grasp of this hand fails on low, flat objects (lying capsules and rings) for every
-controller, as in Part 2. The validation set (36 episodes) is too small for reliable checkpoint selection. No
-pixel-based policy. Wrist yaw did not matter for our compact objects, so this test set cannot show its value.
-
-\paragraph{Next steps.} Stabilise the critic (lower learning rate, more critic regularisation, or a distributional
-critic), select checkpoints on a larger validation set, train longer with more parallel environments, and add long
-objects (bars, bottles lying down) for which orientation matters.
+policy never sees it). The force sensors are ideal MuJoCo sensors with Gaussian noise, not models of real tactile
+skins. The claw grasp of this hand fails on low, flat objects (lying capsules and rings) for every controller, as in
+Part 2. The validation set (36 episodes) is too small for reliable checkpoint selection. E7 and E9 were run for the
+vision-only controller and full RL only. Wrist yaw did not matter for our compact objects, so this test set cannot
+show its value.
 
 % =====================================================================================================
 \section{Conclusion}
-The professor asked for grasping anywhere on the table. The system now provides it: a 4-DoF wrist, overhead and
-wrist-mounted cameras and uniform lighting let a vision-only controller grasp 57\% of the test objects, with corners
-(56\%) as good as the middle, matching Part 2's centred result, while Part 2's learned contact detector keeps working
-everywhere. Part 2's SAC agent learned to grasp nearby objects (up to about 30\% during training) but did not master
-reaching the whole table and collapsed with longer training (11\% on the test grid). Residual RL on top of the
-controller was stable and kept most of its skill (43\%, 32 points above full RL), but in one run of 250k steps it
-did not learn to improve it (14 points below). The improvement asked for, grasping anywhere, comes from the
-redesigned robot and perception; making the learned agent better than the hand-designed controller is the next
-step.
+The final-exam task has four parts. \emph{Grasp at any place:} done; a 4-DoF wrist, overhead and wrist-mounted
+cameras and uniform lighting let the hand grasp anywhere on the table, 61\% of the test objects with the corners
+(69\%) as good as the middle (67\%), above Part 2's centred 55\%. \emph{Contact confirmed with CV:} done; Part 2's
+learned detector confirms contacts everywhere (F1 0.87--0.90 in every zone). \emph{Grasp confirmed with a force
+sensor:} done; fingertip force sensors confirm the grasp (F1 0.94) and a wrist force sensor weighs the held object to
+0.004\,N, so the robot's own success judgement matches the truth in 98\% of the episodes. \emph{Grasping with DRL:}
+partly; three SAC agents grasp over the whole table (residual RL 43\%, the final agent with force-confirmed grasps
+37\%, full RL 11\%), but none beats the hand-designed controller yet, and we show why: an unstable critic when
+learning from scratch, and corrections that disturb a precise grasp when learning on top of it.
 
 \paragraph{References.}
 {\small Andrychowicz et al.\ (2020) Learning dexterous in-hand manipulation; Calli et al.\ (2015) The YCB object and
@@ -505,14 +563,16 @@ and the Part 2 references.\par}
 \section{Reproducibility}
 \begin{itemize}
 \item Code: package \texttt{anygrasp/} in the \texttt{final\_exam} folder (Part 2's code is unchanged in its own
-folder); 16 tests (\texttt{python tests/run\_tests.py}); the configurations in \texttt{anygrasp/experiments.py}; every
-step is a cell of \texttt{train\_final.ipynb} (live dashboard, resumable).
+folder); 17 tests (\texttt{python tests/run\_tests.py}); the configurations in \texttt{anygrasp/experiments.py}
+(\texttt{main}, \texttt{residual}, \texttt{residual\_force}); every step is a cell of \texttt{train\_final.ipynb}
+(live dashboard, resumable).
 \item Seeds: training episodes $1\,000\,003\,s+k$ with $s=0$; validation $10^7+\dots$; test grid $2\cdot10^7+k$;
 E7/E9 $3\cdot10^7+\dots$; demonstrations $4\cdot10^7+\dots$, identical for every policy.
-\item Compute: one Apple laptop; one core per run at about 60 steps/s with three cameras and the D2 detector; full
-RL 2\,h\,53\,min, residual RL 1\,h\,30\,min.
-\item Videos (\texttt{videos/}): the full-RL agent in corners, on edges, in the centre, on rotated and unseen objects,
-the scripted controller and the residual agent in a corner; each shows the whole table, a view following
+\item Compute: one Apple laptop; one core per run at about 60 steps/s with three cameras, the D2 detector and the
+force sensors; full RL 2\,h\,53\,min, residual RL 1\,h\,30\,min, final agent 1\,h\,9\,min.
+\item Videos (\texttt{videos/}): the final agent (\texttt{final\_*}, with the live fingertip forces, wrist load and
+force confirmation in the caption), the full-RL agent in corners, on edges, in the centre, on rotated and unseen
+objects, the residual agent and the scripted controller in a corner; each shows the whole table, a view following
 the hand, and the palm and side cameras with the detected contacts.
 \item Software: Python 3.14, MuJoCo 3.17, PyTorch; assets from MuJoCo Menagerie (BSD) and YCB (CC BY 4.0).
 \end{itemize}
