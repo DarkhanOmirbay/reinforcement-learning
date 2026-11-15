@@ -13,8 +13,6 @@
 \setlist{itemsep=1pt,topsep=2pt}
 \graphicspath{{../figures/}}
 
-% results that the residual-RL run has not produced yet are shown as grey placeholders
-\newcommand{\pending}[1]{\textcolor{black!50}{[#1]}}
 \newcommand{\fig}[2]{\IfFileExists{../figures/#1}{\includegraphics[width=#2\linewidth]{#1}}{%
   \fbox{\parbox{\dimexpr#2\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\vspace{1.2cm}\textcolor{black!50}{%
   \textit{\detokenize{#1}: produced by the results cell of \texttt{train\_final.ipynb}}}\vspace{1.2cm}}}}}
@@ -40,8 +38,11 @@ grasps \textbf{57\%} of the objects of a fixed 100-episode test grid with \textb
 edge 50\%, corner 56\%), as well as Part 2's scripted grasp did with centred objects. Learning everything end to end
 is much harder: Part 2's SAC agent, given wrist control, demonstrations, a reach curriculum and an asymmetric critic,
 reached about 30\% during training and then collapsed when its critic diverged; its best checkpoint grasps 11\% of the
-test objects (inner 19\%, corner 0\%), almost only within 20\,cm of its start. \pending{Residual RL on top of the
-controller: x\% (corners y\%).}
+test objects (inner 19\%, corner 0\%), almost only within 20\,cm of its start. Residual RL, which learns bounded
+corrections on top of the controller, keeps most of its ability (43\%, corner 25\%; 32 points above full RL) but in
+250k steps it did not improve on it: its corrections made the lift less secure (three times as many dropped
+objects), 14 points below the controller. For grasping anywhere, the engineered system with its vision-only
+controller is the strongest result; learning on top of it remains the open problem.
 \end{abstract}
 
 % =====================================================================================================
@@ -259,7 +260,7 @@ random-number generators, curriculum) is saved at the same interval, so an inter
 \label{sec:exp}
 
 Two training runs, one seed each, on one laptop core: full RL (500k steps, 2\,h\,53\,min) and residual RL (250k
-steps, \pending{time}). Both trained policies and two scripted controllers (with and without turning the wrist, no
+steps, 1\,h\,30\,min). Both trained policies and two scripted controllers (with and without turning the wrist, no
 training) are tested on the same 100 grid episodes. Success rates are given with 95\% bootstrap intervals over the
 test episodes; policies are compared episode by episode with a paired sign-flip permutation test, Holm-corrected over
 the comparisons in Table~\ref{tab:primary}. With a single training seed these intervals describe the test episodes,
@@ -286,8 +287,7 @@ Policy & training & all & inner & edge & corner & elongated & CV success\\
 Scripted controller & none & 57 [47, 67] & 67 & 50 & 56 & 52 & 48\\
 Scripted controller, no wrist yaw & none & 60 [51, 69] & 64 & 56 & 62 & 56 & 50\\
 Full RL (SAC) & 500k steps & 11 [5, 17] & 19 & 8 & 0 & 8 & 12\\
-Residual RL (SAC on the controller) & 250k steps & \pending{--} & \pending{--} & \pending{--} & \pending{--} &
-\pending{--} & \pending{--}\\
+Residual RL (SAC on the controller) & 250k steps & 43 [33, 53] & 58 & 38 & 25 & 52 & 39\\
 \midrule
 \multicolumn{8}{@{}l}{\footnotesize Part 2, object at the centre, hand above it: level B (wrist) 32, level A
 (synergy-2) 49, scripted claw 55.}\\
@@ -366,8 +366,21 @@ agent is weakest at 45$^\circ$ (0\% of elongated objects), which suggests it did
 \end{figure}
 
 \subsection{Residual RL (RQ8)}
-\pending{Residual RL on the controller: test success overall and per zone, against the controller (paired test) and
-full RL; learning curve; what the residual changes (e.g.\ fewer objects pushed off the table).}
+Learning corrections on top of the controller is far better than learning from scratch: residual RL grasps
+\textbf{43\%} of the test objects (inner 58\%, edge 38\%, corner 25\%; Table~\ref{tab:main}, Fig.~\ref{fig:heatmaps}),
+32 points above full RL ($p<10^{-4}$; Table~\ref{tab:primary}), and it never collapsed (final critic loss 3.5 against
+97 for full RL). But it did \emph{not} improve the controller: on the same episodes it is 14 points below it
+($-14$ [$-28$, $0$], $p=0.013$ after Holm correction). The learning curve (Fig.~\ref{fig:curves}) shows why. Training
+starts at the controller's level (about 50\% with exploration noise), falls to about 36\% within the first 50k steps
+as the first corrections are learned, and then fluctuates between about 36 and 50\% for the rest of the run, never
+above where it started. Its best
+validation score, 61\% at 175k steps, looks like an improvement but is not: the controller itself scores 64\% on the
+same 36 validation episodes. Episode by episode, the residual agent succeeded in 5 test episodes that the controller
+failed, and failed 19 that the controller grasped. Most of the lost episodes are lifts that went wrong: objects
+dropped after lifting rose from 5 to 14\% (cylinders 81$\to$44\%), and more spheres were pushed off the table
+(94$\to$61\%); it did slightly better on ellipsoids (56$\to$61\%). The corrections were allowed to change every action
+by up to half its range ($\beta=0.5$), which is enough to loosen the claw's carefully timed squeeze and lift; with
+one run of 250k steps and noisy 36-episode validation, the learner found no correction that helps on average.
 
 \begin{table}[t]
 \centering
@@ -380,8 +393,8 @@ Comparison & episodes & difference (points) [95\%] & $p$ & $p$ (Holm)\\
 \midrule
 Full RL vs scripted controller & all (100) & $-46$ [$-57$, $-35$] & $<10^{-4}$ & $<10^{-4}$\\
 Scripted, with vs without wrist yaw & elongated, 45/90$^\circ$ (25) & $-4$ [$-32$, $+24$] & 1.00 & 1.00\\
-Residual RL vs scripted controller & all (100) & \pending{--} & \pending{--} & \pending{--}\\
-Residual RL vs full RL & all (100) & \pending{--} & \pending{--} & \pending{--}\\
+Residual RL vs scripted controller & all (100) & $-14$ [$-28$, $0$] & 0.006 & 0.013\\
+Residual RL vs full RL & all (100) & $+32$ [$+21$, $+43$] & $<10^{-4}$ & $<10^{-4}$\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -393,7 +406,7 @@ robust to every test-time shift (50--65\%; Fig.~\ref{fig:e7e9}): sensor noise $\
 65\% nominal); a 3\,mm / 1$^\circ$ or even 3\,cm / 2$^\circ$ error in the overhead camera's calibration costs only
 5--8 points (57--60\%), because the hand cameras take over close to the object. The full-RL agent stays at 8--25\% under every condition. Neither policy
 exploits the contact detector: episodes that are successful by CV contact but not in reality are 2.9\% (full RL) and
-1.7\% (controller). \pending{Residual RL.}
+1.7\% (controller). These tests were not run for the residual agent.
 
 \begin{figure}[t]
 \centering
@@ -407,16 +420,17 @@ centre (random start in the last condition).}
 In Part 2 the object was always at the centre and the hand started above it: level A (the wrist lifted by script)
 reached 49\% and level B (the agent also moved the wrist, $\pm3$\,cm) 32\%. Now the hand starts at the table centre and
 the object can be up to 51\,cm away. The scripted controller keeps Part 2's level (57\% against 55\%) over the whole
-table; the learned full-RL agent reaches 19\% in the inner zone and 11\% overall. \pending{Residual RL against
-Part 2.}
+table. The residual agent reaches 58\% in the inner zone and 43\% over the whole table, more than Part 2's best
+learned policy (49\%), which did not have to reach at all; the full-RL agent reaches 19\% in the inner zone and 11\%
+overall. (The test objects and episodes differ from Part 2's, so these numbers are indicative.)
 
 % =====================================================================================================
 \section{Part 2 baseline study (summary)}
 \label{sec:part2}
 
-\begin{figure}[t]
+\begin{figure}[!h]
 \centering
-\includegraphics[width=0.62\linewidth]{part2/final_success.png}
+\includegraphics[width=0.55\linewidth]{part2/final_success.png}
 \caption{Part 2: final ground-truth success of all 17 configurations (object at the centre, hand above it).}
 \label{fig:part2}
 \end{figure}
@@ -446,8 +460,15 @@ centre, and Part 2's contact detector works everywhere without retraining.
 controller encodes by hand: travel up to half a metre, hover, pre-shape, descend, close, lift. With demonstrations
 and a curriculum it learned this for nearby objects (30\% within 20\,cm), but within 500k steps (a tenth to a fifth of the
 brief's suggested 2--5 million) and with an unstable critic it never mastered long reaches, and longer training made it
-worse. The negative off-table penalty probably contributed by making approaches look risky. \pending{Residual RL:
-whether learning on top of the controller improves it.}
+worse. The negative off-table penalty probably contributed by making approaches look risky.
+
+\paragraph{Learning on top of a good controller is not automatically better.} Residual RL removed the hard part
+(the controller already reaches, turns and grasps everywhere) and was stable, so it ended far above full RL. Yet a
+bounded correction of up to half the action range was enough to disturb the controller's squeeze-and-lift timing,
+and 250k steps were not enough to learn corrections that help. Smaller corrections ($\beta=0.1$--$0.2$), corrections
+only to the wrist during the approach, or a reward closer to the success criterion are the natural next attempts.
+Selecting checkpoints on 36 episodes was misleading for both runs: the selected checkpoints scored 31\% and 61\% in
+validation but 11\% and 43\% on the test grid.
 
 \paragraph{Limitations.} One training run per method: the results show what these runs learned, not the spread
 between runs. Reach and alignment shaping and the off-table termination use simulator state (training only; the
@@ -465,8 +486,11 @@ The professor asked for grasping anywhere on the table. The system now provides 
 wrist-mounted cameras and uniform lighting let a vision-only controller grasp 57\% of the test objects, with corners
 (56\%) as good as the middle, matching Part 2's centred result, while Part 2's learned contact detector keeps working
 everywhere. Part 2's SAC agent learned to grasp nearby objects (up to about 30\% during training) but did not master
-reaching the whole table and collapsed with longer training (11\% on the test grid). \pending{Residual RL result and
-final sentence.}
+reaching the whole table and collapsed with longer training (11\% on the test grid). Residual RL on top of the
+controller was stable and kept most of its skill (43\%, 32 points above full RL), but in one run of 250k steps it
+did not learn to improve it (14 points below). The improvement asked for, grasping anywhere, comes from the
+redesigned robot and perception; making the learned agent better than the hand-designed controller is the next
+step.
 
 \paragraph{References.}
 {\small Andrychowicz et al.\ (2020) Learning dexterous in-hand manipulation; Calli et al.\ (2015) The YCB object and
@@ -486,9 +510,9 @@ step is a cell of \texttt{train\_final.ipynb} (live dashboard, resumable).
 \item Seeds: training episodes $1\,000\,003\,s+k$ with $s=0$; validation $10^7+\dots$; test grid $2\cdot10^7+k$;
 E7/E9 $3\cdot10^7+\dots$; demonstrations $4\cdot10^7+\dots$, identical for every policy.
 \item Compute: one Apple laptop; one core per run at about 60 steps/s with three cameras and the D2 detector; full
-RL 2\,h\,53\,min, residual RL \pending{time}.
+RL 2\,h\,53\,min, residual RL 1\,h\,30\,min.
 \item Videos (\texttt{videos/}): the full-RL agent in corners, on edges, in the centre, on rotated and unseen objects,
-the scripted controller in a corner, \pending{and the residual agent}; each shows the whole table, a view following
+the scripted controller and the residual agent in a corner; each shows the whole table, a view following
 the hand, and the palm and side cameras with the detected contacts.
 \item Software: Python 3.14, MuJoCo 3.17, PyTorch; assets from MuJoCo Menagerie (BSD) and YCB (CC BY 4.0).
 \end{itemize}
