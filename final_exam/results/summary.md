@@ -39,7 +39,7 @@ Part 2 reference (centre placement, hand started above the object): level B (wri
 | scripted controller (vision only) | 57 | 1 | 2 | 26 | 0 | 9 | 5 |
 | scripted controller, no wrist yaw | 60 | 1 | 2 | 21 | 0 | 10 | 6 |
 
-## E7 generalisation and E9 robustness (ground-truth success %, 60 episodes per condition, uniform placements)
+## E7 generalisation and E9 robustness (ground-truth success %, 40 episodes per condition, uniform placements)
 
 | policy | test1 | test2 | test3_ycb | nominal | noise_x2 | light_dim | light_bright | hand_cam_error | top_cam_error | top_cam_error_large | mass_x2 | friction_half | random_start |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|

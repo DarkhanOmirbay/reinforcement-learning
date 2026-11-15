@@ -440,7 +440,8 @@ def main(argv=None):
             by[r["policy"]][r["condition"]].append([float(e["success"]) for e in r["episodes"]])
         conds = [c for c in CONDITIONS if any(c in by[p] for p in by)]
         pols = [p for p in ORDER if p in by]
-        md += ["", "## E7 generalisation and E9 robustness (ground-truth success %, 60 episodes per condition, "
+        n_ep = len(ev[0]["episodes"])
+        md += ["", f"## E7 generalisation and E9 robustness (ground-truth success %, {n_ep} episodes per condition, "
                    "uniform placements)", "", "| policy | " + " | ".join(conds) + " |", "|---|" + "---|" * len(conds)]
         out["eval"] = {}
         for p in pols:
