@@ -32,10 +32,15 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNS, RES, FIG = ROOT / "runs", ROOT / "results", ROOT / "figures"
 LABEL = {"main": "full RL (SAC, asym. critic + demos + curriculum)", "residual": "residual RL on the controller",
          "residual_force": "residual RL + force-sensor grasp confirmation",
-         "scripted": "scripted controller (vision only)", "scripted_noyaw": "scripted controller, no wrist yaw",
+         "scripted": "scripted controller (CV contact + force-confirmed grasp)",
+         "scripted_noyaw": "scripted controller, no wrist yaw",
          "center_only": "trained on centred objects only",
          "no_yaw": "no wrist yaw (3-DoF)", "no_curr": "no curriculum", "no_demo": "no demonstrations",
          "no_asym": "no asymmetric critic", "M0": "privileged contact (M0)"}
+SHORT = {"main": "full RL", "residual": "residual RL (±0.5)", "residual_force": "final: residual RL + force (±0.2)",
+         "scripted": "scripted controller", "scripted_noyaw": "scripted, no wrist yaw", "center_only": "centre-only",
+         "no_yaw": "no yaw", "no_curr": "no curriculum", "no_demo": "no demos", "no_asym": "no asym. critic",
+         "M0": "M0"}
 ORDER = ["residual_force", "main", "residual", "scripted", "scripted_noyaw", "center_only", "no_yaw", "no_curr", "no_demo", "no_asym",
          "M0"]
 ABLATIONS = ["center_only", "no_yaw", "no_curr", "no_demo", "no_asym", "M0"]
@@ -188,7 +193,7 @@ def fig_heatmaps(runs, path):
             for i in range(5):
                 ax.text(GRID[i], GRID[j], f"{100 * rate[j, i]:.0f}", ha="center", va="center", fontsize=8,
                         color="white" if rate[j, i] < 0.6 else "black")
-        ax.set_title(f"{LABEL[name]}\n{100 * np.nanmean(rate):.0f}% overall", fontsize=8)
+        ax.set_title(f"{SHORT[name]}\n{100 * np.nanmean(rate):.0f}% overall", fontsize=8)
         ax.set_xlabel("x (m)")
         ax.set_ylabel("y (m)")
         ax.set_xticks(GRID)
@@ -220,7 +225,7 @@ def fig_curves(runs, names, path, window=200):
             rows.append(np.interp(grid, st, ma, left=np.nan, right=np.nan))
         if rows:
             m = np.nanmean(rows, axis=0)
-            axes[0].plot(grid, m, color=COLORS.get(name), label=LABEL.get(name, name))
+            axes[0].plot(grid, m, color=COLORS.get(name), label=SHORT.get(name, name))
         ev = defaultdict(list)
         for r in runs[name].values():
             for e in r["eval"]:
@@ -228,7 +233,7 @@ def fig_curves(runs, names, path, window=200):
         if ev:
             xs = sorted(ev)
             axes[1].plot(xs, [np.mean(ev[x]) for x in xs], "o-", color=COLORS.get(name), ms=4,
-                         label=LABEL.get(name, name))
+                         label=SHORT.get(name, name))
     axes[0].set_ylabel(f"training success ({window}-episode mean)")
     axes[1].set_ylabel("validation success (36 episodes, HOME start)")
     for ax in axes:
@@ -251,7 +256,7 @@ def fig_forest(effects, path):
                     capsize=3)
     ax.axvline(0, color="0.5", lw=1, ls=":")
     ax.set_yticks(range(len(effects)))
-    ax.set_yticklabels([LABEL.get(n, n) for n in effects], fontsize=8)
+    ax.set_yticklabels([SHORT.get(n, n) for n in effects], fontsize=8)
     ax.set_xlabel("difference to full RL (percentage points, test grid, 95 % hierarchical bootstrap)")
     ax.invert_yaxis()
     fig.tight_layout()
@@ -270,7 +275,7 @@ def fig_bars(groups, series, path, ylabel, title):
         m = np.array([v[0] for v in vals])
         lo = np.array([v[1] for v in vals])
         hi = np.array([v[2] for v in vals])
-        ax.bar(x + k * w - 0.4 + w / 2, 100 * m, w, color=COLORS.get(name), label=LABEL.get(name, name),
+        ax.bar(x + k * w - 0.4 + w / 2, 100 * m, w, color=COLORS.get(name), label=SHORT.get(name, name),
                yerr=[100 * np.nan_to_num(m - lo), 100 * np.nan_to_num(hi - m)], capsize=2)
     ax.set_xticks(x)
     ax.set_xticklabels(groups, fontsize=8)
@@ -296,7 +301,7 @@ def fig_reach(runs, path):
         idx = np.digitize(d, bins) - 1
         xs = [(bins[k] + bins[k + 1]) / 2 for k in range(len(bins) - 1) if (idx == k).any()]
         ys = [y[idx == k].mean() for k in range(len(bins) - 1) if (idx == k).any()]
-        ax.plot(xs, 100 * np.array(ys), "o-", color=COLORS.get(name), label=LABEL.get(name, name))
+        ax.plot(xs, 100 * np.array(ys), "o-", color=COLORS.get(name), label=SHORT.get(name, name))
     ax.set_xlabel("distance from the hand's start to the object (m)")
     ax.set_ylabel("success (%)")
     ax.set_ylim(0, 100)
@@ -320,7 +325,7 @@ def fig_failures(runs, path):
                 r["zone"] == z for r in rows) else 0 for z in ZONES])
             ax.bar(ZONES, 100 * v, bottom=100 * bottom, color=cmap(k), label=c.replace("_", " "))
             bottom += v
-        ax.set_title(LABEL[name], fontsize=8)
+        ax.set_title(SHORT[name], fontsize=8)
     axes[0][0].set_ylabel("share of test episodes (%)")
     axes[0][-1].legend(fontsize=7, bbox_to_anchor=(1.02, 1), loc="upper left")
     fig.tight_layout()
@@ -411,11 +416,12 @@ def main(argv=None):
             md.append(f"| {LABEL[n]} | {100 * d[0]:+.0f} [{100 * d[1]:+.0f}, {100 * d[2]:+.0f}] | "
                       f"{100 * dc[0]:+.0f} [{100 * dc[1]:+.0f}, {100 * dc[2]:+.0f}] | {p:.4f} |")
         fig_forest(eff, FIG / "ablations.png")
-        main_inner = out["table"]["main"]["inner"][0]
         md += ["", f"Part 2 reference (centre placement, hand started above the object): level B (wrist control) "
                    f"{pct(PART2['level_B_M1'])}%, best level A {pct(PART2['level_A_syn2'])}%, scripted claw "
-                   f"{pct(PART2['scripted'])}%. Ours, inner zone (hand starts at the centre, must reach): "
-                   f"{pct(main_inner)}%; whole table: {pct(out['table']['main']['success'][0])}%."]
+                   f"{pct(PART2['scripted'])}%. Here (hand starts at the centre, must reach), inner zone / whole "
+                   f"table: " + "; ".join(f"{LABEL[n]} {pct(out['table'][n]['inner'][0])} / "
+                                          f"{pct(out['table'][n]['success'][0])}%" for n in names
+                                          if n in out["table"]) + "."]
     # per family and yaw
     fams = sorted({r["family"] for n in names for s in runs[n].values() for r in s["final"]["episodes"]})
     md += ["", "## Success per object family (test grid)", "", "| configuration | " + " | ".join(fams) + " |",

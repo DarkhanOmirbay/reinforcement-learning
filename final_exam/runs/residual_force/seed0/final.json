@@ -1,0 +1,4530 @@
+{
+ "config": "residual_force",
+ "seed": 0,
+ "selected_step": 75014,
+ "validation_success": 0.5555555555555556,
+ "summary": {
+  "return": 109.83289,
+  "success": 0.37,
+  "cv_success": 0.37,
+  "false_confirmed_episode": 0.05,
+  "false_confirmed_frames": 0.075316,
+  "per_zone": {
+   "corner": 0.3125,
+   "edge": 0.2708333333333333,
+   "inner": 0.5277777777777778
+  },
+  "per_family": {
+   "sphere": 0.5555555555555556,
+   "ellipsoid": 0.3888888888888889,
+   "cylinder": 0.5625,
+   "torus": 0.0625,
+   "capsule": 0.0625,
+   "box": 0.5625
+  }
+ },
+ "episodes": [
+  {
+   "family": "sphere",
+   "zone": "corner",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.155,
+   "loc_err_t0": 0.0017,
+   "loc_err_mean": 0.0126,
+   "reach_dist": 0.5091,
+   "obj_xy": [
+    -0.36,
+    -0.36
+   ],
+   "steps": 121,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     48,
+     4,
+     8,
+     61
+    ],
+    "force": [
+     54,
+     9,
+     2,
+     56
+    ],
+    "cv+force": [
+     48,
+     4,
+     8,
+     61
+    ]
+   },
+   "seed": 20000000,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 101.177,
+   "false_confirmed_frames": 0.0331,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.9504
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "corner",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0,
+   "loc_err_t0": 0.0049,
+   "loc_err_mean": 0.0186,
+   "reach_dist": 0.5096,
+   "obj_xy": [
+    -0.3603,
+    -0.3604
+   ],
+   "steps": 40,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     40
+    ],
+    "force": [
+     0,
+     0,
+     0,
+     40
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     40
+    ]
+   },
+   "seed": 20000001,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": -9.106,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.0
+  },
+  {
+   "family": "sphere",
+   "zone": "corner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 129,
+   "max_height": 0.1558,
+   "loc_err_t0": 0.0039,
+   "loc_err_mean": 0.0169,
+   "reach_dist": 0.5091,
+   "obj_xy": [
+    -0.36,
+    -0.36
+   ],
+   "steps": 138,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     88,
+     0,
+     2,
+     48
+    ],
+    "force": [
+     88,
+     3,
+     2,
+     45
+    ],
+    "cv+force": [
+     88,
+     0,
+     2,
+     48
+    ]
+   },
+   "seed": 20000002,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": 187.363,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.2899
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "corner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 131,
+   "max_height": 0.1634,
+   "loc_err_t0": 0.0026,
+   "loc_err_mean": 0.0169,
+   "reach_dist": 0.5092,
+   "obj_xy": [
+    -0.36,
+    -0.36
+   ],
+   "steps": 141,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     92,
+     0,
+     1,
+     48
+    ],
+    "force": [
+     93,
+     5,
+     0,
+     43
+    ],
+    "cv+force": [
+     92,
+     0,
+     1,
+     48
+    ]
+   },
+   "seed": 20000003,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 192.157,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.3262
+  },
+  {
+   "family": "cylinder",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "dropped",
+   "steps_to_success": null,
+   "max_height": 0.1629,
+   "loc_err_t0": 0.0024,
+   "loc_err_mean": 0.0129,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    -0.36,
+    -0.18
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     28,
+     3,
+     1,
+     218
+    ],
+    "force": [
+     27,
+     27,
+     2,
+     194
+    ],
+    "cv+force": [
+     27,
+     3,
+     2,
+     218
+    ]
+   },
+   "seed": 20000004,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 45.055,
+   "false_confirmed_frames": 0.012,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.396
+  },
+  {
+   "family": "torus",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "not_lifted",
+   "steps_to_success": null,
+   "max_height": 0.0107,
+   "loc_err_t0": 0.0014,
+   "loc_err_mean": 0.0085,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    -0.36,
+    -0.18
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     17,
+     6,
+     4,
+     223
+    ],
+    "force": [
+     21,
+     19,
+     0,
+     210
+    ],
+    "cv+force": [
+     17,
+     4,
+     4,
+     225
+    ]
+   },
+   "seed": 20000005,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 6.487,
+   "false_confirmed_frames": 0.052,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.344
+  },
+  {
+   "family": "cylinder",
+   "zone": "edge",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 134,
+   "max_height": 0.157,
+   "loc_err_t0": 0.0019,
+   "loc_err_mean": 0.0095,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    -0.36,
+    -0.18
+   ],
+   "steps": 159,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     99,
+     0,
+     3,
+     57
+    ],
+    "force": [
+     83,
+     0,
+     19,
+     57
+    ],
+    "cv+force": [
+     82,
+     0,
+     20,
+     57
+    ]
+   },
+   "seed": 20000006,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": 225.019,
+   "false_confirmed_frames": 0.0189,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.3145
+  },
+  {
+   "family": "torus",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "not_lifted",
+   "steps_to_success": null,
+   "max_height": 0.004,
+   "loc_err_t0": 0.0033,
+   "loc_err_mean": 0.009,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    -0.36,
+    -0.18
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     22,
+     6,
+     4,
+     218
+    ],
+    "force": [
+     26,
+     21,
+     0,
+     203
+    ],
+    "cv+force": [
+     22,
+     6,
+     4,
+     218
+    ]
+   },
+   "seed": 20000007,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 8.197,
+   "false_confirmed_frames": 0.044,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.428
+  },
+  {
+   "family": "capsule",
+   "zone": "edge",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 138,
+   "max_height": 0.157,
+   "loc_err_t0": 0.0015,
+   "loc_err_mean": 0.014,
+   "reach_dist": 0.36,
+   "obj_xy": [
+    -0.36,
+    -0.0
+   ],
+   "steps": 138,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     86,
+     0,
+     2,
+     50
+    ],
+    "force": [
+     88,
+     5,
+     0,
+     45
+    ],
+    "cv+force": [
+     86,
+     0,
+     2,
+     50
+    ]
+   },
+   "seed": 20000008,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 178.399,
+   "false_confirmed_frames": 0.0217,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.3623
+  },
+  {
+   "family": "box",
+   "zone": "edge",
+   "success": false,
+   "cv_success": true,
+   "category": "dropped",
+   "steps_to_success": null,
+   "max_height": 0.1522,
+   "loc_err_t0": 0.002,
+   "loc_err_mean": 0.013,
+   "reach_dist": 0.36,
+   "obj_xy": [
+    -0.36,
+    0.0
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     77,
+     117,
+     2,
+     54
+    ],
+    "force": [
+     74,
+     5,
+     5,
+     166
+    ],
+    "cv+force": [
+     72,
+     0,
+     7,
+     171
+    ]
+   },
+   "seed": 20000009,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 435.433,
+   "false_confirmed_frames": 0.58,
+   "false_confirmed_episode": true,
+   "confirmed_per_step": 1.64
+  },
+  {
+   "family": "capsule",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0036,
+   "loc_err_t0": 0.0021,
+   "loc_err_mean": 0.0118,
+   "reach_dist": 0.36,
+   "obj_xy": [
+    -0.36,
+    0.0
+   ],
+   "steps": 94,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     4,
+     2,
+     0,
+     88
+    ],
+    "force": [
+     4,
+     14,
+     0,
+     76
+    ],
+    "cv+force": [
+     4,
+     2,
+     0,
+     88
+    ]
+   },
+   "seed": 20000010,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": -7.87,
+   "false_confirmed_frames": 0.0957,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.2234
+  },
+  {
+   "family": "box",
+   "zone": "edge",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 134,
+   "max_height": 0.1548,
+   "loc_err_t0": 0.0043,
+   "loc_err_mean": 0.0119,
+   "reach_dist": 0.36,
+   "obj_xy": [
+    -0.36,
+    0.0
+   ],
+   "steps": 143,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     91,
+     0,
+     1,
+     51
+    ],
+    "force": [
+     90,
+     6,
+     2,
+     45
+    ],
+    "cv+force": [
+     90,
+     0,
+     2,
+     51
+    ]
+   },
+   "seed": 20000011,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 192.779,
+   "false_confirmed_frames": 0.021,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.5315
+  },
+  {
+   "family": "sphere",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "dropped",
+   "steps_to_success": null,
+   "max_height": 0.162,
+   "loc_err_t0": 0.0039,
+   "loc_err_mean": 0.0131,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    -0.36,
+    0.18
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     52,
+     21,
+     11,
+     166
+    ],
+    "force": [
+     63,
+     9,
+     0,
+     178
+    ],
+    "cv+force": [
+     52,
+     1,
+     11,
+     186
+    ]
+   },
+   "seed": 20000012,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 366.207,
+   "false_confirmed_frames": 0.336,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.024
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "edge",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 132,
+   "max_height": 0.1555,
+   "loc_err_t0": 0.0026,
+   "loc_err_mean": 0.0155,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    -0.36,
+    0.18
+   ],
+   "steps": 139,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     89,
+     0,
+     2,
+     48
+    ],
+    "force": [
+     89,
+     5,
+     2,
+     43
+    ],
+    "cv+force": [
+     89,
+     0,
+     2,
+     48
+    ]
+   },
+   "seed": 20000013,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 185.306,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.3165
+  },
+  {
+   "family": "sphere",
+   "zone": "edge",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 131,
+   "max_height": 0.1601,
+   "loc_err_t0": 0.0014,
+   "loc_err_mean": 0.0108,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    -0.36,
+    0.18
+   ],
+   "steps": 140,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     89,
+     0,
+     2,
+     49
+    ],
+    "force": [
+     91,
+     5,
+     0,
+     44
+    ],
+    "cv+force": [
+     89,
+     0,
+     2,
+     49
+    ]
+   },
+   "seed": 20000014,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": 188.624,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.3
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0,
+   "loc_err_t0": 0.0037,
+   "loc_err_mean": 0.0189,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    -0.36,
+    0.18
+   ],
+   "steps": 38,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     38
+    ],
+    "force": [
+     0,
+     0,
+     0,
+     38
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     38
+    ]
+   },
+   "seed": 20000015,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": -9.182,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.0
+  },
+  {
+   "family": "cylinder",
+   "zone": "corner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 136,
+   "max_height": 0.159,
+   "loc_err_t0": 0.0024,
+   "loc_err_mean": 0.0173,
+   "reach_dist": 0.5091,
+   "obj_xy": [
+    -0.36,
+    0.36
+   ],
+   "steps": 146,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     91,
+     0,
+     4,
+     51
+    ],
+    "force": [
+     93,
+     0,
+     2,
+     51
+    ],
+    "cv+force": [
+     91,
+     0,
+     4,
+     51
+    ]
+   },
+   "seed": 20000016,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 190.829,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.2671
+  },
+  {
+   "family": "torus",
+   "zone": "corner",
+   "success": false,
+   "cv_success": false,
+   "category": "not_lifted",
+   "steps_to_success": null,
+   "max_height": 0.0106,
+   "loc_err_t0": 0.0032,
+   "loc_err_mean": 0.0113,
+   "reach_dist": 0.5091,
+   "obj_xy": [
+    -0.36,
+    0.36
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     15,
+     6,
+     4,
+     225
+    ],
+    "force": [
+     19,
+     33,
+     0,
+     198
+    ],
+    "cv+force": [
+     15,
+     6,
+     4,
+     225
+    ]
+   },
+   "seed": 20000017,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 5.305,
+   "false_confirmed_frames": 0.044,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.348
+  },
+  {
+   "family": "cylinder",
+   "zone": "corner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 148,
+   "max_height": 0.1663,
+   "loc_err_t0": 0.0034,
+   "loc_err_mean": 0.025,
+   "reach_dist": 0.5091,
+   "obj_xy": [
+    -0.36,
+    0.36
+   ],
+   "steps": 158,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     87,
+     3,
+     0,
+     68
+    ],
+    "force": [
+     85,
+     0,
+     2,
+     71
+    ],
+    "cv+force": [
+     85,
+     0,
+     2,
+     71
+    ]
+   },
+   "seed": 20000018,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": 190.061,
+   "false_confirmed_frames": 0.019,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.1772
+  },
+  {
+   "family": "torus",
+   "zone": "corner",
+   "success": false,
+   "cv_success": false,
+   "category": "not_lifted",
+   "steps_to_success": null,
+   "max_height": 0.0037,
+   "loc_err_t0": 0.0032,
+   "loc_err_mean": 0.0118,
+   "reach_dist": 0.5091,
+   "obj_xy": [
+    -0.36,
+    0.36
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     5,
+     5,
+     3,
+     237
+    ],
+    "force": [
+     8,
+     25,
+     0,
+     217
+    ],
+    "cv+force": [
+     5,
+     4,
+     3,
+     238
+    ]
+   },
+   "seed": 20000019,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 1.535,
+   "false_confirmed_frames": 0.072,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.292
+  },
+  {
+   "family": "box",
+   "zone": "edge",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 148,
+   "max_height": 0.144,
+   "loc_err_t0": 0.0035,
+   "loc_err_mean": 0.0079,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    -0.18,
+    -0.36
+   ],
+   "steps": 154,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     87,
+     0,
+     1,
+     66
+    ],
+    "force": [
+     86,
+     1,
+     2,
+     65
+    ],
+    "cv+force": [
+     86,
+     0,
+     2,
+     66
+    ]
+   },
+   "seed": 20000020,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 184.842,
+   "false_confirmed_frames": 0.026,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.4221
+  },
+  {
+   "family": "capsule",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "dropped",
+   "steps_to_success": null,
+   "max_height": 0.1399,
+   "loc_err_t0": 0.0029,
+   "loc_err_mean": 0.0144,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    -0.18,
+    -0.36
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     8,
+     0,
+     77,
+     165
+    ],
+    "force": [
+     84,
+     14,
+     1,
+     151
+    ],
+    "cv+force": [
+     8,
+     0,
+     77,
+     165
+    ]
+   },
+   "seed": 20000021,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 186.726,
+   "false_confirmed_frames": 0.12,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.476
+  },
+  {
+   "family": "box",
+   "zone": "edge",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 143,
+   "max_height": 0.1499,
+   "loc_err_t0": 0.0038,
+   "loc_err_mean": 0.0136,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    -0.18,
+    -0.36
+   ],
+   "steps": 143,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     93,
+     0,
+     1,
+     49
+    ],
+    "force": [
+     92,
+     4,
+     2,
+     45
+    ],
+    "cv+force": [
+     92,
+     0,
+     2,
+     49
+    ]
+   },
+   "seed": 20000022,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": 191.009,
+   "false_confirmed_frames": 0.007,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 2.014
+  },
+  {
+   "family": "capsule",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0,
+   "loc_err_t0": 0.0022,
+   "loc_err_mean": 0.0101,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    -0.18,
+    -0.36
+   ],
+   "steps": 193,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     193
+    ],
+    "force": [
+     0,
+     9,
+     0,
+     184
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     193
+    ]
+   },
+   "seed": 20000023,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": -14.248,
+   "false_confirmed_frames": 0.0777,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.0777
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "inner",
+   "success": false,
+   "cv_success": false,
+   "category": "dropped",
+   "steps_to_success": null,
+   "max_height": 0.1574,
+   "loc_err_t0": 0.0028,
+   "loc_err_mean": 0.0152,
+   "reach_dist": 0.2546,
+   "obj_xy": [
+    -0.18,
+    -0.18
+   ],
+   "steps": 250,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     4,
+     4,
+     2,
+     240
+    ],
+    "force": [
+     6,
+     105,
+     0,
+     139
+    ],
+    "cv+force": [
+     4,
+     3,
+     2,
+     241
+    ]
+   },
+   "seed": 20000024,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 196.045,
+   "false_confirmed_frames": 0.06,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.516
+  },
+  {
+   "family": "sphere",
+   "zone": "inner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 123,
+   "max_height": 0.1529,
+   "loc_err_t0": 0.0005,
+   "loc_err_mean": 0.018,
+   "reach_dist": 0.2546,
+   "obj_xy": [
+    -0.18,
+    -0.18
+   ],
+   "steps": 132,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     88,
+     0,
+     2,
+     42
+    ],
+    "force": [
+     88,
+     1,
+     2,
+     41
+    ],
+    "cv+force": [
+     88,
+     0,
+     2,
+     42
+    ]
+   },
+   "seed": 20000025,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 187.254,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.3485
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "inner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 127,
+   "max_height": 0.1553,
+   "loc_err_t0": 0.0009,
+   "loc_err_mean": 0.0143,
+   "reach_dist": 0.2546,
+   "obj_xy": [
+    -0.18,
+    -0.18
+   ],
+   "steps": 137,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     89,
+     0,
+     2,
+     46
+    ],
+    "force": [
+     89,
+     3,
+     2,
+     43
+    ],
+    "cv+force": [
+     89,
+     0,
+     2,
+     46
+    ]
+   },
+   "seed": 20000026,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": 190.591,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.2993
+  },
+  {
+   "family": "sphere",
+   "zone": "inner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 123,
+   "max_height": 0.1533,
+   "loc_err_t0": 0.0027,
+   "loc_err_mean": 0.0169,
+   "reach_dist": 0.2546,
+   "obj_xy": [
+    -0.18,
+    -0.18
+   ],
+   "steps": 132,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     87,
+     0,
+     2,
+     43
+    ],
+    "force": [
+     87,
+     0,
+     2,
+     43
+    ],
+    "cv+force": [
+     87,
+     0,
+     2,
+     43
+    ]
+   },
+   "seed": 20000027,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 185.96,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.3258
+  },
+  {
+   "family": "torus",
+   "zone": "inner",
+   "success": true,
+   "cv_success": false,
+   "category": "success",
+   "steps_to_success": 207,
+   "max_height": 0.1523,
+   "loc_err_t0": 0.0031,
+   "loc_err_mean": 0.012,
+   "reach_dist": 0.18,
+   "obj_xy": [
+    -0.18,
+    -0.0
+   ],
+   "steps": 215,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     50,
+     3,
+     73,
+     89
+    ],
+    "force": [
+     123,
+     8,
+     0,
+     84
+    ],
+    "cv+force": [
+     50,
+     2,
+     73,
+     90
+    ]
+   },
+   "seed": 20000028,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 204.086,
+   "false_confirmed_frames": 0.2558,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.1023
+  },
+  {
+   "family": "cylinder",
+   "zone": "inner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 132,
+   "max_height": 0.1618,
+   "loc_err_t0": 0.0019,
+   "loc_err_mean": 0.0176,
+   "reach_dist": 0.18,
+   "obj_xy": [
+    -0.18,
+    -0.0
+   ],
+   "steps": 142,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     91,
+     0,
+     2,
+     49
+    ],
+    "force": [
+     91,
+     0,
+     2,
+     49
+    ],
+    "cv+force": [
+     91,
+     0,
+     2,
+     49
+    ]
+   },
+   "seed": 20000029,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 193.12,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.2887
+  },
+  {
+   "family": "torus",
+   "zone": "inner",
+   "success": false,
+   "cv_success": false,
+   "category": "dropped",
+   "steps_to_success": null,
+   "max_height": 0.1001,
+   "loc_err_t0": 0.0029,
+   "loc_err_mean": 0.0104,
+   "reach_dist": 0.18,
+   "obj_xy": [
+    -0.18,
+    0.0
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     41,
+     6,
+     5,
+     198
+    ],
+    "force": [
+     45,
+     8,
+     1,
+     196
+    ],
+    "cv+force": [
+     41,
+     4,
+     5,
+     200
+    ]
+   },
+   "seed": 20000030,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": 35.651,
+   "false_confirmed_frames": 0.056,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.456
+  },
+  {
+   "family": "cylinder",
+   "zone": "inner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 126,
+   "max_height": 0.1533,
+   "loc_err_t0": 0.002,
+   "loc_err_mean": 0.0219,
+   "reach_dist": 0.18,
+   "obj_xy": [
+    -0.18,
+    -0.0
+   ],
+   "steps": 135,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     89,
+     0,
+     2,
+     44
+    ],
+    "force": [
+     89,
+     0,
+     2,
+     44
+    ],
+    "cv+force": [
+     89,
+     0,
+     2,
+     44
+    ]
+   },
+   "seed": 20000031,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 187.391,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.3407
+  },
+  {
+   "family": "box",
+   "zone": "inner",
+   "success": false,
+   "cv_success": false,
+   "category": "dropped",
+   "steps_to_success": null,
+   "max_height": 0.1502,
+   "loc_err_t0": 0.0017,
+   "loc_err_mean": 0.0102,
+   "reach_dist": 0.2546,
+   "obj_xy": [
+    -0.18,
+    0.18
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     66,
+     9,
+     13,
+     162
+    ],
+    "force": [
+     79,
+     20,
+     0,
+     151
+    ],
+    "cv+force": [
+     66,
+     9,
+     13,
+     162
+    ]
+   },
+   "seed": 20000032,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 138.287,
+   "false_confirmed_frames": 0.052,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.672
+  },
+  {
+   "family": "capsule",
+   "zone": "inner",
+   "success": false,
+   "cv_success": false,
+   "category": "not_lifted",
+   "steps_to_success": null,
+   "max_height": 0.0004,
+   "loc_err_t0": 0.0023,
+   "loc_err_mean": 0.0073,
+   "reach_dist": 0.2546,
+   "obj_xy": [
+    -0.18,
+    0.18
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     250
+    ],
+    "force": [
+     0,
+     14,
+     0,
+     236
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     250
+    ]
+   },
+   "seed": 20000033,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": -5.525,
+   "false_confirmed_frames": 0.088,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.112
+  },
+  {
+   "family": "box",
+   "zone": "inner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 134,
+   "max_height": 0.1501,
+   "loc_err_t0": 0.0018,
+   "loc_err_mean": 0.0087,
+   "reach_dist": 0.2546,
+   "obj_xy": [
+    -0.18,
+    0.18
+   ],
+   "steps": 148,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     102,
+     0,
+     1,
+     45
+    ],
+    "force": [
+     103,
+     3,
+     0,
+     42
+    ],
+    "cv+force": [
+     102,
+     0,
+     1,
+     45
+    ]
+   },
+   "seed": 20000034,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": 220.286,
+   "false_confirmed_frames": 0.1351,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 2.1216
+  },
+  {
+   "family": "capsule",
+   "zone": "inner",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.1558,
+   "loc_err_t0": 0.0015,
+   "loc_err_mean": 0.0135,
+   "reach_dist": 0.2546,
+   "obj_xy": [
+    -0.18,
+    0.18
+   ],
+   "steps": 217,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     79,
+     2,
+     11,
+     125
+    ],
+    "force": [
+     90,
+     15,
+     0,
+     112
+    ],
+    "cv+force": [
+     79,
+     2,
+     11,
+     125
+    ]
+   },
+   "seed": 20000035,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 161.101,
+   "false_confirmed_frames": 0.0691,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.0691
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0041,
+   "loc_err_t0": 0.0019,
+   "loc_err_mean": 0.0138,
+   "reach_dist": 0.4024,
+   "obj_xy": [
+    -0.18,
+    0.3599
+   ],
+   "steps": 115,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     1,
+     7,
+     107
+    ],
+    "force": [
+     4,
+     2,
+     3,
+     106
+    ],
+    "cv+force": [
+     0,
+     0,
+     7,
+     108
+    ]
+   },
+   "seed": 20000036,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": -9.091,
+   "false_confirmed_frames": 0.0435,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.2
+  },
+  {
+   "family": "sphere",
+   "zone": "edge",
+   "success": true,
+   "cv_success": false,
+   "category": "success",
+   "steps_to_success": 128,
+   "max_height": 0.1617,
+   "loc_err_t0": 0.0031,
+   "loc_err_mean": 0.0192,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    -0.18,
+    0.36
+   ],
+   "steps": 136,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     75,
+     1,
+     12,
+     48
+    ],
+    "force": [
+     87,
+     6,
+     0,
+     43
+    ],
+    "cv+force": [
+     75,
+     1,
+     12,
+     48
+    ]
+   },
+   "seed": 20000037,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 182.047,
+   "false_confirmed_frames": 0.0588,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.2647
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0024,
+   "loc_err_t0": 0.0037,
+   "loc_err_mean": 0.0135,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    -0.18,
+    0.36
+   ],
+   "steps": 89,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     4,
+     2,
+     5,
+     78
+    ],
+    "force": [
+     7,
+     8,
+     2,
+     72
+    ],
+    "cv+force": [
+     4,
+     2,
+     5,
+     78
+    ]
+   },
+   "seed": 20000038,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": -8.438,
+   "false_confirmed_frames": 0.0449,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.2809
+  },
+  {
+   "family": "sphere",
+   "zone": "edge",
+   "success": true,
+   "cv_success": false,
+   "category": "success",
+   "steps_to_success": 131,
+   "max_height": 0.1578,
+   "loc_err_t0": 0.0056,
+   "loc_err_mean": 0.0114,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    -0.18,
+    0.36
+   ],
+   "steps": 139,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     71,
+     1,
+     15,
+     52
+    ],
+    "force": [
+     86,
+     9,
+     0,
+     44
+    ],
+    "cv+force": [
+     71,
+     1,
+     15,
+     52
+    ]
+   },
+   "seed": 20000039,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 183.22,
+   "false_confirmed_frames": 0.0072,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.1511
+  },
+  {
+   "family": "cylinder",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.4369,
+   "loc_err_t0": 0.0011,
+   "loc_err_mean": 0.0273,
+   "reach_dist": 0.36,
+   "obj_xy": [
+    -0.0,
+    -0.36
+   ],
+   "steps": 103,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     5,
+     98
+    ],
+    "force": [
+     3,
+     1,
+     2,
+     97
+    ],
+    "cv+force": [
+     0,
+     0,
+     5,
+     98
+    ]
+   },
+   "seed": 20000040,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 47.581,
+   "false_confirmed_frames": 0.0194,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.1068
+  },
+  {
+   "family": "torus",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0143,
+   "loc_err_t0": 0.0024,
+   "loc_err_mean": 0.0093,
+   "reach_dist": 0.36,
+   "obj_xy": [
+    0.0,
+    -0.36
+   ],
+   "steps": 145,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     21,
+     4,
+     4,
+     116
+    ],
+    "force": [
+     25,
+     13,
+     0,
+     107
+    ],
+    "cv+force": [
+     21,
+     4,
+     4,
+     116
+    ]
+   },
+   "seed": 20000041,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 3.172,
+   "false_confirmed_frames": 0.0897,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.7517
+  },
+  {
+   "family": "cylinder",
+   "zone": "edge",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 131,
+   "max_height": 0.1533,
+   "loc_err_t0": 0.0015,
+   "loc_err_mean": 0.0117,
+   "reach_dist": 0.36,
+   "obj_xy": [
+    -0.0,
+    -0.36
+   ],
+   "steps": 141,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     85,
+     0,
+     4,
+     52
+    ],
+    "force": [
+     87,
+     0,
+     2,
+     52
+    ],
+    "cv+force": [
+     85,
+     0,
+     4,
+     52
+    ]
+   },
+   "seed": 20000042,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": 187.949,
+   "false_confirmed_frames": 0.0071,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.2766
+  },
+  {
+   "family": "torus",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "dropped",
+   "steps_to_success": null,
+   "max_height": 0.0634,
+   "loc_err_t0": 0.0016,
+   "loc_err_mean": 0.011,
+   "reach_dist": 0.36,
+   "obj_xy": [
+    0.0,
+    -0.36
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     30,
+     18,
+     4,
+     198
+    ],
+    "force": [
+     32,
+     11,
+     2,
+     205
+    ],
+    "cv+force": [
+     28,
+     4,
+     6,
+     212
+    ]
+   },
+   "seed": 20000043,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 27.435,
+   "false_confirmed_frames": 0.076,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.516
+  },
+  {
+   "family": "capsule",
+   "zone": "inner",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0035,
+   "loc_err_t0": 0.0037,
+   "loc_err_mean": 0.0139,
+   "reach_dist": 0.18,
+   "obj_xy": [
+    0.0,
+    -0.18
+   ],
+   "steps": 135,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     3,
+     2,
+     4,
+     126
+    ],
+    "force": [
+     6,
+     4,
+     1,
+     124
+    ],
+    "cv+force": [
+     3,
+     2,
+     4,
+     126
+    ]
+   },
+   "seed": 20000044,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": -12.237,
+   "false_confirmed_frames": 0.0593,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.163
+  },
+  {
+   "family": "box",
+   "zone": "inner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 135,
+   "max_height": 0.1507,
+   "loc_err_t0": 0.0088,
+   "loc_err_mean": 0.01,
+   "reach_dist": 0.18,
+   "obj_xy": [
+    0.0,
+    -0.18
+   ],
+   "steps": 135,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     88,
+     0,
+     1,
+     46
+    ],
+    "force": [
+     87,
+     1,
+     2,
+     45
+    ],
+    "cv+force": [
+     87,
+     0,
+     2,
+     46
+    ]
+   },
+   "seed": 20000045,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 187.576,
+   "false_confirmed_frames": 0.3037,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.9333
+  },
+  {
+   "family": "capsule",
+   "zone": "inner",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0156,
+   "loc_err_t0": 0.0009,
+   "loc_err_mean": 0.0098,
+   "reach_dist": 0.18,
+   "obj_xy": [
+    0.0,
+    -0.18
+   ],
+   "steps": 112,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     10,
+     3,
+     4,
+     95
+    ],
+    "force": [
+     14,
+     6,
+     0,
+     92
+    ],
+    "cv+force": [
+     10,
+     3,
+     4,
+     95
+    ]
+   },
+   "seed": 20000046,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": -7.561,
+   "false_confirmed_frames": 0.0446,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.3482
+  },
+  {
+   "family": "box",
+   "zone": "inner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 126,
+   "max_height": 0.1462,
+   "loc_err_t0": 0.0118,
+   "loc_err_mean": 0.0125,
+   "reach_dist": 0.18,
+   "obj_xy": [
+    -0.0,
+    -0.18
+   ],
+   "steps": 134,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     90,
+     0,
+     1,
+     43
+    ],
+    "force": [
+     89,
+     0,
+     2,
+     43
+    ],
+    "cv+force": [
+     89,
+     0,
+     2,
+     43
+    ]
+   },
+   "seed": 20000047,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 195.564,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.9254
+  },
+  {
+   "family": "sphere",
+   "zone": "inner",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0803,
+   "loc_err_t0": 0.004,
+   "loc_err_mean": 0.0133,
+   "reach_dist": 0.0,
+   "obj_xy": [
+    0.0,
+    0.0
+   ],
+   "steps": 97,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     13,
+     6,
+     4,
+     74
+    ],
+    "force": [
+     11,
+     7,
+     6,
+     73
+    ],
+    "cv+force": [
+     11,
+     3,
+     6,
+     77
+    ]
+   },
+   "seed": 20000048,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 7.012,
+   "false_confirmed_frames": 0.0825,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.4536
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "inner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 124,
+   "max_height": 0.1606,
+   "loc_err_t0": 0.0216,
+   "loc_err_mean": 0.0199,
+   "reach_dist": 0.0,
+   "obj_xy": [
+    0.0,
+    0.0
+   ],
+   "steps": 132,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     84,
+     0,
+     5,
+     43
+    ],
+    "force": [
+     85,
+     0,
+     4,
+     43
+    ],
+    "cv+force": [
+     84,
+     0,
+     5,
+     43
+    ]
+   },
+   "seed": 20000049,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 183.487,
+   "false_confirmed_frames": 0.0379,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.3409
+  },
+  {
+   "family": "sphere",
+   "zone": "inner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 123,
+   "max_height": 0.155,
+   "loc_err_t0": 0.0258,
+   "loc_err_mean": 0.0218,
+   "reach_dist": 0.0,
+   "obj_xy": [
+    0.0,
+    0.0
+   ],
+   "steps": 133,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     90,
+     0,
+     2,
+     41
+    ],
+    "force": [
+     90,
+     0,
+     2,
+     41
+    ],
+    "cv+force": [
+     90,
+     0,
+     2,
+     41
+    ]
+   },
+   "seed": 20000050,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": 190.394,
+   "false_confirmed_frames": 0.0226,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.4511
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "inner",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.1373,
+   "loc_err_t0": 0.0022,
+   "loc_err_mean": 0.0129,
+   "reach_dist": 0.0,
+   "obj_xy": [
+    0.0,
+    -0.0
+   ],
+   "steps": 245,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     4,
+     2,
+     1,
+     238
+    ],
+    "force": [
+     5,
+     90,
+     0,
+     150
+    ],
+    "cv+force": [
+     4,
+     2,
+     1,
+     238
+    ]
+   },
+   "seed": 20000051,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 132.122,
+   "false_confirmed_frames": 0.0245,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.2898
+  },
+  {
+   "family": "cylinder",
+   "zone": "inner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 129,
+   "max_height": 0.162,
+   "loc_err_t0": 0.0178,
+   "loc_err_mean": 0.0172,
+   "reach_dist": 0.18,
+   "obj_xy": [
+    -0.0,
+    0.18
+   ],
+   "steps": 136,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     81,
+     1,
+     0,
+     54
+    ],
+    "force": [
+     79,
+     0,
+     2,
+     55
+    ],
+    "cv+force": [
+     79,
+     0,
+     2,
+     55
+    ]
+   },
+   "seed": 20000052,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 181.832,
+   "false_confirmed_frames": 0.0074,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.2353
+  },
+  {
+   "family": "torus",
+   "zone": "inner",
+   "success": false,
+   "cv_success": false,
+   "category": "not_lifted",
+   "steps_to_success": null,
+   "max_height": 0.0478,
+   "loc_err_t0": 0.0014,
+   "loc_err_mean": 0.0113,
+   "reach_dist": 0.18,
+   "obj_xy": [
+    0.0,
+    0.18
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     26,
+     8,
+     4,
+     212
+    ],
+    "force": [
+     30,
+     17,
+     0,
+     203
+    ],
+    "cv+force": [
+     26,
+     7,
+     4,
+     213
+    ]
+   },
+   "seed": 20000053,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 17.071,
+   "false_confirmed_frames": 0.084,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.356
+  },
+  {
+   "family": "cylinder",
+   "zone": "inner",
+   "success": true,
+   "cv_success": false,
+   "category": "success",
+   "steps_to_success": 205,
+   "max_height": 0.1419,
+   "loc_err_t0": 0.0198,
+   "loc_err_mean": 0.0113,
+   "reach_dist": 0.18,
+   "obj_xy": [
+    -0.0,
+    0.18
+   ],
+   "steps": 214,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     78,
+     13,
+     26,
+     97
+    ],
+    "force": [
+     102,
+     14,
+     2,
+     96
+    ],
+    "cv+force": [
+     76,
+     5,
+     28,
+     105
+    ]
+   },
+   "seed": 20000054,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": 196.345,
+   "false_confirmed_frames": 0.0841,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.2009
+  },
+  {
+   "family": "torus",
+   "zone": "inner",
+   "success": false,
+   "cv_success": false,
+   "category": "pushed",
+   "steps_to_success": null,
+   "max_height": 0.0026,
+   "loc_err_t0": 0.0025,
+   "loc_err_mean": 0.0066,
+   "reach_dist": 0.18,
+   "obj_xy": [
+    0.0,
+    0.18
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     250
+    ],
+    "force": [
+     0,
+     15,
+     0,
+     235
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     250
+    ]
+   },
+   "seed": 20000055,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": -4.885,
+   "false_confirmed_frames": 0.072,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.144
+  },
+  {
+   "family": "capsule",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0,
+   "loc_err_t0": 0.0024,
+   "loc_err_mean": 0.007,
+   "reach_dist": 0.36,
+   "obj_xy": [
+    0.0,
+    0.36
+   ],
+   "steps": 218,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     218
+    ],
+    "force": [
+     0,
+     15,
+     0,
+     203
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     218
+    ]
+   },
+   "seed": 20000056,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": -15.234,
+   "false_confirmed_frames": 0.0826,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.0826
+  },
+  {
+   "family": "box",
+   "zone": "edge",
+   "success": false,
+   "cv_success": true,
+   "category": "dropped",
+   "steps_to_success": null,
+   "max_height": 0.1541,
+   "loc_err_t0": 0.0103,
+   "loc_err_mean": 0.0108,
+   "reach_dist": 0.36,
+   "obj_xy": [
+    0.0,
+    0.36
+   ],
+   "steps": 250,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     69,
+     46,
+     25,
+     110
+    ],
+    "force": [
+     83,
+     63,
+     11,
+     93
+    ],
+    "cv+force": [
+     66,
+     0,
+     28,
+     156
+    ]
+   },
+   "seed": 20000057,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 442.959,
+   "false_confirmed_frames": 0.656,
+   "false_confirmed_episode": true,
+   "confirmed_per_step": 1.956
+  },
+  {
+   "family": "capsule",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0006,
+   "loc_err_t0": 0.0028,
+   "loc_err_mean": 0.012,
+   "reach_dist": 0.36,
+   "obj_xy": [
+    0.0,
+    0.36
+   ],
+   "steps": 74,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     74
+    ],
+    "force": [
+     0,
+     5,
+     0,
+     69
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     74
+    ]
+   },
+   "seed": 20000058,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": -9.71,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.0405
+  },
+  {
+   "family": "box",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "not_lifted",
+   "steps_to_success": null,
+   "max_height": 0.0113,
+   "loc_err_t0": 0.0021,
+   "loc_err_mean": 0.0084,
+   "reach_dist": 0.36,
+   "obj_xy": [
+    0.0,
+    0.36
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     250
+    ],
+    "force": [
+     0,
+     10,
+     0,
+     240
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     250
+    ]
+   },
+   "seed": 20000059,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 0.438,
+   "false_confirmed_frames": 0.06,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.304
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.1367,
+   "loc_err_t0": 0.0031,
+   "loc_err_mean": 0.0186,
+   "reach_dist": 0.4024,
+   "obj_xy": [
+    0.1801,
+    -0.3598
+   ],
+   "steps": 101,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     16,
+     1,
+     13,
+     71
+    ],
+    "force": [
+     27,
+     3,
+     2,
+     69
+    ],
+    "cv+force": [
+     16,
+     1,
+     13,
+     71
+    ]
+   },
+   "seed": 20000060,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 42.162,
+   "false_confirmed_frames": 0.0594,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.9703
+  },
+  {
+   "family": "sphere",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0012,
+   "loc_err_t0": 0.0009,
+   "loc_err_mean": 0.0141,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    0.18,
+    -0.36
+   ],
+   "steps": 152,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     2,
+     150
+    ],
+    "force": [
+     1,
+     2,
+     1,
+     148
+    ],
+    "cv+force": [
+     0,
+     0,
+     2,
+     150
+    ]
+   },
+   "seed": 20000061,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": -10.515,
+   "false_confirmed_frames": 0.0461,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.2434
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0025,
+   "loc_err_t0": 0.0032,
+   "loc_err_mean": 0.0151,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    0.1801,
+    -0.3599
+   ],
+   "steps": 116,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     2,
+     114
+    ],
+    "force": [
+     0,
+     0,
+     2,
+     114
+    ],
+    "cv+force": [
+     0,
+     0,
+     2,
+     114
+    ]
+   },
+   "seed": 20000062,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": -10.177,
+   "false_confirmed_frames": 0.1034,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.1552
+  },
+  {
+   "family": "sphere",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0001,
+   "loc_err_t0": 0.0037,
+   "loc_err_mean": 0.0109,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    0.18,
+    -0.36
+   ],
+   "steps": 91,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     91
+    ],
+    "force": [
+     0,
+     0,
+     0,
+     91
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     91
+    ]
+   },
+   "seed": 20000063,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": -9.714,
+   "false_confirmed_frames": 0.011,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.1758
+  },
+  {
+   "family": "torus",
+   "zone": "inner",
+   "success": false,
+   "cv_success": false,
+   "category": "not_lifted",
+   "steps_to_success": null,
+   "max_height": 0.0049,
+   "loc_err_t0": 0.0024,
+   "loc_err_mean": 0.0082,
+   "reach_dist": 0.2546,
+   "obj_xy": [
+    0.18,
+    -0.18
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     12,
+     7,
+     9,
+     222
+    ],
+    "force": [
+     19,
+     11,
+     2,
+     218
+    ],
+    "cv+force": [
+     12,
+     6,
+     9,
+     223
+    ]
+   },
+   "seed": 20000064,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 1.882,
+   "false_confirmed_frames": 0.044,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.264
+  },
+  {
+   "family": "cylinder",
+   "zone": "inner",
+   "success": false,
+   "cv_success": true,
+   "category": "dropped",
+   "steps_to_success": null,
+   "max_height": 0.1488,
+   "loc_err_t0": 0.0024,
+   "loc_err_mean": 0.0133,
+   "reach_dist": 0.2545,
+   "obj_xy": [
+    0.18,
+    -0.18
+   ],
+   "steps": 250,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     59,
+     24,
+     4,
+     163
+    ],
+    "force": [
+     61,
+     135,
+     2,
+     52
+    ],
+    "cv+force": [
+     59,
+     24,
+     4,
+     163
+    ]
+   },
+   "seed": 20000065,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 424.34,
+   "false_confirmed_frames": 0.104,
+   "false_confirmed_episode": true,
+   "confirmed_per_step": 1.152
+  },
+  {
+   "family": "torus",
+   "zone": "inner",
+   "success": false,
+   "cv_success": false,
+   "category": "not_lifted",
+   "steps_to_success": null,
+   "max_height": 0.0279,
+   "loc_err_t0": 0.0031,
+   "loc_err_mean": 0.0107,
+   "reach_dist": 0.2546,
+   "obj_xy": [
+    0.18,
+    -0.18
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     21,
+     7,
+     7,
+     215
+    ],
+    "force": [
+     28,
+     11,
+     0,
+     211
+    ],
+    "cv+force": [
+     21,
+     5,
+     7,
+     217
+    ]
+   },
+   "seed": 20000066,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": 14.945,
+   "false_confirmed_frames": 0.068,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.424
+  },
+  {
+   "family": "cylinder",
+   "zone": "inner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 124,
+   "max_height": 0.1492,
+   "loc_err_t0": 0.002,
+   "loc_err_mean": 0.019,
+   "reach_dist": 0.2546,
+   "obj_xy": [
+    0.18,
+    -0.18
+   ],
+   "steps": 131,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     85,
+     0,
+     2,
+     44
+    ],
+    "force": [
+     85,
+     0,
+     2,
+     44
+    ],
+    "cv+force": [
+     85,
+     0,
+     2,
+     44
+    ]
+   },
+   "seed": 20000067,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 184.63,
+   "false_confirmed_frames": 0.0153,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.3282
+  },
+  {
+   "family": "box",
+   "zone": "inner",
+   "success": true,
+   "cv_success": false,
+   "category": "success",
+   "steps_to_success": 131,
+   "max_height": 0.1558,
+   "loc_err_t0": 0.0022,
+   "loc_err_mean": 0.0108,
+   "reach_dist": 0.18,
+   "obj_xy": [
+    0.18,
+    -0.0
+   ],
+   "steps": 161,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     56,
+     2,
+     28,
+     75
+    ],
+    "force": [
+     84,
+     6,
+     0,
+     71
+    ],
+    "cv+force": [
+     56,
+     2,
+     28,
+     75
+    ]
+   },
+   "seed": 20000068,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 169.671,
+   "false_confirmed_frames": 0.0994,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.9752
+  },
+  {
+   "family": "capsule",
+   "zone": "inner",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0002,
+   "loc_err_t0": 0.0012,
+   "loc_err_mean": 0.0087,
+   "reach_dist": 0.18,
+   "obj_xy": [
+    0.18,
+    -0.0
+   ],
+   "steps": 136,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     136
+    ],
+    "force": [
+     0,
+     8,
+     0,
+     128
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     136
+    ]
+   },
+   "seed": 20000069,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": -13.435,
+   "false_confirmed_frames": 0.0147,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.0221
+  },
+  {
+   "family": "box",
+   "zone": "inner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 132,
+   "max_height": 0.1421,
+   "loc_err_t0": 0.0041,
+   "loc_err_mean": 0.017,
+   "reach_dist": 0.18,
+   "obj_xy": [
+    0.18,
+    -0.0
+   ],
+   "steps": 138,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     89,
+     1,
+     0,
+     48
+    ],
+    "force": [
+     87,
+     0,
+     2,
+     49
+    ],
+    "cv+force": [
+     87,
+     0,
+     2,
+     49
+    ]
+   },
+   "seed": 20000070,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": 194.401,
+   "false_confirmed_frames": 0.087,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.9928
+  },
+  {
+   "family": "capsule",
+   "zone": "inner",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0003,
+   "loc_err_t0": 0.0058,
+   "loc_err_mean": 0.0092,
+   "reach_dist": 0.18,
+   "obj_xy": [
+    0.18,
+    0.0
+   ],
+   "steps": 125,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     125
+    ],
+    "force": [
+     0,
+     7,
+     0,
+     118
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     125
+    ]
+   },
+   "seed": 20000071,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": -13.361,
+   "false_confirmed_frames": 0.024,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.024
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "inner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 134,
+   "max_height": 0.152,
+   "loc_err_t0": 0.0004,
+   "loc_err_mean": 0.0161,
+   "reach_dist": 0.2546,
+   "obj_xy": [
+    0.18,
+    0.18
+   ],
+   "steps": 143,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     77,
+     0,
+     15,
+     51
+    ],
+    "force": [
+     92,
+     1,
+     0,
+     50
+    ],
+    "cv+force": [
+     77,
+     0,
+     15,
+     51
+    ]
+   },
+   "seed": 20000072,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 185.33,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.1678
+  },
+  {
+   "family": "sphere",
+   "zone": "inner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 124,
+   "max_height": 0.1555,
+   "loc_err_t0": 0.0007,
+   "loc_err_mean": 0.0217,
+   "reach_dist": 0.2546,
+   "obj_xy": [
+    0.18,
+    0.18
+   ],
+   "steps": 134,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     88,
+     0,
+     4,
+     42
+    ],
+    "force": [
+     90,
+     0,
+     2,
+     42
+    ],
+    "cv+force": [
+     88,
+     0,
+     4,
+     42
+    ]
+   },
+   "seed": 20000073,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 188.686,
+   "false_confirmed_frames": 0.0299,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.4403
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "inner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 126,
+   "max_height": 0.1478,
+   "loc_err_t0": 0.0043,
+   "loc_err_mean": 0.0156,
+   "reach_dist": 0.2546,
+   "obj_xy": [
+    0.18,
+    0.18
+   ],
+   "steps": 135,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     86,
+     1,
+     2,
+     46
+    ],
+    "force": [
+     86,
+     2,
+     2,
+     45
+    ],
+    "cv+force": [
+     86,
+     1,
+     2,
+     46
+    ]
+   },
+   "seed": 20000074,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": 188.138,
+   "false_confirmed_frames": 0.0074,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.3037
+  },
+  {
+   "family": "sphere",
+   "zone": "inner",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0002,
+   "loc_err_t0": 0.004,
+   "loc_err_mean": 0.0094,
+   "reach_dist": 0.2546,
+   "obj_xy": [
+    0.18,
+    0.18
+   ],
+   "steps": 149,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     149
+    ],
+    "force": [
+     0,
+     11,
+     0,
+     138
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     149
+    ]
+   },
+   "seed": 20000075,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": -12.822,
+   "false_confirmed_frames": 0.0872,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.1275
+  },
+  {
+   "family": "torus",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "pushed",
+   "steps_to_success": null,
+   "max_height": 0.0092,
+   "loc_err_t0": 0.0029,
+   "loc_err_mean": 0.0071,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    0.18,
+    0.36
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     250
+    ],
+    "force": [
+     0,
+     14,
+     0,
+     236
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     250
+    ]
+   },
+   "seed": 20000076,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": -5.031,
+   "false_confirmed_frames": 0.012,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.108
+  },
+  {
+   "family": "cylinder",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.038,
+   "loc_err_t0": 0.0086,
+   "loc_err_mean": 0.0137,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    0.18,
+    0.36
+   ],
+   "steps": 73,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     73
+    ],
+    "force": [
+     0,
+     16,
+     0,
+     57
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     73
+    ]
+   },
+   "seed": 20000077,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": -3.415,
+   "false_confirmed_frames": 0.0274,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.2329
+  },
+  {
+   "family": "torus",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "not_lifted",
+   "steps_to_success": null,
+   "max_height": 0.0042,
+   "loc_err_t0": 0.002,
+   "loc_err_mean": 0.0087,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    0.18,
+    0.36
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     17,
+     5,
+     7,
+     221
+    ],
+    "force": [
+     24,
+     18,
+     0,
+     208
+    ],
+    "cv+force": [
+     17,
+     5,
+     7,
+     221
+    ]
+   },
+   "seed": 20000078,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": 3.2,
+   "false_confirmed_frames": 0.036,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.276
+  },
+  {
+   "family": "cylinder",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0401,
+   "loc_err_t0": 0.0113,
+   "loc_err_mean": 0.0188,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    0.18,
+    0.36
+   ],
+   "steps": 94,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     94
+    ],
+    "force": [
+     0,
+     12,
+     0,
+     82
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     94
+    ]
+   },
+   "seed": 20000079,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": -7.404,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.0
+  },
+  {
+   "family": "capsule",
+   "zone": "corner",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0,
+   "loc_err_t0": 0.0033,
+   "loc_err_mean": 0.0117,
+   "reach_dist": 0.5091,
+   "obj_xy": [
+    0.36,
+    -0.36
+   ],
+   "steps": 118,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     118
+    ],
+    "force": [
+     0,
+     0,
+     0,
+     118
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     118
+    ]
+   },
+   "seed": 20000080,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": -11.882,
+   "false_confirmed_frames": 0.0339,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.0593
+  },
+  {
+   "family": "box",
+   "zone": "corner",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0459,
+   "loc_err_t0": 0.0022,
+   "loc_err_mean": 0.014,
+   "reach_dist": 0.5091,
+   "obj_xy": [
+    0.36,
+    -0.36
+   ],
+   "steps": 77,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     14,
+     2,
+     0,
+     61
+    ],
+    "force": [
+     12,
+     2,
+     2,
+     61
+    ],
+    "cv+force": [
+     12,
+     2,
+     2,
+     61
+    ]
+   },
+   "seed": 20000081,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 2.892,
+   "false_confirmed_frames": 0.1169,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.5065
+  },
+  {
+   "family": "capsule",
+   "zone": "corner",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0,
+   "loc_err_t0": 0.0027,
+   "loc_err_mean": 0.0074,
+   "reach_dist": 0.5091,
+   "obj_xy": [
+    0.36,
+    -0.36
+   ],
+   "steps": 108,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     108
+    ],
+    "force": [
+     0,
+     16,
+     0,
+     92
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     108
+    ]
+   },
+   "seed": 20000082,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": -11.41,
+   "false_confirmed_frames": 0.037,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.037
+  },
+  {
+   "family": "box",
+   "zone": "corner",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 138,
+   "max_height": 0.1441,
+   "loc_err_t0": 0.002,
+   "loc_err_mean": 0.0109,
+   "reach_dist": 0.5091,
+   "obj_xy": [
+    0.36,
+    -0.36
+   ],
+   "steps": 145,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     87,
+     0,
+     1,
+     57
+    ],
+    "force": [
+     86,
+     0,
+     2,
+     57
+    ],
+    "cv+force": [
+     86,
+     0,
+     2,
+     57
+    ]
+   },
+   "seed": 20000083,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 194.312,
+   "false_confirmed_frames": 0.1448,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.8897
+  },
+  {
+   "family": "sphere",
+   "zone": "edge",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 142,
+   "max_height": 0.1508,
+   "loc_err_t0": 0.0019,
+   "loc_err_mean": 0.019,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    0.36,
+    -0.18
+   ],
+   "steps": 151,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     92,
+     0,
+     1,
+     58
+    ],
+    "force": [
+     91,
+     2,
+     2,
+     56
+    ],
+    "cv+force": [
+     91,
+     0,
+     2,
+     58
+    ]
+   },
+   "seed": 20000084,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 189.342,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.2318
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "edge",
+   "success": false,
+   "cv_success": true,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.1743,
+   "loc_err_t0": 0.0029,
+   "loc_err_mean": 0.02,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    0.36,
+    -0.18
+   ],
+   "steps": 193,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     84,
+     11,
+     2,
+     96
+    ],
+    "force": [
+     86,
+     8,
+     0,
+     99
+    ],
+    "cv+force": [
+     84,
+     5,
+     2,
+     102
+    ]
+   },
+   "seed": 20000085,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 181.72,
+   "false_confirmed_frames": 0.2746,
+   "false_confirmed_episode": true,
+   "confirmed_per_step": 1.3212
+  },
+  {
+   "family": "sphere",
+   "zone": "edge",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 144,
+   "max_height": 0.1566,
+   "loc_err_t0": 0.0023,
+   "loc_err_mean": 0.0144,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    0.36,
+    -0.18
+   ],
+   "steps": 152,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     86,
+     0,
+     2,
+     64
+    ],
+    "force": [
+     86,
+     0,
+     2,
+     64
+    ],
+    "cv+force": [
+     86,
+     0,
+     2,
+     64
+    ]
+   },
+   "seed": 20000086,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": 184.677,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.1447
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "edge",
+   "success": true,
+   "cv_success": true,
+   "category": "success",
+   "steps_to_success": 141,
+   "max_height": 0.1542,
+   "loc_err_t0": 0.004,
+   "loc_err_mean": 0.013,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    0.36,
+    -0.18
+   ],
+   "steps": 149,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     86,
+     0,
+     3,
+     60
+    ],
+    "force": [
+     89,
+     3,
+     0,
+     57
+    ],
+    "cv+force": [
+     86,
+     0,
+     3,
+     60
+    ]
+   },
+   "seed": 20000087,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 185.552,
+   "false_confirmed_frames": 0.0201,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.1879
+  },
+  {
+   "family": "cylinder",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "dropped",
+   "steps_to_success": null,
+   "max_height": 0.1593,
+   "loc_err_t0": 0.0022,
+   "loc_err_mean": 0.0195,
+   "reach_dist": 0.36,
+   "obj_xy": [
+    0.36,
+    -0.0
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     250
+    ],
+    "force": [
+     0,
+     9,
+     0,
+     241
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     250
+    ]
+   },
+   "seed": 20000088,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 242.664,
+   "false_confirmed_frames": 0.112,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.164
+  },
+  {
+   "family": "torus",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "pushed",
+   "steps_to_success": null,
+   "max_height": 0.0029,
+   "loc_err_t0": 0.0018,
+   "loc_err_mean": 0.0067,
+   "reach_dist": 0.36,
+   "obj_xy": [
+    0.36,
+    -0.0
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     250
+    ],
+    "force": [
+     0,
+     10,
+     0,
+     240
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     250
+    ]
+   },
+   "seed": 20000089,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": -4.83,
+   "false_confirmed_frames": 0.012,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.136
+  },
+  {
+   "family": "cylinder",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "not_lifted",
+   "steps_to_success": null,
+   "max_height": 0.0171,
+   "loc_err_t0": 0.0014,
+   "loc_err_mean": 0.0094,
+   "reach_dist": 0.36,
+   "obj_xy": [
+    0.36,
+    -0.0
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     2,
+     3,
+     2,
+     243
+    ],
+    "force": [
+     2,
+     19,
+     2,
+     227
+    ],
+    "cv+force": [
+     1,
+     2,
+     3,
+     244
+    ]
+   },
+   "seed": 20000090,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": -0.555,
+   "false_confirmed_frames": 0.032,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.16
+  },
+  {
+   "family": "torus",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "not_lifted",
+   "steps_to_success": null,
+   "max_height": 0.0022,
+   "loc_err_t0": 0.0018,
+   "loc_err_mean": 0.0083,
+   "reach_dist": 0.36,
+   "obj_xy": [
+    0.36,
+    0.0
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     7,
+     5,
+     10,
+     228
+    ],
+    "force": [
+     17,
+     12,
+     0,
+     221
+    ],
+    "cv+force": [
+     7,
+     4,
+     10,
+     229
+    ]
+   },
+   "seed": 20000091,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 0.172,
+   "false_confirmed_frames": 0.064,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.248
+  },
+  {
+   "family": "capsule",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0,
+   "loc_err_t0": 0.0029,
+   "loc_err_mean": 0.0116,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    0.36,
+    0.18
+   ],
+   "steps": 80,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     0,
+     80
+    ],
+    "force": [
+     0,
+     15,
+     0,
+     65
+    ],
+    "cv+force": [
+     0,
+     0,
+     0,
+     80
+    ]
+   },
+   "seed": 20000092,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": -8.672,
+   "false_confirmed_frames": 0.0,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.325
+  },
+  {
+   "family": "box",
+   "zone": "edge",
+   "success": false,
+   "cv_success": true,
+   "category": "dropped",
+   "steps_to_success": null,
+   "max_height": 0.156,
+   "loc_err_t0": 0.0025,
+   "loc_err_mean": 0.0144,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    0.36,
+    0.18
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     49,
+     87,
+     1,
+     113
+    ],
+    "force": [
+     48,
+     55,
+     2,
+     145
+    ],
+    "cv+force": [
+     48,
+     45,
+     2,
+     155
+    ]
+   },
+   "seed": 20000093,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": 436.524,
+   "false_confirmed_frames": 0.644,
+   "false_confirmed_episode": true,
+   "confirmed_per_step": 1.696
+  },
+  {
+   "family": "capsule",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0008,
+   "loc_err_t0": 0.005,
+   "loc_err_mean": 0.0113,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    0.36,
+    0.18
+   ],
+   "steps": 87,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     1,
+     86
+    ],
+    "force": [
+     1,
+     7,
+     0,
+     79
+    ],
+    "cv+force": [
+     0,
+     0,
+     1,
+     86
+    ]
+   },
+   "seed": 20000094,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": -10.233,
+   "false_confirmed_frames": 0.0345,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.046
+  },
+  {
+   "family": "box",
+   "zone": "edge",
+   "success": false,
+   "cv_success": false,
+   "category": "dropped",
+   "steps_to_success": null,
+   "max_height": 0.1448,
+   "loc_err_t0": 0.0031,
+   "loc_err_mean": 0.0088,
+   "reach_dist": 0.4025,
+   "obj_xy": [
+    0.36,
+    0.18
+   ],
+   "steps": 250,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     35,
+     31,
+     10,
+     174
+    ],
+    "force": [
+     43,
+     54,
+     2,
+     151
+    ],
+    "cv+force": [
+     33,
+     6,
+     12,
+     199
+    ]
+   },
+   "seed": 20000095,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": 289.8,
+   "false_confirmed_frames": 0.492,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 1.608
+  },
+  {
+   "family": "sphere",
+   "zone": "corner",
+   "success": false,
+   "cv_success": false,
+   "category": "dropped",
+   "steps_to_success": null,
+   "max_height": 0.1507,
+   "loc_err_t0": 0.0019,
+   "loc_err_mean": 0.0284,
+   "reach_dist": 0.5091,
+   "obj_xy": [
+    0.36,
+    0.36
+   ],
+   "steps": 250,
+   "force_success": true,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     6,
+     244
+    ],
+    "force": [
+     2,
+     85,
+     4,
+     159
+    ],
+    "cv+force": [
+     0,
+     0,
+     6,
+     244
+    ]
+   },
+   "seed": 20000096,
+   "yaw_bin": 0,
+   "object_set": "train",
+   "return": 220.788,
+   "false_confirmed_frames": 0.116,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.708
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "corner",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0033,
+   "loc_err_t0": 0.0027,
+   "loc_err_mean": 0.0162,
+   "reach_dist": 0.5093,
+   "obj_xy": [
+    0.3601,
+    0.3602
+   ],
+   "steps": 87,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     1,
+     0,
+     2,
+     84
+    ],
+    "force": [
+     1,
+     5,
+     2,
+     79
+    ],
+    "cv+force": [
+     1,
+     0,
+     2,
+     84
+    ]
+   },
+   "seed": 20000097,
+   "yaw_bin": 45,
+   "object_set": "train",
+   "return": -6.08,
+   "false_confirmed_frames": 0.1954,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.5057
+  },
+  {
+   "family": "sphere",
+   "zone": "corner",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0014,
+   "loc_err_t0": 0.0018,
+   "loc_err_mean": 0.0228,
+   "reach_dist": 0.5091,
+   "obj_xy": [
+    0.36,
+    0.36
+   ],
+   "steps": 132,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     3,
+     2,
+     127
+    ],
+    "force": [
+     0,
+     0,
+     2,
+     130
+    ],
+    "cv+force": [
+     0,
+     0,
+     2,
+     130
+    ]
+   },
+   "seed": 20000098,
+   "yaw_bin": 90,
+   "object_set": "train",
+   "return": -7.643,
+   "false_confirmed_frames": 0.0379,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.3561
+  },
+  {
+   "family": "ellipsoid",
+   "zone": "corner",
+   "success": false,
+   "cv_success": false,
+   "category": "off_table",
+   "steps_to_success": null,
+   "max_height": 0.0018,
+   "loc_err_t0": 0.0011,
+   "loc_err_mean": 0.0121,
+   "reach_dist": 0.5093,
+   "obj_xy": [
+    0.3602,
+    0.3601
+   ],
+   "steps": 123,
+   "force_success": false,
+   "pinch": {
+    "cv": [
+     0,
+     0,
+     6,
+     117
+    ],
+    "force": [
+     4,
+     14,
+     2,
+     103
+    ],
+    "cv+force": [
+     0,
+     0,
+     6,
+     117
+    ]
+   },
+   "seed": 20000099,
+   "yaw_bin": 135,
+   "object_set": "train",
+   "return": -10.759,
+   "false_confirmed_frames": 0.0244,
+   "false_confirmed_episode": false,
+   "confirmed_per_step": 0.122
+  }
+ ],
+ "wall": 4325.487305879593,
+ "test_wall": 213.97347784042358
+}
