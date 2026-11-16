@@ -1,0 +1,122 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{booktabs,tabularx,enumitem,xcolor,microtype}
+\usepackage[hidelinks]{hyperref}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\newcommand{\showit}[1]{\par\noindent\colorbox{blue!8}{\parbox{\dimexpr\linewidth-2\fboxsep}{\textbf{SHOW:} #1}}\par}
+\newcommand{\say}[1]{\par\noindent\textit{#1}\par}
+\begin{document}
+{\LARGE\bf Final exam defense: speech, demo and theory}\\[2pt]
+VisuoGrasp-Anywhere: grasping objects anywhere on the table (Project 2, Part 2 continued)\\
+Authors: Darkhan Omirbay, Beknur Yerzhanov. Open: \texttt{report/report.pdf}, and \texttt{streamlit run app.py}.
+
+\section*{0. The key numbers to remember}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Scripted controller (no learning) & \textbf{61\%} of 100 test objects; inner 67, edge 54, \textbf{corner 69}\\
+Final DRL agent (residual SAC + force) & 37\% (corner 31\%); residual RL $\pm0.5$: 43\% (corner 25\%)\\
+Full RL (learns everything) & 11\% (corner 0\%), collapsed after about 150k steps\\
+Part 2 (object always centred) & 49\% best learned, 55\% scripted\\
+Vision contact detector (D2) & F1 0.87--0.90 in every zone\\
+Force sensors & grasp confirmation F1 \textbf{0.94} (vision 0.91); wrist weighs an object to \textbf{0.004 N}; robot's own success agrees with truth in \textbf{98\%}\\
+Position / angle error of the object & 2.4 mm / 0.2$^\circ$\\
+Experiment 2 (pick and place) & grasped 37\%, carried 23\%, \textbf{placed 10\%} (60 episodes); placement error 1--3 cm when carried\\
+\bottomrule
+\end{tabularx}
+
+\section*{1. Speech (about 8 minutes)}
+\subsection*{1.1 The problem (1 min)}
+\say{In Part 2 our robot hand learned to grasp using computer vision to confirm contact. But the object was always in the middle of the table and the hand started right above it. The professor asked: grasp objects at any place, confirm contact with CV, make grasping work with deep RL, and confirm the grasp with a force sensor. That is the final exam task.}
+\showit{Report page 1 (abstract) and the quote in the Introduction.}
+\say{We found six reasons Part 2 could only grasp in the middle: objects only at the centre; the wrist reached only 15 cm; the side camera was secretly aimed at the true object; corners got half the light; the old demonstrations never moved the wrist; and there was no force sensing.}
+
+\subsection*{1.2 What we built (2 min)}
+\say{First, a hand that reaches everywhere: a 4-degree-of-freedom wrist, x, y, z over the whole table plus a yaw rotation about the pinch point, so turning does not move the grasp point. Second, cameras that see everywhere: an overhead camera, a palm camera, and a side camera mounted on the wrist, so the contact detector sees the same view anywhere. Third, even lighting. A tracker finds the object to 2.4 mm. Fourth, force sensors: one on each fingertip and one in the wrist.}
+\showit{Report Figure 1 (system figure: table, overhead view with narrow axis, palm and side cameras).}
+\say{Contact is confirmed by vision, the grasp is confirmed by force. The robot lifts only when both agree. It counts as holding only when the fingers press and the wrist feels the object's weight.}
+\showit{Report Figure 2 (force timeline): fingertip forces rise, wrist load settles exactly on the object's weight.}
+
+\subsection*{1.3 Experiment 1: grasping anywhere with DRL (2 min)}
+\say{We tested every policy on the same fixed grid: 25 positions over the table times 4 object angles, 100 episodes, hand always starting at the table centre. Success means the object is lifted at least 10 cm and held for 3 seconds with the thumb and a finger in contact.}
+\showit{Report Table 4 and Figure 3 (heatmaps).}
+\say{A scripted controller using only vision and force grasps 61\%, and corners are as good as the middle, 69 against 67. So grasping anywhere works. For deep RL we trained three SAC agents. Full RL, learning everything, reached only 11\%: it learned nearby grasps, around 30\%, then its critic diverged and it collapsed. Residual RL, where SAC learns small corrections on top of the controller, was stable: 43\%, and 31\% in corners for the final agent with force-confirmed grasps. But neither beats the controller: their corrections disturbed the squeeze and lift.}
+\showit{Report Figure 6 (learning curves) and Figure 5 (film strip of the final agent grasping in a corner).}
+
+\subsection*{1.4 Experiment 2: pick and place (1 min)}
+\say{The second experiment goes further: move an object from any point to any other, even corner to opposite corner, with a visible arm. SAC controls the fingers, a script moves the wrist, and the release is gentle. The trained agent places 10\% within 3 cm, but when it does carry the object, the placement error is only 1 to 3 cm. The weak link is again the grasp.}
+\showit{Report Section 7: phases timeline (Fig. 10), arm frames (Fig. 9), Table 6.}
+
+\subsection*{1.5 Conclusion (1 min)}
+\say{Three of the four requirements are fully met: grasping anywhere, contact by CV, grasp confirmation by force sensors. The fourth, grasping with DRL, is partly met: DRL grasps over the whole table, 37 to 43\%, but does not beat our hand-designed controller yet. We show why: an unstable critic when learning from scratch, and corrections that disturb a precise grasp. Next steps: penalise large corrections, more seeds, larger validation sets, and combine Experiment 2's carrying with Experiment 1's force-confirmed scene.}
+
+\section*{2. Live Streamlit demo (3 minutes)}
+Start before the defense: \texttt{cd final\_exam \&\& source .venv/bin/activate \&\& streamlit run app.py}. Run one example in advance so the model is loaded.
+\begin{enumerate}
+\item \textbf{exp1 tab.} Agent: \emph{Final DRL agent}. Object: sphere. Set x = $-0.36$, y = $-0.36$ (a corner), angle 45. Click \textbf{Run grasp}. \say{It starts at the table centre, finds the object with the overhead camera, grasps in the corner. The bar shows vision contacts and the live force readings.} Point at: \textit{True success}, \textit{Force-confirmed success}, object weight, and the force plot (wrist load settles on the weight).
+\item Change the agent to \emph{Full RL} on the same object. \say{Same place, the agent that learns everything: it usually fails. That is the 11\%.}
+\item \textbf{exp2 tab $\to$ Pick \& place.} Finger policy \texttt{trained: ...}, Route \emph{Corner to opposite corner}. Run (about a minute). \say{The arm carries the object 0.76 m and puts it down gently.} If asked for the arm: open \emph{Arm explorer} and move the sliders.
+\end{enumerate}
+If a run fails live, show the videos instead: \texttt{videos/final\_corner\_0\_sphere.mp4} (force readings on screen).
+
+\section*{3. Glossary: what every term means}
+\subsection*{Abbreviations}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{DRL / RL} & (Deep) Reinforcement Learning: an agent learns by trial and error to maximise reward; ``deep'' = neural networks\\
+\textbf{CV} & Computer Vision\\
+\textbf{SAC} & Soft Actor-Critic: an off-policy RL algorithm that maximises reward plus entropy (stays exploratory)\\
+\textbf{DoF} & Degrees of Freedom (independent motions): the wrist has 4, the Allegro hand 16\\
+\textbf{TCP} & Tool Centre Point: the point where the claw pinches (10.5 cm below the wrist mount)\\
+\textbf{RGB-D} & colour image + depth (distance per pixel)\\
+\textbf{CNN} & Convolutional Neural Network (image network)\\
+\textbf{D0 / D1 / D2} & contact detectors from Part 2: D0 geometric depth gap; D1 CNN on image patches; D2 = D1 + history of 5 frames (we use D2)\\
+\textbf{F1} & harmonic mean of precision and recall; 1 = perfect\\
+\textbf{IK} & Inverse Kinematics: joint angles that put the hand at a target (the arm in Exp.\ 2)\\
+\textbf{YCB} & Yale-CMU-Berkeley: a set of real everyday-object scans\\
+\textbf{GT} & Ground Truth: the simulator's true value, used only to grade\\
+\textbf{EGL} & the offscreen rendering method for MuJoCo on servers\\
+\textbf{LMS} & the course upload system\\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Concepts}
+\begin{itemize}
+\item \textbf{MuJoCo:} the physics simulator (version 3.17). \textbf{Allegro hand:} a 16-joint robot hand with 4 fingers.
+\item \textbf{Synergy:} one number that moves several finger joints together. We use 2: pre-shape and closing. It shrinks 16 actions to 2, which was Part 2's biggest improvement (0\% $\to$ 49\%).
+\item \textbf{Claw grasp:} thumb under the palm, fingers curl in; a pinch about 10.5 cm below the wrist.
+\item \textbf{Yaw:} rotation about the vertical axis. Our yaw axis goes through the pinch point, so rotating does not move the grasp.
+\item \textbf{Tracker:} finds the object's position and narrow axis from the overhead camera (min-width sweep over 36 directions); the hand closes across the narrow axis.
+\item \textbf{Contact confirmation:} contact counts after 3 frames above 0.5 and ends after 3 frames below 0.3 (hysteresis, so it does not flicker).
+\item \textbf{Force sensors:} MuJoCo touch sensors on fingertips and a force sensor in the wrist, with noise 0.05 N. Pressing $>0.3$ N for 3 steps = force-confirmed grasp. Wrist load above its empty-hand value by $>0.3$ N = the weight is felt = hold.
+\item \textbf{Scripted controller:} hand-written steps (travel, hover, pre-shape, descend, close, lift, hold). Not learned. Our reference.
+\item \textbf{Full RL:} SAC learns everything: reach, rotate, grasp, lift. \textbf{Residual RL:} action = controller action + $\beta\times$ learned correction; $\beta=0.5$ or $0.2$.
+\item \textbf{Asymmetric critic:} the critic sees secret simulator state (true object pose, forces); the actor sees only sensors, so the deployed policy uses only its own sensors.
+\item \textbf{Critic / actor:} the critic estimates how good an action is; the actor chooses actions. \textbf{Critic divergence:} value estimates blow up (loss $\approx 97$), so the policy follows wrong values: why full RL collapsed.
+\item \textbf{Demonstrations:} 100 controller episodes kept in a separate buffer, 20\% of each training batch. \textbf{Curriculum:} start the hand near the object, grow the distance.
+\item \textbf{Reward shaping (potential-based):} extra reward $\gamma\Phi(s')-\Phi(s)$ that guides the agent without changing the optimal policy. Ours: distance to the object and alignment.
+\item \textbf{Episode / step:} one attempt (250 steps = 12.5 s at 20 Hz).
+\item \textbf{Validation vs test:} validation (36 episodes) picks the best checkpoint; test (100 fixed episodes) grades it. Choosing the best of noisy validation scores inflates it: why validation said 31\%/61\%/56\% but test 11\%/43\%/37\%.
+\item \textbf{Zones:} inner (within 0.2 m of the centre), corner (both $|x|,|y|\ge0.27$), edge (the rest).
+\item \textbf{Paired sign-flip test:} compares two policies episode by episode on the same episodes ($p<10^{-4}$ = not chance). \textbf{95\% bootstrap interval:} the range the true rate likely lies in.
+\item \textbf{Precision / recall:} precision = of the contacts it announced, how many were real; recall = of the real contacts, how many it found.
+\item \textbf{Placed / carried / fell} (Exp.\ 2): placed = rests within 3 cm of the target; carried = kept above 5 cm throughout transport; fell = dropped or flung off.
+\item \textbf{Streamlit:} Python library that turns a script into a web app (our \texttt{app.py}).
+\end{itemize}
+
+\section*{4. Likely questions and answers}
+\begin{description}
+\item[Where is the improvement over Part 2?] The hand now reaches and sees the whole table: 61\% everywhere, corners 69\%. Part 2 could not reach a corner at all. Plus force sensing, resumable training, and a fixed 100-episode test.
+\item[Is the DRL better than the controller?] No, and we say so. DRL grasps anywhere (37--43\%), but the controller gets 61\%. We explain why and what to try next.
+\item[Why did full RL fail?] Reaching half a metre then pinching is a long sequence; its critic diverged and it learned to stay away (episodes that never reached the object went from 2\% to 34\%). Budget was 500k steps, a tenth to a fifth of the brief's suggestion.
+\item[Why does residual RL not beat the controller?] The controller's squeeze-and-lift is carefully timed. Even $\pm0.2$ corrections made lifts less secure (dropped objects 14\% vs 2\%). It lost 26 of the controller's successes and gained 2.
+\item[Is the force sensor real?] A MuJoCo sensor with noise, not a model of tactile skin. It senses all contact at the fingertip, not only the object. We checked it: it weighs objects to 0.004 N and agrees with the truth in 98\% of episodes.
+\item[Why did wrist rotation not help?] The claw opens 15 cm and our objects are 4--8 cm, so their angle rarely matters (60\% without yaw). The tracker's angle is accurate (0.2$^\circ$), so it would matter for long objects.
+\item[Only one seed?] Yes: one training run per agent; the intervals describe the test episodes, not seed variation. Stated as a limitation.
+\item[Experiment 1 vs 2: which is better?] They answer different questions: grasp anywhere with force confirmation and a rigorous test, vs pick and place with a visible arm. Numbers are not directly comparable (different success definitions and hand starts). Neither DRL agent beats its scripted baseline.
+\item[Does the visible arm affect the physics?] No. In Exp.\ 2 it is drawn from inverse kinematics only; physics, detector and policy do not depend on it.
+\end{description}
+
+\section*{5. Be honest about}
+One seed; shaping and off-table termination use simulator state (training only); force sensors are idealised; claws fail on flat objects (rings, lying capsules); Experiment 2's numbers are taken from its result files and its baselines have only 18 episodes; DRL does not beat the scripted controller.
+\end{document}
