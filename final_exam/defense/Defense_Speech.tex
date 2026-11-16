@@ -1,6 +1,6 @@
 \documentclass[10pt,a4paper]{article}
 \usepackage[margin=1.8cm]{geometry}
-\usepackage{booktabs,tabularx,enumitem,xcolor,microtype}
+\usepackage{amsmath,amssymb,booktabs,tabularx,enumitem,xcolor,microtype}
 \usepackage[hidelinks]{hyperref}
 \setlist{itemsep=2pt,topsep=3pt}
 \setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
@@ -104,6 +104,57 @@ If a run fails live, show the videos instead: \texttt{videos/final\_corner\_0\_s
 \item \textbf{Streamlit:} Python library that turns a script into a web app (our \texttt{app.py}).
 \end{itemize}
 
+
+\section*{3b. The RL problem of the final project (say this when asked ``what is your MDP?'')}
+\textbf{Environment:} MuJoCo, 20 Hz (one decision = 25 physics steps of 2 ms), episode 250 steps (12.5 s). Objects: 6 training shapes (sphere, box, cylinder, ellipsoid, capsule, ring), 4--8 cm, 50--300 g. The object is placed uniformly over the table at a random angle; the hand starts at the table centre (training also from other poses).
+
+\subsection*{Action space: 6 numbers in $[-1,1]$}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Fingers (2)} & synergy deltas: \emph{pre-shape} (thumb under the palm, fingers pre-curl) and \emph{closing} (pinch). Each action moves the coordinate by up to 0.08 and a fixed map turns the 2 numbers into 16 joint targets (position servos)\\
+\textbf{Wrist (4)} & $dx, dy$ up to 2 cm in the \emph{hand's yaw frame}, $dz$ up to 1.5 cm, $d\psi$ (yaw) up to 0.08 rad per decision. Targets stay within 3 cm / 0.25 rad of the measured pose (anti-windup)\\
+\textbf{Residual agents} & executed action $=\mathrm{clip}(a_{\text{controller}}+\beta\,a_{\text{learned}})$, $\beta=0.5$ (residual RL) or $0.2$ (final agent)\\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Observation space: 67 numbers (74 for the final agent)}
+Only camera-based, force-based or proprioceptive information (the actor never sees the simulator's secrets):
+\begin{itemize}
+\item finger joint angles (noise 0.005 rad) and velocities (16 + 16), previous action (6), commanded synergy state (2), wrist target minus measured pose (4);
+\item TCP position (3) and $\sin,\cos$ of the wrist yaw (2); the 4 CV-confirmed fingertip contacts;
+\item from the \textbf{tracker}: object position relative to the TCP in the hand frame (3), top height, narrow and wide width (3), alignment code $(e\cos2\delta,\,e\sin2\delta,\,e)$ where $\delta$ = angle between the object's narrow axis and the hand's closing axis and $e$ its elongation (3), the estimate's age, source and point count (4); time $t/T$;
+\item \textbf{final agent, +7 force values:} 4 fingertip forces, wrist load above the empty-hand weight, force-confirmed grasp flag, held flag.
+\end{itemize}
+\textbf{Privileged state (critic only, 34 numbers):} true object pose and velocity in the hand frame, true alignment and widths, ground-truth contacts and pad forces, height, mass, friction, distance to the table edge. This is the \emph{asymmetric actor-critic}: the critic learns better from secret information, the actor still acts from sensors only.
+
+\subsection*{Reward (per step; scaled $\times0.2$ for SAC)}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+contact & $+0.1\times$ number of CV-confirmed fingertips (max 4)\\
+opposition & $+0.2$ when the thumb and at least one finger are confirmed\\
+pad distance & $-0.5\times\min(\text{mean fingertip--object distance},\,0.1\text{ m})$, a local closing signal\\
+reach + alignment shaping & potential-based $\gamma\Phi(s')-\Phi(s)$ with $\Phi=-5\min(\lVert p_{\text{TCP}}-o\rVert,1)-(w_{\text{close}}-w_{\min})/w_{\max}$ (true pose, training only; alignment frozen after lift-off)\\
+lift & $+2\,\mathrm{clip}(\text{height}/0.10,\,0,\,1)$\\
+hold & $+5$ once, after the object stays $>10$ cm for 60 steps (3 s) with the grasp confirmed (final agent: by the \textbf{force sensors})\\
+drop & $-2$ when a lifted object falls back below 3 cm\\
+effort & $-0.001\,(\lVert a\rVert^2+\lVert\dot q\rVert^2)$\\
+off the table & $-10$ and the episode ends\\
+\bottomrule
+\end{tabularx}
+\textbf{Success} (for grading, ground truth): object $>10$ cm for 3 s with $\ge2$ fingertips including the thumb in contact. \textbf{Termination:} object off the table (terminal); the time limit is only a truncation. Discount $\gamma=0.99$.
+
+\subsection*{Algorithm and training settings}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+SAC & two networks of 256--256, Adam $3\cdot10^{-4}$ (residual runs $10^{-4}$), $\tau=0.005$, batch 256, one update per step, automatic entropy temperature; critic with LayerNorm and gradient clip 10\\
+Full RL aids & 100 controller demonstrations (20\% of each batch), reach curriculum (start distance 3 cm $\to$ 50 cm), asymmetric critic; 500k steps\\
+Residual runs & no demos or curriculum; actor's last layer starts near zero; first 5k steps small random residuals; critic-only for the first 10k updates; 250k and 200k steps\\
+Selection & 36 validation episodes every 50k (full) / 25k (residual) steps; best checkpoint tested on the fixed 100-episode grid\\
+\bottomrule
+\end{tabularx}
+
+\textbf{Experiment 2 (pick and place) MDP, short:} actions = the same 2 finger synergies (the wrist follows a script); observation = Part 2's observation relative to the hand plus the \emph{phase} and the target; reward = Part 2's lift/hold/contact terms, a penalty on object speed after release (against flinging), terminal $+60$ placed within 3 cm, a proximity term otherwise and $-20$ if the object falls; 340 steps; SAC, 717k steps.
+
 \section*{4. Likely questions and answers}
 \begin{description}
 \item[Where is the improvement over Part 2?] The hand now reaches and sees the whole table: 61\% everywhere, corners 69\%. Part 2 could not reach a corner at all. Plus force sensing, resumable training, and a fixed 100-episode test.
@@ -114,6 +165,7 @@ If a run fails live, show the videos instead: \texttt{videos/final\_corner\_0\_s
 \item[Why did wrist rotation not help?] The claw opens 15 cm and our objects are 4--8 cm, so their angle rarely matters (60\% without yaw). The tracker's angle is accurate (0.2$^\circ$), so it would matter for long objects.
 \item[Only one seed?] Yes: one training run per agent; the intervals describe the test episodes, not seed variation. Stated as a limitation.
 \item[Experiment 1 vs 2: which is better?] They answer different questions: grasp anywhere with force confirmation and a rigorous test, vs pick and place with a visible arm. Numbers are not directly comparable (different success definitions and hand starts). Neither DRL agent beats its scripted baseline.
+\item[What is your action / observation space / reward?] See section 3b: 6 actions (2 finger synergies + 4 wrist), 67 (74 with force) sensor-only observations, a shaped reward with a 3 s hold bonus; the critic additionally gets 34 privileged numbers.
 \item[Does the visible arm affect the physics?] No. In Exp.\ 2 it is drawn from inverse kinematics only; physics, detector and policy do not depend on it.
 \end{description}
 
