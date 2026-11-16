@@ -65,6 +65,21 @@ Details: `report/report.pdf`, `results/summary.md`, videos in `videos/`.
 - **Fingertip force sensors:** grasp confirmation F1 0.94.
 - **Wrist weight measurement:** error 0.004 N (0.3%).
 
+## Live demo (Streamlit, local)
+
+```bash
+streamlit run final_exam/app.py        # Streamlit is installed in the repo's .venv
+```
+
+- **exp1:** grasp anywhere (Darkhan). Pick an object, its position on the table, its angle and the agent (controller,
+  final DRL agent, residual RL, full RL). It simulates the episode and shows the video with the fingertip forces, the
+  wrist load and the force-confirmed success.
+- **exp2:** pick and place anywhere (Beknur). It runs his trained policy and scripted baseline on any route, and has
+  his 3-joint arm explorer. It needs his files in `final_exam/beknur/` (`code/VisuoGrasp_Part2/` from
+  `VisuoGrasp_v2.zip` and `outputs/` from his Drive folder); these are not in git because they are large.
+
+The report has the second experiment as Section "Experiment 2" with a side-by-side table.
+
 ## How to run
 
 Open `train_final.ipynb` from this folder (kernel: the repo's `.venv`) and run the cells in order.

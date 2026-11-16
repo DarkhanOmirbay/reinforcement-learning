@@ -42,6 +42,10 @@ Three deep-RL agents (SAC) also grasp over the whole table, but less reliably: r
 43\% (corners 25\%), the final agent with force-confirmed grasps 37\% (corners 31\%), and an agent that learns
 everything from scratch 11\%, after its critic diverged. Moving to the whole table was mostly an engineering problem
 that the new system solves; making the learned agent better than the hand-designed controller remains open.
+A second experiment, by the second author, takes a different approach: pick and place from any point of the table to
+any other (including corner to opposite corner), with a visible 3-joint arm and an 8-hour SAC run for the fingers; its
+agent grasps 37\%, carries 23\% and places 10\% of 60 test objects (Section~\ref{sec:exp2}). The two experiments
+are combined in a local live demo (\texttt{streamlit run final\_exam/app.py}).
 \end{abstract}
 
 % =====================================================================================================
@@ -91,6 +95,9 @@ demonstrations, a reach curriculum, potential-based shaping and an asymmetric cr
 (Section~\ref{sec:learning}).
 \item A fixed 100-episode test grid over the table with episode-by-episode comparisons, plus generalisation and
 robustness tests (Sections~\ref{sec:exp}--\ref{sec:results}).
+\item Experiment 2 (Beknur Yerzhanov): pick and place anywhere on the table with a visible arm, a careful release
+and an 8-hour SAC run for the fingers (Section~\ref{sec:exp2}).
+\item One local Streamlit demo that runs both experiments live.
 \end{itemize}
 
 \begin{table}[h]
@@ -320,7 +327,7 @@ then tested on the 100-episode grid. The full training state (networks, optimise
 random-number generators, curriculum) is saved at the same interval, so an interrupted run continues where it stopped.
 
 % =====================================================================================================
-\section{Experiment}
+\section{Experiment 1: setup}
 \label{sec:exp}
 
 Three training runs, one seed each, on one laptop core: full RL (500k steps, 2\,h\,53\,min), residual RL ($\beta=0.5$,
@@ -336,7 +343,7 @@ $\times0.5$, a random hand start) use 40 episodes per condition with uniform pla
 vision-only controller and full RL.
 
 % =====================================================================================================
-\section{Results}
+\section{Experiment 1: results}
 \label{sec:results}
 
 \begin{table}[t]
@@ -504,6 +511,95 @@ the centre). Of the DRL agents, residual RL reaches 58\% in the inner zone and 4
 2's best learned policy (49\%) which did not have to reach at all; the final agent 53\% and 37\%; full RL 19\% and
 11\%. (Test objects and episodes differ from Part 2's, so these numbers are indicative.)
 
+
+% =====================================================================================================
+\section{Experiment 2: pick and place anywhere (Beknur Yerzhanov)}
+\label{sec:exp2}
+
+The second experiment was developed independently on the Part 2 code base (package \texttt{visuograsp}, not the
+\texttt{anygrasp} package of Experiment 1) and asks a different question: not only \emph{can the hand grasp} an object
+anywhere, but can it \emph{move it from any point of the table to any other and put it down} (including corner to
+opposite corner, 0.76\,m), with the same vision-confirmed contact. Its code, outputs and notebooks are in
+\texttt{final\_exam/beknur/}. The numbers below are those of its \texttt{final.md}, \texttt{place\_*.md} and
+\texttt{transport\_*.md} files; we did not re-run its training or its evaluation, only its trained policy in the demo.
+
+\paragraph{Approach.} (1) \emph{Visible arm.} A three-joint arm (shoulder, elbow, wrist; analytical inverse kinematics of
+the wrist position) is drawn on the scene; it is a kinematic visualisation only: the physics, the contact detector and
+the policies are unchanged and the agent's cameras do not see it. (2) \emph{Pick-and-place environment}
+(\texttt{PlaceEnv}): \emph{grasp $\rightarrow$ lift $\rightarrow$ move $\rightarrow$ lower $\rightarrow$ release
+$\rightarrow$ retreat $\rightarrow$ settle}. A scripted wrist skeleton (minimum-jerk motions) carries the hand; the
+\emph{fingers} are controlled by the scripted claw or by a learned SAC agent that sees the phase and the target, with
+Part 2's synergy-2 actions and D2-confirmed contact. Pick and place points are anywhere in a workspace box of
+$0.46\times0.60$\,m. (3) \emph{Careful release}: the object is lowered to 6\,mm above the table, the fingers open
+slowly, the wrist waits until the CV-confirmed contact is gone, and the reward penalises object speed after release; the
+first version flung objects off the table. (4) \emph{Training}: one resumable SAC run of 8\,h on a Colab T4
+(717\,500 steps, 25 steps/s, 2110 episodes), with a curriculum that grows the pick-to-place distance. Success
+(\emph{placed}) means the object rests within 3\,cm of the target.
+
+\begin{table}[t]
+\centering
+\caption{Experiment 2: pick and place, 60 test episodes for the trained agent (30 corner-to-corner, 30 random routes),
+18 for each baseline. Grasped = lifted at least 5\,cm; carried = at least 5\,cm above the table during the whole
+transport; placed = resting within 3\,cm of the target; fell = flew off the table.}
+\label{tab:exp2}
+\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Fingers controlled by & grasped & carried & placed & fell\\
+\midrule
+Trained SAC agent (8\,h, 717k steps) & 37\% & 23\% & \textbf{10\%} & 28\%\\
+\quad corner to corner / random routes (30 each) & 30 / 43\% & 10 / 37\% & 3 / 17\% & 33 / 23\%\\
+Scripted claw grasp (18 episodes) & 72\% & 67\% & 33\% & 39\%\\
+Part 2 level-A SAC policy, new placement (18) & 78\% & 33\% & 22\% & 28\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results.} The trained agent places \textbf{10\%} of the objects (corner to corner 3\%, random routes 17\%);
+it grasps 37\% and carries 23\%. When it does carry an object it puts it down correctly about 42\% of the time with a
+1--3\,cm error, so the weak link is the grasp, not the placement. By object, the trained agent places cylinders
+40\% and boxes 20\%, and spheres, ellipsoids, capsules and rings 0\%. The release is gentle: the mean peak object speed
+after release is 0.16\,m/s (scripted 0.43, Part 2 policy 0.25). Training plateaued after about 5\,h at 15--20\%
+placed on the training distribution, with a best validation score of 22\% (very noisy). In the author's own
+corner-to-corner transport test (24 episodes) the trained agent places 17\% and the scripted baseline 8\%; the
+baselines of Table~\ref{tab:exp2} use only 18 episodes each and are therefore noisy: the differences between 22,
+33 and 10\% are within the sampling error.
+
+\paragraph{Comparison with Experiment 1.} Both experiments find that the hand-designed scripted grasp is at least as good
+as the learned agent, that spheres, boxes and cylinders are grasped while capsules and rings are not (the claw
+geometry), and that in both the grasp itself, not the reaching or the carrying, limits success. They differ as
+follows.
+
+\begin{table}[h]
+\centering
+\caption{The two experiments side by side.}
+\label{tab:combined}
+\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+ & Experiment 1 (grasp anywhere) & Experiment 2 (pick and place anywhere)\\
+\midrule
+Task & grasp, lift, hold 3\,s & grasp, lift, carry, lower, release, retreat\\
+Success & lifted $\ge10$\,cm and held 3\,s, thumb + finger in contact & rests within 3\,cm of the target\\
+Hand start & table centre (reaches the object) & above the object\\
+Wrist & 4-DoF over the whole table; the policy controls it (residual / full RL) & slide wrist; scripted skeleton, SAC learns only the fingers\\
+Cameras & palm, wrist-mounted side, overhead, tracker & palm and side (Part 2), visible arm for display\\
+Confirmation & vision contact; force sensors confirm grasp and hold & vision contact only; no force sensor\\
+Learned agent, best & 43\% grasped (corners 25\%) & 37\% grasped, 10\% placed\\
+Scripted baseline & 61\% (corners 69\%) & 72\% grasped, 33\% placed (18 episodes)\\
+Test set & fixed 100-episode grid, same for every policy & 60 episodes (baselines 18)\\
+Training & 3 runs, 5.5\,h in total, laptop core & 1 run, 8\,h, Colab GPU\\
+Demo & local Streamlit, tab exp1 & local Streamlit, tab exp2 (+ arm explorer)\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The two are complementary rather than competing: Experiment 1 establishes grasping anywhere with force-confirmed
+grasps and a rigorous evaluation; Experiment 2 extends the task to \emph{moving} the object between any two places with a
+gentle release. Neither has a learned policy that beats its scripted baseline. A natural combination is Experiment 2's
+carrying and release on top of Experiment 1's 4-DoF scene and force sensors (the release could then also be confirmed
+by the force sensors: the weight leaves the wrist); we did not do this port.
+
 % =====================================================================================================
 \section{Part 2 baseline study (summary)}
 \label{sec:part2}
@@ -571,6 +667,9 @@ sensor:} done; fingertip force sensors confirm the grasp (F1 0.94) and a wrist f
 partly; three SAC agents grasp over the whole table (residual RL 43\%, the final agent with force-confirmed grasps
 37\%, full RL 11\%), but none beats the hand-designed controller yet, and we show why: an unstable critic when
 learning from scratch, and corrections that disturb a precise grasp when learning on top of it.
+\emph{Experiment 2} extends the task to pick and place from any point to any other: its agent grasps 37\%, carries 23\% and
+places 10\% of its test objects, with a gentle release and the same conclusion (the grasp, not the movement, is the
+limit).
 
 \paragraph{References.}
 {\small Andrychowicz et al.\ (2020) Learning dexterous in-hand manipulation; Calli et al.\ (2015) The YCB object and
@@ -598,6 +697,8 @@ objects, the residual agent and the scripted controller in a corner; each shows 
 the hand, and the palm and side cameras with the detected contacts.
 \item Figures: \texttt{python -m anygrasp.analysis} (tables and result figures) and
 \texttt{python -m anygrasp.media --figures} (system figure, force timeline and film strip).
+\item Demo: \texttt{streamlit run final\_exam/app.py} (tab exp1: the grasp-anywhere agents live with force readings;
+tab exp2: Experiment 2's pick and place and its arm explorer).
 \item Software: Python 3.14, MuJoCo 3.17, PyTorch; assets from MuJoCo Menagerie (BSD) and YCB (CC BY 4.0).
 \end{itemize}
 
