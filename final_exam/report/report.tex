@@ -516,59 +516,147 @@ the centre). Of the DRL agents, residual RL reaches 58\% in the inner zone and 4
 \section{Experiment 2: pick and place anywhere}
 \label{sec:exp2}
 
-The second experiment is built on the Part 2 code base (package \texttt{visuograsp}, not the
-\texttt{anygrasp} package of Experiment 1) and asks a different question: not only \emph{can the hand grasp} an object
-anywhere, but can it \emph{move it from any point of the table to any other and put it down} (including corner to
-opposite corner, 0.76\,m), with the same vision-confirmed contact. Its code, outputs and notebooks are in
-\texttt{final\_exam/beknur/}. The numbers below are those of its \texttt{final.md}, \texttt{place\_*.md} and
-\texttt{transport\_*.md} files; we did not re-run its training or its evaluation, only its trained policy in the demo.
+The second experiment is built on the Part 2 code base (package \texttt{visuograsp}, not the \texttt{anygrasp}
+package of Experiment 1) and asks a different question: not only \emph{can the hand grasp} an object anywhere, but can it
+\emph{move it from any point of the table to any other and put it down} (corner to opposite corner is 0.76\,m), with the
+same vision-confirmed contact. Its code, outputs and notebooks are in \texttt{final\_exam/beknur/}. The numbers below
+are those of its result files; we did not re-run its training or evaluation, only its trained policy in the demo.
 
-\paragraph{Approach.} (1) \emph{Visible arm.} A three-joint arm (shoulder, elbow, wrist; analytical inverse kinematics of
-the wrist position) is drawn on the scene; it is a kinematic visualisation only: the physics, the contact detector and
-the policies are unchanged and the agent's cameras do not see it. (2) \emph{Pick-and-place environment}
-(\texttt{PlaceEnv}): \emph{grasp $\rightarrow$ lift $\rightarrow$ move $\rightarrow$ lower $\rightarrow$ release
-$\rightarrow$ retreat $\rightarrow$ settle}. A scripted wrist skeleton (minimum-jerk motions) carries the hand; the
-\emph{fingers} are controlled by the scripted claw or by a learned SAC agent that sees the phase and the target, with
-Part 2's synergy-2 actions and D2-confirmed contact. Pick and place points are anywhere in a workspace box of
-$0.46\times0.60$\,m. (3) \emph{Careful release}: the object is lowered to 6\,mm above the table, the fingers open
-slowly, the wrist waits until the CV-confirmed contact is gone, and the reward penalises object speed after release; the
-first version flung objects off the table. (4) \emph{Training}: one resumable SAC run of 8\,h on a Colab T4
-(717\,500 steps, 25 steps/s, 2110 episodes), with a curriculum that grows the pick-to-place distance. Success
-(\emph{placed}) means the object rests within 3\,cm of the target.
+\subsection{Approach}
+\paragraph{Visible arm.} A three-joint arm (rotating base $q_0$, shoulder $q_1$ and elbow $q_2$ in a vertical plane, links of
+0.45\,m, base at $(-0.42, 0)$\,m) is drawn from the analytical inverse kinematics of the wrist position (the law of
+cosines for a planar two-link arm on a turntable; if a point is out of reach the arm stretches towards it; the
+whole workspace is reachable with a margin: at most 95.7\% of the arm length). The links are kinematic bodies without
+collisions, in a geometry group hidden from the agent's cameras: \emph{the physics, the contact detector and the policies do
+not depend on the arm}, which only displays the wrist position (Fig.~\ref{fig:arm}).
 
-\begin{table}[t]
+\begin{figure}[!htb]
 \centering
-\caption{Experiment 2: pick and place, 60 test episodes for the trained agent (30 corner-to-corner, 30 random routes),
-18 for each baseline. Grasped = lifted at least 5\,cm; carried = at least 5\,cm above the table during the whole
-transport; placed = resting within 3\,cm of the target; fell = flew off the table.}
+\includegraphics[width=\linewidth]{exp2/frames_scripted.png}
+\caption{Experiment 2: the scripted policy carries a cylinder (frames of the video; the whole arm is drawn): grasp, lift,
+move, release, settle.}
+\label{fig:arm}
+\end{figure}
+
+\paragraph{Pick-and-place episode.} An episode lasts 340 decisions (20\,Hz). The hand starts above the object. A scripted wrist
+state machine with minimum-jerk motions runs \emph{grasp $\rightarrow$ lift $\rightarrow$ move $\rightarrow$ lower
+$\rightarrow$ release $\rightarrow$ retreat $\rightarrow$ settle} (Fig.~\ref{fig:phases}); the \emph{fingers} are
+controlled by the scripted claw or by a learned SAC agent that sees the phase and the target, with Part 2's synergy-2
+actions and D2-confirmed contact. Pick and place points are anywhere in a workspace box of $0.46\times0.60$\,m
+($x\in[-0.20, 0.26]$, $y\in[-0.30, 0.30]$\,m, at least 0.12\,m apart).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{exp2/phases.pdf}
+\caption{Phases of an episode (fixed phases of 80, 25, 30, 48 and 25 steps; the move lasts about distance$/0.012$\,m).}
+\label{fig:phases}
+\end{figure}
+
+\paragraph{Careful release.} The first version flung objects off the table. Now the object is lowered to 6\,mm above the table
+(never pressed into it), the fingers open slowly (opening gain 0.45, at least 8 decisions) keeping the pre-shape, the
+wrist waits until the CV-confirmed contact is gone before it retreats, and the reward penalises object speed after
+release. \emph{Placed} means the object rests within 3\,cm of the target; \emph{carried}, lifted and kept above 5\,cm
+during the whole transport; \emph{fell}, dropped or flung off the table.
+
+\paragraph{Training.} SAC (reward scale 0.2) with Part 2's two finger synergies and D2-confirmed contact; the reward combines the
+base lift, hold and contact terms with a penalty on object speed (against flinging) and a terminal term ($+60$ placed, a
+proximity shaping term otherwise, $-20$ if the object fell). 20 scripted demonstrations seed the buffer (3\,000 warm-up
+steps). A curriculum grows the tasks from short moves to corner to corner over the first 35\% of the budget (about 2.8\,h).
+One resumable run of 8\,h on a Colab T4: 717\,939 steps (25 steps/s), 2\,110 training episodes, a checkpoint every
+10\,min, validation (18 episodes) every 30\,min, the best validation model kept.
+
+\subsection{Results}
+\begin{table}[!htb]
+\centering
+\caption{Experiment 2: final test of the selected trained policy (60 episodes: 10 per shape, 30 corner to corner and
+30 random routes). Median error: distance of the object from the target at the end, over all episodes (failures
+included). Mean peak object speed after release: 0.163\,m/s.}
 \label{tab:exp2}
 \small
-\begin{tabular}{@{}lcccc@{}}
+\begin{tabular}{@{}lrccccr@{}}
 \toprule
-Fingers controlled by & grasped & carried & placed & fell\\
+group & $n$ & grasped & carried & \textbf{placed} & fell & median error (cm)\\
 \midrule
-Trained SAC agent (8\,h, 717k steps) & 37\% & 23\% & \textbf{10\%} & 28\%\\
-\quad corner to corner / random routes (30 each) & 30 / 43\% & 10 / 37\% & 3 / 17\% & 33 / 23\%\\
-Scripted claw grasp (18 episodes) & 72\% & 67\% & 33\% & 39\%\\
-Part 2 level-A SAC policy, new placement (18) & 78\% & 33\% & 22\% & 28\%\\
+all & 60 & 37\% & 23\% & \textbf{10\%} & 28\% & 73.1\\
+corner to corner & 30 & 30\% & 10\% & 3\% & 33\% & 74.4\\
+random routes & 30 & 43\% & 37\% & 17\% & 23\% & 41.3\\
+\midrule
+sphere & 10 & 70\% & 50\% & 0\% & 60\% & 195.9\\
+box & 10 & 40\% & 20\% & 20\% & 0\% & 62.3\\
+cylinder & 10 & 90\% & 60\% & 40\% & 40\% & 39.3\\
+ellipsoid & 10 & 10\% & 0\% & 0\% & 50\% & 73.7\\
+capsule & 10 & 10\% & 10\% & 0\% & 20\% & 73.1\\
+ring & 10 & 0\% & 0\% & 0\% & 0\% & 60.4\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Results.} The trained agent places \textbf{10\%} of the objects (corner to corner 3\%, random routes 17\%);
-it grasps 37\% and carries 23\%. When it does carry an object it puts it down correctly about 42\% of the time with a
-1--3\,cm error, so the weak link is the grasp, not the placement. By object, the trained agent places cylinders
-40\% and boxes 20\%, and spheres, ellipsoids, capsules and rings 0\%. The release is gentle: the mean peak object speed
-after release is 0.16\,m/s (scripted 0.43, Part 2 policy 0.25). Training plateaued after about 5\,h at 15--20\%
-placed on the training distribution, with a best validation score of 22\% (very noisy). In its own
-corner-to-corner transport test (24 episodes) the trained agent places 17\% and the scripted baseline 8\%; the
-baselines of Table~\ref{tab:exp2} use only 18 episodes each and are therefore noisy: the differences between 22,
-33 and 10\% are within the sampling error.
+\paragraph{Learning.} Within the first 1--2\,h the share of carried episodes grows to 50--60\% and of placed episodes to
+20--25\% (Fig.~\ref{fig:curves2}). After the tasks reach full difficulty (about 2.8\,h) nothing improves, and towards
+the end of the budget placed falls to 5--10\% while the critic loss grows (to about 8): the scheme has reached a
+plateau, and a longer budget is unlikely to help. The validation scores are very noisy (18 episodes): the selected
+model (step 405\,960, 4.6\,h) scores 22\% placed on validation but \textbf{10\%} on the independent 60-episode test; choosing
+the best of many noisy scores mostly picks a lucky sample, the same selection bias as in Experiment 1.
 
-\paragraph{Comparison with Experiment 1.} Both experiments find that the hand-designed scripted grasp is at least as good
-as the learned agent, that spheres, boxes and cylinders are grasped while capsules and rings are not (the claw
-geometry), and that in both the grasp itself, not the reaching or the carrying, limits success. They differ as
-follows.
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.49\linewidth]{exp2/curves.pdf}\hfill\includegraphics[width=0.49\linewidth]{exp2/eval.pdf}
+\caption{Experiment 2 learning. Left: placed, carried and fell in the training episodes (stochastic policy, moving average
+over 100 episodes) and the curriculum difficulty. Right: validation scores of the deterministic policy (18 episodes).}
+\label{fig:curves2}
+\end{figure}
+
+\paragraph{Comparison with other grasps.} On the same 18 tasks (6 shapes $\times$ 3, 12 of them corner to corner) the
+trained agent, the scripted claw grasp and Part 2's level-A SAC policy (which also uses the new careful release) were
+compared (Table~\ref{tab:exp2cmp}, Fig.~\ref{fig:cmp}). With $n=18$ the 95\% intervals are wider than 40 points, so the
+three methods cannot be told apart by \emph{placed} (22, 33 and 22\%). The qualitative differences: the scripted grasp
+lifts most often (67\% carried) but drops or flings many round objects (sphere, ellipsoid and capsule end hundreds of
+centimetres from the target; 39\% fell); the trained agent releases gently (0.10\,m/s against 0.43) but grasps less
+often; and whenever an object is carried and placed, the error is 1--3\,cm for every method, so the weak link is the grasp,
+not the placement.
+
+\begin{table}[!htb]
+\centering
+\caption{Three finger controllers on the same 18 tasks (peak speed: mean peak object speed after release).}
+\label{tab:exp2cmp}
+\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & grasped & carried & placed & fell & peak speed (m/s)\\
+\midrule
+trained SAC & 50\% & 28\% & 22\% & 17\% & 0.095\\
+scripted claw grasp & 72\% & 67\% & 33\% & 39\% & 0.426\\
+Part 2 level-A policy & 78\% & 33\% & 22\% & 28\% & 0.254\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{exp2/compare.pdf}
+\caption{Left: share of the 18 episodes (whiskers: 95\% Wilson intervals). Right: mean peak object speed after release.}
+\label{fig:cmp}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=0.49\linewidth]{exp2/objects.pdf}\hfill\includegraphics[width=0.49\linewidth]{exp2/frames_trained.png}
+\caption{Left: the trained agent by shape (10 episodes each): cylinders and boxes are placed, round shapes are not.
+Right: a typical failure of the trained agent (cylinder, corner to corner): the fingers did not take the object, and the arm
+travelled the whole route with an empty hand.}
+\label{fig:objects2}
+\end{figure}
+
+\paragraph{Limitations of Experiment 2.} One seed; validation and comparison on 18 episodes and a final test of 60;
+no repeats to estimate the variation between seeds; the hand starts directly above the object, which makes the grasp
+easier than a start from the table centre; round shapes (sphere, ellipsoid, capsule, ring) are especially hard (the object
+slips during the lift or falls off the table); and, unlike Experiment 1, the grasp is confirmed by vision only, without
+force sensors.
+
+\subsection{Comparison with Experiment 1}
+Both experiments find that the hand-designed scripted grasp is at least as good as the learned agent, that spheres, boxes
+and cylinders can be grasped while capsules and rings cannot (the claw geometry), and that in both the grasp itself, not
+the reaching or the carrying, limits success. They differ as follows.
 
 \begin{table}[h]
 \centering
@@ -596,9 +684,11 @@ Demo & local Streamlit, tab exp1 & local Streamlit, tab exp2 (+ arm explorer)\\
 
 The two are complementary rather than competing: Experiment 1 establishes grasping anywhere with force-confirmed
 grasps and a rigorous evaluation; Experiment 2 extends the task to \emph{moving} the object between any two places with a
-gentle release. Neither has a learned policy that beats its scripted baseline. A natural combination is Experiment 2's
-carrying and release on top of Experiment 1's 4-DoF scene and force sensors (the release could then also be confirmed
-by the force sensors: the weight leaves the wrist); we did not do this port.
+gentle release. Neither has a learned policy that beats its scripted baseline. The numbers cannot be compared directly
+(different success definitions, hand starts and sample sizes). A natural combination is Experiment 2's carrying and
+release on top of Experiment 1's 4-DoF scene and force sensors, with force sensors also confirming the release (the
+weight leaves the wrist); residual learning on top of the scripted grasp and more seeds are the next steps; we did not do
+this port.
 
 % =====================================================================================================
 \section{Part 2 baseline study (summary)}
