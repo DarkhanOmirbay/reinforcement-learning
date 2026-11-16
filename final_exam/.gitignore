@@ -14,3 +14,4 @@ results/eval_progress.json
 
 # Beknur Yerzhanov's experiment (large, shared separately): code, outputs, notebooks
 beknur/
+dist/
