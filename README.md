@@ -59,6 +59,25 @@ These are results from my own experiments, not textbook claims.
 
 ## Projects
 
+### Final exam: VisuoGrasp-Anywhere, grasping objects anywhere on the table (group)
+
+The task set by the professor: *"develop your hand manipulation so that it can grasp objects at any place, and contact should be confirmed with the help of CV, grasping should work using DRL. Also, grasp confirmation should be done with a force sensor."* It continues Project 2 part 2, whose objects were always at the table centre with the hand placed above them. Everything is in [`final_exam/`](final_exam/) (the Project 2 folder is unchanged).
+
+**Experiment 1, grasp anywhere with force confirmation.** A 4-DoF wrist (x, y, z over the whole 90 x 90 cm table plus a yaw about the pinch point), an overhead camera, a side camera mounted on the wrist, even lighting and a camera-based object tracker (2.4 mm position error). **Fingertip touch sensors and a wrist force sensor**: vision confirms the contacts, force confirms the grasp and the hold. Tested on a fixed 100-episode grid (25 positions x 4 angles), same episodes for every policy.
+
+| Policy (100 test episodes) | All | Inner | Edge | Corner |
+|---|---|---|---|---|
+| Scripted reach-and-grasp controller (vision + force) | **61%** | 67% | 54% | **69%** |
+| Residual RL (SAC corrections on the controller) | 43% | 58% | 38% | 25% |
+| Final DRL agent (residual SAC + force-confirmed grasp) | 37% | 53% | 27% | 31% |
+| Full RL (SAC learns everything; its critic diverged) | 11% | 19% | 8% | 0% |
+
+Force sensing: grasp-confirmation F1 0.94 (vision 0.91); the wrist weighs a held object to 0.004 N; the robot's own force-confirmed success agrees with the truth in 98% of episodes. DRL grasps anywhere, but none of the three agents beats the hand-designed controller; the report shows why.
+
+**Experiment 2, pick and place anywhere.** Move an object from any point of the table to any other (corner to opposite corner), with a visible 3-joint arm, a careful release and an 8 h SAC run for the fingers: grasped 37%, carried 23%, placed 10% of 60 test episodes. A local **Streamlit demo** (`streamlit run final_exam/app.py`) runs both experiments live.
+
+[README](final_exam/README.md) · [report](final_exam/report/report.pdf) · [task](final_exam/desc_official.txt) · [defense speech](final_exam/defense/Defense_Speech.pdf) · [notebook](final_exam/train_final.ipynb) · videos in `final_exam/videos/`
+
 ### Project 2, part 2: VisuoGrasp, grasping with vision-confirmed contact (group)
 
 A 16-DoF Allegro hand in MuJoCo grasps procedural and YCB objects. The contact signal that drives the reward and observation comes from a **vision-based detector, not from the physics engine**; simulator contact only labels detector data and grades the final policy. Detectors: geometric depth-gap (D0), CNN on fingertip patches (D1), temporal (D2), with a K-frame confirmation rule. Learners: SAC, TD3, PPO. 55 runs, 17 configurations, 9 experiments (detector benchmark, contact modes, confirmation, algorithms, action spaces, generalization, reward design, robustness, exploitation).
@@ -197,6 +216,7 @@ Each project README has the exact commands for tests, training and regenerating 
 | `project 1/`, `project 1 1/` | Project 1, parts 1 and 2 |
 | `Project 2 50 1st part (Individual)/` | SheepDog (`sheepdog/`, `configs/`, `tests/`, `runs/`, `results/`, `figures/`, `videos/`) |
 | `Project 2 2nd half (In group by 3 person)/` | VisuoGrasp (`visuograsp/`, models, runs, results, figures, videos) |
+| `final_exam/` | Final exam: grasp anywhere + force sensors (`anygrasp/`), pick and place (Experiment 2, shared separately), Streamlit `app.py`, tests, notebook, report, defense speech |
 | `output/pdf/` | Study guides and prep material with their LaTeX sources |
 | `pyproject.toml`, `uv.lock` | Locked dependencies |
 
