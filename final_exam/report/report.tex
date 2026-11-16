@@ -42,7 +42,7 @@ Three deep-RL agents (SAC) also grasp over the whole table, but less reliably: r
 43\% (corners 25\%), the final agent with force-confirmed grasps 37\% (corners 31\%), and an agent that learns
 everything from scratch 11\%, after its critic diverged. Moving to the whole table was mostly an engineering problem
 that the new system solves; making the learned agent better than the hand-designed controller remains open.
-A second experiment, by the second author, takes a different approach: pick and place from any point of the table to
+A second experiment takes a different approach: pick and place from any point of the table to
 any other (including corner to opposite corner), with a visible 3-joint arm and an 8-hour SAC run for the fingers; its
 agent grasps 37\%, carries 23\% and places 10\% of 60 test objects (Section~\ref{sec:exp2}). The two experiments
 are combined in a local live demo (\texttt{streamlit run final\_exam/app.py}).
@@ -95,7 +95,7 @@ demonstrations, a reach curriculum, potential-based shaping and an asymmetric cr
 (Section~\ref{sec:learning}).
 \item A fixed 100-episode test grid over the table with episode-by-episode comparisons, plus generalisation and
 robustness tests (Sections~\ref{sec:exp}--\ref{sec:results}).
-\item Experiment 2 (Beknur Yerzhanov): pick and place anywhere on the table with a visible arm, a careful release
+\item Experiment 2: pick and place anywhere on the table with a visible arm, a careful release
 and an 8-hour SAC run for the fingers (Section~\ref{sec:exp2}).
 \item One local Streamlit demo that runs both experiments live.
 \end{itemize}
@@ -513,10 +513,10 @@ the centre). Of the DRL agents, residual RL reaches 58\% in the inner zone and 4
 
 
 % =====================================================================================================
-\section{Experiment 2: pick and place anywhere (Beknur Yerzhanov)}
+\section{Experiment 2: pick and place anywhere}
 \label{sec:exp2}
 
-The second experiment was developed independently on the Part 2 code base (package \texttt{visuograsp}, not the
+The second experiment is built on the Part 2 code base (package \texttt{visuograsp}, not the
 \texttt{anygrasp} package of Experiment 1) and asks a different question: not only \emph{can the hand grasp} an object
 anywhere, but can it \emph{move it from any point of the table to any other and put it down} (including corner to
 opposite corner, 0.76\,m), with the same vision-confirmed contact. Its code, outputs and notebooks are in
@@ -560,7 +560,7 @@ it grasps 37\% and carries 23\%. When it does carry an object it puts it down co
 1--3\,cm error, so the weak link is the grasp, not the placement. By object, the trained agent places cylinders
 40\% and boxes 20\%, and spheres, ellipsoids, capsules and rings 0\%. The release is gentle: the mean peak object speed
 after release is 0.16\,m/s (scripted 0.43, Part 2 policy 0.25). Training plateaued after about 5\,h at 15--20\%
-placed on the training distribution, with a best validation score of 22\% (very noisy). In the author's own
+placed on the training distribution, with a best validation score of 22\% (very noisy). In its own
 corner-to-corner transport test (24 episodes) the trained agent places 17\% and the scripted baseline 8\%; the
 baselines of Table~\ref{tab:exp2} use only 18 episodes each and are therefore noisy: the differences between 22,
 33 and 10\% are within the sampling error.
